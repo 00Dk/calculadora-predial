@@ -365,6 +365,137 @@
     })
   ];
 
+  // ---- Conversor AWG ↔ mm² (ASTM B258) ----
+  // Tabela 1 da ASTM B258-02 (fio sólido a 20 °C): [AWG, diâmetro (mils), diâmetro (mm), área (cmil), área (mm²)]
+  var astm = [['4/0', 460.0, 11.684, 211600, 107.2], ['3/0', 409.6, 10.404, 167800, 85.0], ['2/0', 364.8, 9.26, 133100, 67.4], ['1/0', 324.9, 8.25, 105600, 53.5],
+    ['1', 289.3, 7.35, 83690, 42.4], ['2', 257.6, 6.54, 66360, 33.6], ['3', 229.4, 5.82, 52620, 26.7], ['4', 204.3, 5.19, 41740, 21.1], ['5', 181.9, 4.62, 33090, 16.8],
+    ['6', 162.0, 4.11, 26240, 13.3], ['7', 144.3, 3.67, 20820, 10.6], ['8', 128.5, 3.26, 16510, 8.37], ['9', 114.4, 2.91, 13090, 6.63], ['10', 101.9, 2.59, 10380, 5.26],
+    ['11', 90.7, 2.30, 8230, 4.17], ['12', 80.8, 2.05, 6530, 3.31], ['13', 72.0, 1.83, 5180, 2.63], ['14', 64.1, 1.63, 4110, 2.08], ['15', 57.1, 1.45, 3260, 1.65],
+    ['16', 50.8, 1.29, 2580, 1.31], ['17', 45.3, 1.15, 2050, 1.04], ['18', 40.3, 1.02, 1620, 0.823], ['19', 35.9, 0.904, 1290, 0.653], ['20', 32.0, 0.813, 1020, 0.519],
+    ['21', 28.5, 0.724, 812, 0.412], ['22', 25.3, 0.643, 640, 0.324], ['23', 22.6, 0.574, 511, 0.259], ['24', 20.1, 0.511, 404, 0.205]];
+  var difAstm = astm.filter(function (l) { var r = C.awgParaMm2(l[0]); return !(r.diametroMil === l[1] && r.cmil === l[3] && r.mm2 === l[4]); })
+    .map(function (l) { var r = C.awgParaMm2(l[0]); return l[0] + ': ' + r.diametroMil + ' mils, ' + r.cmil + ' cmil, ' + r.mm2 + ' mm²'; });
+  teste('AWG: diâmetro em mils, área em cmil e em mm² iguais à Tabela 1 da ASTM B258 nas 28 bitolas (4/0 a 24)', difAstm.length === 0 && C.AWG.length === 28, difAstm.join('; '));
+  var difMm = astm.filter(function (l) { return !perto(C.awgParaMm2(l[0]).diametroMm, l[2], 0.01); }).map(function (l) { return l[0] + ': ' + C.awgParaMm2(l[0]).diametroMm.toFixed(4); });
+  teste('AWG: diâmetro em mm a até 0,01 mm da Tabela 1 (no 19 AWG a cópia da norma traz 0,904; 35,9 mils dão 0,912 mm)', difMm.length === 0, difMm.join('; '));
+  // Lapp Tannehill, "Solid Conductor AWG Dimensions Chart" (fabricante, mesmos valores da ASTM B258): mils e cmil
+  var lapp = { '4/0': [460, 211600], '2/0': [364.8, 133100], '1/0': [324.9, 105600], '2': [257.6, 66360], '6': [162, 26240], '10': [101.9, 10380], '12': [80.8, 6530], '14': [64.1, 4110], '18': [40.3, 1620], '22': [25.3, 640], '24': [20.1, 404] };
+  var difLapp = Object.keys(lapp).filter(function (k) { var r = C.awgParaMm2(k); return r.diametroMil !== lapp[k][0] || r.cmil !== lapp[k][1]; });
+  teste('AWG: igual à tabela do fabricante Lapp Tannehill em 11 bitolas (diâmetro em mils e área em cmil)', difLapp.length === 0, difLapp.join('; '));
+  var a12 = C.awgParaMm2('12');
+  teste('AWG à mão: 12 AWG → d = 0,127 × 92^(24/39) = 2,053 mm e área = π × d² ÷ 4 = 3,309 mm² (tabela 3,31)', perto(a12.diametroMm, 2.0527, 0.0005) && perto(a12.mm2Formula, 3.309, 0.001) && a12.mm2 === 3.31, JSON.stringify(a12));
+  teste('AWG à mão: 4/0 = 460 mils = 11,684 mm (ponto fixo da lei do AWG) e 1/0 = n 0, 4/0 = n −3', C.awgParaMm2('4/0').diametroMil === 460 && perto(C.awgParaMm2('4/0').diametroMm, 11.684, 1e-9) && C.awgNumero('1/0') === 0 && C.awgNumero('4/0') === -3 && C.awgNumero('24') === 24);
+  var metade = [];
+  for (var ia = 0; ia + 3 < C.AWG.length; ia++) { var raz = C.awgParaMm2(C.AWG[ia]).mm2Formula / C.awgParaMm2(C.AWG[ia + 3]).mm2Formula; if (!perto(raz, 2.005, 0.001)) metade.push(C.AWG[ia] + ': ' + raz); }
+  teste('AWG: a cada 3 números a área cai pela metade (razão 92^(6/39) = 2,005 em todas as bitolas)', metade.length === 0, metade.join('; '));
+  var metricas = [['14', 2.5, 2.5], ['12', 4, 4], ['10', 6, 6], ['8', 10, 10], ['6', 16, 16], ['4', 25, 25], ['2', 35, 35], ['1', 35, 50], ['1/0', 50, 70], ['2/0', 70, 70], ['3/0', 95, 95], ['4/0', 95, 120], ['15', 1.5, 2.5]];
+  var difMet = metricas.filter(function (m) { var s = C.awgParaMm2(m[0]).metrica; return s.proxima !== m[1] || s.igualOuMaior !== m[2]; }).map(function (m) { return m[0] + ': ' + JSON.stringify(C.awgParaMm2(m[0]).metrica); });
+  teste('AWG → seção métrica mais próxima e igual ou maior: 14→2,5; 12→4; 10→6; 8→10; 6→16; 1→35 (≥ 50); 1/0→50 (≥ 70); 4/0→95 (≥ 120)', difMet.length === 0, difMet.join('; '));
+  teste('AWG: de 16 a 24 AWG ficam abaixo de 1,5 mm² (sem seção métrica de circuito), igual ou maior = 1,5', ['16', '17', '18', '20', '22', '24'].every(function (k) { var s = C.awgParaMm2(k).metrica; return s.proxima === null && s.igualOuMaior === 1.5 && s.abaixoDaMenor; }));
+  var mmAwg = [[2.5, '13', '13'], [1.5, '15', '15'], [4, '11', '11'], [6, '9', '9'], [10, '7', '7'], [16, '5', '5'], [35, '2', '1'], [50, '1/0', '1/0'], [107.2, '4/0', '4/0'], [0.205, '24', '24'], [3.31, '12', '12']];
+  var difMmAwg = mmAwg.filter(function (m) { var q = C.mm2ParaAwg(m[0]); return !q.proximo || q.proximo.awg !== m[1] || q.igualOuMaior.awg !== m[2]; }).map(function (m) { var q = C.mm2ParaAwg(m[0]); return m[0] + ': ' + (q.proximo && q.proximo.awg) + '/' + (q.igualOuMaior && q.igualOuMaior.awg); });
+  teste('mm² → AWG: 2,5→13; 1,5→15; 4→11; 6→9; 10→7; 35→2 (igual ou maior: 1); 107,2→4/0; 0,205→24', difMmAwg.length === 0, difMmAwg.join('; '));
+  var q120 = C.mm2ParaAwg(120), q250 = C.mm2ParaAwg(250 * 0.5067);
+  teste('mm² → AWG: acima do 4/0 mostra kcmil (120 mm² = 236,8 kcmil; 126,7 mm² = 250 kcmil); abaixo do 24 AWG avisa', q120.acima && perto(q120.kcmil, 236.83, 0.01) && perto(q250.kcmil, 250, 1e-9) && C.mm2ParaAwg(0.1).abaixo === true && C.mm2ParaAwg(107.3).acima === true);
+  teste('AWG: bitola que não existe (5/0, 25, 0, 2/1, texto, vazio, código) dá erro',
+    ['5/0', '25', '0', '2/1', '1/1', 'abc', '', null, undefined, '<img src=x>', '12.5', '-1', '1e1'].every(function (v) { return !!C.awgParaMm2(v).erro; }));
+  teste('mm² → AWG: zero, negativo, vazio, infinito ou texto dá erro; "2,5" do jeito brasileiro funciona',
+    [0, -2.5, NaN, Infinity, '2.5', null].every(function (v) { return !!C.mm2ParaAwg(v).erro; }) && C.mm2ParaAwg(UI.lerNumero('2,5')).proximo.awg === '13' && C.mm2ParaAwg(UI.lerNumero('1.000')).acima === true);
+
+  // ---- Corrente de motor (catálogo WEG W22, cód. 50023622 rev. 43, p. 34: IR3 Premium, IV polos, 60 Hz) ----
+  var cm = function (o) { var b = { potencia: 5, unidade: 'cv', sistema: 'tri', tensao: 380 }; for (var k in o) b[k] = o[k]; return C.correnteMotor(b); };
+  var m5 = cm({});
+  teste('Motor à mão: 5 cv em 380 V → 3.677,5 W ÷ (√3 × 380 × 0,895 × 0,77) = 8,11 A; partida 8,7 × In = 70,5 A', perto(m5.potenciaW, 3677.5, 1e-9) && perto(m5.corrente, 8.108, 0.001) && perto(m5.partida, 70.54, 0.01) && m5.rendimento === 89.5 && m5.fp === 0.77 && m5.ipIn === 8.7, JSON.stringify(m5));
+  teste('Motor: unidades 1 cv = 735,5 W; 1 hp = 745,7 W; 1 kW = 1.000 W', cm({ potencia: 1, unidade: 'cv' }).potenciaW === 735.5 && cm({ potencia: 1, unidade: 'hp' }).potenciaW === 745.7 && cm({ potencia: 1, unidade: 'kw' }).potenciaW === 1000);
+  var difWeg = C.MOTORES_WEG.filter(function (l) { return Math.abs(cm({ potencia: l.kw, unidade: 'kw', tensao: l.tensao }).corrente / l.corrente - 1) > 0.0051; })
+    .map(function (l) { return l.kw + ' kW: ' + cm({ potencia: l.kw, unidade: 'kw', tensao: l.tensao }).corrente.toFixed(3) + ' × ' + l.corrente; });
+  teste('Motor: corrente calculada a até 0,5 % da In do catálogo WEG nas 40 potências (0,16 a 750 cv), na tensão do catálogo', difWeg.length === 0 && C.MOTORES_WEG.length === 40, difWeg.join('; '));
+  // Fatores do catálogo para outras tensões: In(380) = In(220) × 0,579 = In(440) × 1,158; In(220) = In(440) × 2; In(440) = In(220) × 0,5
+  var fatorWeg = { 220: { 220: 1, 380: 0.579, 440: 0.5 }, 440: { 220: 2, 380: 1.158, 440: 1 } };
+  var difTensoes = [];
+  C.MOTORES_WEG.forEach(function (l) {
+    [220, 380, 440].forEach(function (v) {
+      var esperado = l.corrente * fatorWeg[l.tensao][v], calc = cm({ potencia: l.kw, unidade: 'kw', tensao: v }).corrente;
+      if (Math.abs(calc / esperado - 1) > 0.006) difTensoes.push(l.kw + ' kW ' + v + ' V: ' + calc.toFixed(2) + ' × ' + esperado.toFixed(2));
+    });
+  });
+  teste('Motor: em 220, 380 e 440 V (120 casos), a menos de 0,6 % da In do catálogo convertida pelos fatores da WEG', difTensoes.length === 0, difTensoes.slice(0, 5).join('; '));
+  // Motores do catálogo, um a um: [kW, cv, tensão, In do catálogo convertida]
+  [[0.75, 1, 220, 2.89], [2.2, 3, 220, 8.25], [2.2, 3, 380, 8.25 * 0.579], [3.7, 5, 440, 7.04], [7.5, 10, 440, 13.1], [7.5, 10, 220, 26.2], [15, 20, 440, 26.1], [15, 20, 380, 26.1 * 1.158],
+    [37, 50, 440, 63.4], [75, 100, 440, 126], [75, 100, 380, 126 * 1.158], [185, 250, 440, 300]].forEach(function (c) {
+    var r = cm({ potencia: c[0], unidade: 'kw', tensao: c[2] });
+    teste('Motor WEG W22 IR3 de ' + c[1] + ' cv (' + c[0] + ' kW) em ' + c[2] + ' V: catálogo ' + c[3].toFixed(2) + ' A, calculado ' + r.corrente.toFixed(2) + ' A', Math.abs(r.corrente / c[3] - 1) <= 0.006 && r.catalogo && Math.abs(r.catalogo.corrente / c[3] - 1) <= 0.001);
+  });
+  var mMono = cm({ potencia: 1, unidade: 'cv', sistema: 'mono', tensao: 220, rendimento: 70, fp: 0.75 });
+  teste('Motor monofásico à mão: 1 cv, 220 V, η 70 %, fp 0,75 → 735,5 ÷ (220 × 0,70 × 0,75) = 6,37 A; rendimento "0,7" vale o mesmo', perto(mMono.corrente, 6.368, 0.001) && perto(cm({ potencia: 1, unidade: 'cv', sistema: 'mono', tensao: 220, rendimento: 0.7, fp: 0.75 }).corrente, 6.368, 0.001) && mMono.partida === null && mMono.tipico === null);
+  teste('Motor monofásico sem rendimento ou fator de potência pede os valores da placa (não usa o catálogo trifásico)', /placa/.test(cm({ sistema: 'mono', tensao: 220 }).erro || '') && /fator de potência/.test(cm({ sistema: 'mono', tensao: 220, rendimento: 70 }).erro || ''));
+  var mPlaca = cm({ rendimento: 85, fp: 0.8, ipIn: 6, fs: 1 });
+  teste('Motor: valores da placa substituem os típicos (5 cv, 380 V, η 85 %, fp 0,80, Ip/In 6 → 8,22 A e 49,3 A)', perto(mPlaca.corrente, 8.217, 0.001) && perto(mPlaca.partida, 49.30, 0.01) && mPlaca.origem.rendimento === 'digitado' && mPlaca.origem.fp === 'digitado');
+  teste('Motor: típico pela potência mais próxima (1 cv → 0,75 kW; 0,5 kW → 0,55 kW; 270 cv → 200 kW); fora de 0,16 a 750 cv não há típico',
+    cm({ potencia: 1 }).tipico.kw === 0.75 && cm({ potencia: 0.5, unidade: 'kw' }).tipico.kw === 0.55 && cm({ potencia: 270 }).tipico.kw === 200 &&
+    !!cm({ potencia: 800, unidade: 'kw' }).erro && !!cm({ potencia: 0.05, unidade: 'kw' }).erro && !cm({ potencia: 800, unidade: 'kw', rendimento: 97, fp: 0.85 }).erro);
+  teste('Motor: catálogo convertido só em 220, 380 e 440 V e para a mesma potência (5 cv em 380 V = 7,04 × 440/380 = 8,15 A; 127 V ou 4,2 kW: sem comparação)',
+    perto(m5.catalogo.corrente, 8.152, 0.001) && cm({ tensao: 127 }).catalogo === null && cm({ potencia: 4.2, unidade: 'kw' }).catalogo === null);
+  teste('Motor: partida com tolerância de +20 % (NBR 17094); 5 cv em 380 V → curva C a partir de 16,9 A (20 A) e curva D a partir de 8,5 A (10 A)',
+    perto(m5.partidaMaxima, 84.65, 0.01) && perto(m5.minimoC, 16.93, 0.01) && m5.disjuntorC === 20 && m5.disjuntorD === 10);
+  teste('Motor: 100 cv em 380 V tem partida acima do que minidisjuntor de 125 A aguenta (sem sugestão de curva C)', cm({ potencia: 100 }).disjuntorC === null);
+  teste('Motor: relé térmico pela Tabela 11.1 do catálogo (FS 1,25 → In × 1,25 − 5 %; FS 1,00 → In; FS 1,15 → In × 1,15 − 5 %; 650 cv do catálogo tem FS 1,00)',
+    perto(m5.rele, m5.corrente * 1.25 * 0.95, 1e-9) && perto(cm({ fs: 1 }).rele, cm({ fs: 1 }).corrente, 1e-9) && perto(cm({ fs: 1.15 }).rele, cm({ fs: 1.15 }).corrente * 1.15 * 0.95, 1e-9) && cm({ potencia: 650, tensao: 440 }).fs === 1);
+  var mCabo = cm({ potencia: 10, tensao: 220 });
+  teste('Motor: a potência puxada da rede levada à calculadora de cabo dá a mesma corrente (P ÷ η no lugar de P)', perto(C.corrente('tri', mCabo.absorvidaKw * 1000, 220, mCabo.fp), mCabo.corrente, 1e-9) && perto(mCabo.absorvidaKva, mCabo.absorvidaKw / mCabo.fp, 1e-9));
+  teste('Motor: potência zero, negativa, vazia, infinita ou em texto dá erro', [0, -5, NaN, Infinity, '5', null].every(function (v) { return !!cm({ potencia: v }).erro; }) && !!cm({ potencia: 1e308, unidade: 'kw', rendimento: 90, fp: 0.8 }).erro);
+  teste('Motor: unidade inexistente, tensão zero ou acima de 1.000 V dá erro', !!cm({ unidade: 'xyz' }).erro && !!cm({ unidade: '<img>' }).erro && !!cm({ tensao: 0 }).erro && !!cm({ tensao: 13800 }).erro && !!cm({ tensao: NaN }).erro);
+  teste('Motor: rendimento abaixo de 30 % ou acima de 100 %, fp fora de 0,1 a 1, Ip/In fora de 1 a 20 e FS fora de 1 a 2 dão erro',
+    [{ rendimento: 0 }, { rendimento: 150 }, { rendimento: 20 }, { rendimento: 0.2 }, { rendimento: -90 }, { fp: 0 }, { fp: 1.5 }, { fp: -0.8 }, { ipIn: 0.5 }, { ipIn: 50 }, { fs: 0.9 }, { fs: 3 }, { rendimento: '90' }]
+      .every(function (o) { return !!cm(o).erro; }) && !cm({ rendimento: 100, fp: 1 }).erro);
+  teste('Motor: lê "7,5" cv e "0,85" do jeito brasileiro (7,5 cv em 440 V usa o motor de 5,5 kW do catálogo)', (function () { var r = cm({ potencia: UI.lerNumero('7,5'), tensao: 440, fp: UI.lerNumero('0,85') }); return r.tipico.kw === 5.5 && r.fp === 0.85 && perto(r.corrente, 7.5 * 735.5 / (Math.sqrt(3) * 440 * 0.91 * 0.85), 1e-9); })());
+
+  // Páginas de verdade abertas por links alterados (precisa de servidor local)
+  function abrirOutra(caminho, hash, conferir) {
+    return new Promise(function (ok) {
+      var f = document.createElement('iframe');
+      f.hidden = true;
+      var fim = setTimeout(function () { conferir(null); f.remove(); ok(); }, 8000);
+      f.onload = function () {
+        clearTimeout(fim);
+        var d = null;
+        try { d = f.contentDocument; d.getElementById('resultado'); } catch (x) { d = null; }
+        conferir(d); f.remove(); ok();
+      };
+      f.src = caminho + '#' + hash;
+      document.body.appendChild(f);
+    });
+  }
+  paginas.push(
+    abrirOutra('../eletrica/awg-para-mm2.html', 'sentido=awg&awg=10&mm2=2%2C5', function (d) {
+      var t = d && d.getElementById('resultado') ? d.getElementById('resultado').textContent : '';
+      teste('AWG (página): link com 10 AWG mostra 5,26 mm², seção mais próxima 6 mm² e o aviso de que não são equivalentes', /5,26\s*mm²/.test(t) && /6 mm²/.test(t) && /não são equivalentes/.test(t), d ? t.slice(0, 200) : 'página não abriu (use um servidor local)');
+    }),
+    abrirOutra('../eletrica/awg-para-mm2.html', 'sentido=mm2&mm2=' + encodeURIComponent('<svg onload="parent.XSS_AWG=2">'), function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('AWG (página): link com código na seção mostra erro no campo e não roda o código', !!r && /erro/.test(r.className) && /não é um número/.test(t) && !d.querySelector('#resultado svg') && !window.XSS_AWG, t.slice(0, 200));
+    }),
+    abrirOutra('../eletrica/awg-para-mm2.html', 'sentido=awg&awg=' + encodeURIComponent('<img src=x onerror="parent.XSS_AWG=1">'), function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('AWG (página): link com código no AWG mantém o 12 AWG (3,31 mm²) e não roda o código', /12 AWG\s*3,31\s*mm²/.test(t) && !d.querySelector('#resultado img') && !window.XSS_AWG && d.getElementById('awg').value === '12', t.slice(0, 200));
+    }),
+    abrirOutra('../eletrica/awg-para-mm2.html', 'sentido=mm2&mm2=1.000', function (d) {
+      var t = d && d.getElementById('resultado') ? d.getElementById('resultado').textContent : '';
+      teste('AWG (página): "1.000" mm² é lido como mil e mostra kcmil', /1\.973,6\s*kcmil/.test(t), t.slice(0, 200));
+    }),
+    abrirOutra('../eletrica/corrente-de-motor.html', 'potencia=7%2C5&unidade=cv&sistema=tri&tensao=440&rendimento=&fp=&ipin=&fs=', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      var link = r && r.querySelector('a[href^="cabo-e-disjuntor.html#"]');
+      teste('Motor (página): link com 7,5 cv em 440 V abre preenchido: 10,3 A (catálogo 10,3 A) e partida 75,4 A', /10,3\s*A/.test(t) && /75,4\s*A/.test(t) && /Catálogo WEG/.test(t), d ? t.slice(0, 300) : 'página não abriu (use um servidor local)');
+      teste('Motor (página): botão para a calculadora de cabo leva sistema, tensão e fator de potência', !!link && /sistema=tri/.test(link.getAttribute('href')) && /tensao=440/.test(link.getAttribute('href')) && /fp=0\.77/.test(link.getAttribute('href')), link ? link.getAttribute('href') : 'sem link');
+    }),
+    abrirOutra('../eletrica/corrente-de-motor.html', 'potencia=' + encodeURIComponent('<svg onload="parent.XSS_MOTOR=1">') + '&unidade=' + encodeURIComponent('<img src=x onerror="parent.XSS_MOTOR=2">') + '&tensao=-380&fp=2', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Motor (página): link com código na potência e na unidade, tensão negativa e fp 2 mostra erro nos campos, sem rodar código',
+        !!r && /erro/.test(r.className) && /não é um número/.test(t) && /não pode ser negativo/.test(t) && /o máximo é 1/.test(t) && !d.querySelector('#resultado svg, #resultado img') && !window.XSS_MOTOR && d.getElementById('unidade').value === 'cv', t.slice(0, 300));
+    })
+  );
+
   document.getElementById('resumo').textContent = 'Rodando…';
   Promise.all(paginas).then(function () {
     var falhas = resultados.filter(function (r) { return !r.ok; }).length;

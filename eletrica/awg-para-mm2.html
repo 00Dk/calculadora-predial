@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor AWG para mm² (e mm² para AWG) com Tabela ASTM B258 | Calculadora Predial</title>
+<meta name="description" content="Converta bitola AWG em mm² e mm² em AWG pela norma ASTM B258, com tabela de 4/0 a 24 AWG e a seção métrica mais próxima usada no Brasil (NBR 5410).">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/awg-para-mm2.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Conversor AWG para mm² (e mm² para AWG) com Tabela ASTM B258 | Calculadora Predial">
+<meta property="og:description" content="Converta bitola AWG em mm² e mm² em AWG pela norma ASTM B258, com tabela de 4/0 a 24 AWG e a seção métrica mais próxima usada no Brasil (NBR 5410).">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/awg-para-mm2.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Conversor AWG ↔ mm²</h1>
+<p class="intro">Escolha a bitola AWG para ver a área em mm² e o diâmetro do fio, ou digite a seção em mm² para achar o AWG. A conversão segue a norma americana ASTM B258.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="sentido">Converter</label>
+      <select id="sentido">
+        <option value="awg">De AWG para mm²</option>
+        <option value="mm2">De mm² para AWG</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="awg">Bitola AWG</label>
+      <select id="awg"></select>
+      <small>4/0 é o maior; 24, o mais fino desta tabela.</small>
+    </div>
+    <div class="campo">
+      <label for="mm2">Seção (mm²)</label>
+      <input type="text" autocomplete="off" id="mm2" value="2,5" min="0" step="any" inputmode="decimal">
+      <small>Por exemplo, 1,5; 2,5; 4; 6.</small>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como a conversão é feita</h2>
+  <p>O AWG (American Wire Gauge) é uma série de diâmetros definida pela norma americana <strong>ASTM B258</strong>. O fio 36 AWG tem 0,005 polegada (0,127 mm) e o 4/0 tem 0,46 polegada; entre eles há 39 passos iguais em proporção. Por isso:</p>
+  <p class="formula">d (mm) = 0,127 × 92<sup>(36 − n) ÷ 39</sup> &nbsp;&nbsp; e &nbsp;&nbsp; área (mm²) = π × d² ÷ 4</p>
+  <p>Em que <strong>n</strong> é o número AWG. Nas bitolas grossas, 1/0 vale n = 0; 2/0, n = −1; 3/0, n = −2; e 4/0, n = −3. A cada 3 números AWG, a área cai mais ou menos pela metade; a cada 6, o diâmetro cai pela metade.</p>
+  <p>A tabela da norma arredonda o diâmetro para 0,1 milésimo de polegada (mil) e calcula a área com esse diâmetro arredondado. A calculadora faz igual: em todas as bitolas de 4/0 a 24, o diâmetro em mils e as áreas em cmil e em mm² batem com a Tabela 1 da ASTM B258, e o diâmetro em mm fica a até 0,01 mm dela.</p>
+  <h3>Exemplo: 12 AWG</h3>
+  <p>d = 0,127 × 92<sup>24 ÷ 39</sup> = 0,127 × 16,16 = <strong>2,05 mm</strong>. Área = π × 2,05² ÷ 4 = <strong>3,31 mm²</strong>. Fica entre os cabos de 2,5 e 4 mm² usados no Brasil: mais perto do de 4 mm², mas <strong>menor</strong> que ele.</p>
+
+  <h3>AWG e mm² não são equivalentes</h3>
+  <p>As duas séries têm tamanhos diferentes: quase nenhum AWG cai exatamente numa seção métrica. No Brasil, a NBR 5410 dimensiona os circuitos pelas seções em mm² da série da NBR NM 280 (1,5; 2,5; 4; 6; 10; 16; 25 mm²…), e as tabelas de capacidade de corrente da norma só têm essas seções.</p>
+  <ul>
+    <li><strong>Projeto no Brasil:</strong> escolha o cabo pela seção em mm² da NBR 5410, com a <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a>. Não troque "2,5 mm²" por "14 AWG": o 14 AWG tem 2,08 mm², menos que o 2,5;</li>
+    <li><strong>Cabo ou aparelho importado em AWG:</strong> dimensione pela seção real em mm² (a desta calculadora). A favor da segurança, use nas tabelas da NBR 5410 a capacidade da seção métrica igual ou menor que a real: um 12 AWG (3,31 mm²) conta como 2,5 mm²;</li>
+    <li><strong>Diâmetro:</strong> o da tabela é de fio sólido. Cabo de vários fios (encordoado ou flexível) com a mesma bitola fica mais grosso, e a ASTM B258 não vale para o diâmetro dele.</li>
+  </ul>
+
+  <h3>Tabela AWG para mm² (ASTM B258, fio sólido a 20 °C)</h3>
+  <div class="rolar">
+    <table>
+      <thead><tr><th>AWG</th><th class="num">Diâmetro (mm)</th><th class="num">Diâmetro (pol)</th><th class="num">Área (mm²)</th><th class="num">Área (cmil)</th><th class="num">Seção métrica mais próxima</th></tr></thead>
+      <tbody id="tabela"></tbody>
+    </table>
+  </div>
+  <p><small>Seção métrica: a da série da NBR NM 280 com área mais perto da do AWG. "Abaixo de 1,5" quer dizer menor que a menor seção de circuito da NBR 5410 (1,5 mm², Tabela 47).</small></p>
+
+  <h3>Perguntas frequentes</h3>
+  <details><summary>14 AWG é o mesmo que 2,5 mm²?</summary><p>Não. O 14 AWG tem 2,08 mm², cerca de 17 % a menos que o cabo de 2,5 mm². O 12 AWG tem 3,31 mm², menos que o de 4 mm². Na hora de trocar um pelo outro, nunca use um cabo menor que o calculado em mm².</p></details>
+  <details><summary>E acima de 4/0?</summary><p>Acima do 4/0, os cabos americanos são indicados em kcmil (mil circular mils, às vezes escrito MCM). 1 kcmil = 0,5067 mm². Um cabo de 250 kcmil tem 126,7 mm². Ao digitar uma seção maior que a do 4/0 (107,2 mm²), a calculadora mostra o valor em kcmil.</p></details>
+  <details><summary>O que é cmil (circular mil)?</summary><p>É a área de um círculo com diâmetro de 1 mil (0,001 polegada). Em cmil, a área é o diâmetro em mils ao quadrado: o 12 AWG tem 80,8 mils e 80,8² ≈ 6.530 cmil. Para passar para mm², multiplique por 0,0005067 (ASTM B258).</p></details>
+  <details><summary>Onde aparece AWG no Brasil?</summary><p>Em manuais e cabos de equipamentos importados, painéis e máquinas feitos para o mercado americano, cabos de som, de automóvel, de energia solar e de rede. Na instalação predial brasileira, o cabo é comprado e dimensionado em mm².</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: ASTM B258-02, Tabela 1 e Nota Explicativa 1 (diâmetros, áreas e lei do AWG), tabela de dimensões AWG do fabricante Lapp Tannehill (mesmos valores da norma), NBR NM 280 (seções métricas, pela Tabela 18 do Guia Prysmian) e NBR 5410 (Tabela 47, seção mínima).</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/corrente-de-motor.html">Corrente de motor elétrico</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Conversão de medidas pela ASTM B258 (fio sólido de seção redonda). AWG e mm² não são equivalentes: no Brasil, o cabo é dimensionado pela NBR 5410, em mm². Ferramenta de apoio para estudo e conferência: não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var sel = document.getElementById('awg');
+  Calc.AWG.forEach(function (a) {
+    var o = document.createElement('option'); o.value = a; o.textContent = a + ' AWG';
+    if (a === '12') o.selected = true; sel.appendChild(o);
+  });
+
+  function mm2(v) { return UI.fmt(v, v >= 100 ? 1 : v >= 10 ? 1 : v >= 1 ? 2 : 3); }
+  function secao(s) { return UI.fmt(s, s % 1 ? 1 : 0) + ' mm²'; }
+  function diamMm(d) { return UI.fmt(d, d >= 1 ? 2 : 3); }
+  function nomeMetrica(m) { return m.proxima ? secao(m.proxima) : 'abaixo de 1,5 mm²'; }
+
+  var tabela = Calc.AWG.map(Calc.awgParaMm2);
+  var corpo = document.getElementById('tabela');
+  corpo.innerHTML = tabela.map(function (t) {
+    return '<tr data-awg="' + t.awg + '"><td>' + t.awg + '</td><td class="num">' + diamMm(t.diametroMm) + '</td><td class="num">' + UI.fmt(t.diametroPol, 4) + '</td><td class="num">' + mm2(t.mm2) +
+      '</td><td class="num">' + UI.fmt(t.cmil, 0) + '</td><td class="num">' + nomeMetrica(t.metrica) + '</td></tr>';
+  }).join('');
+  function marcar(awg) {
+    Array.prototype.forEach.call(corpo.rows, function (tr) { tr.classList.toggle('escolhido', tr.getAttribute('data-awg') === awg); });
+  }
+
+  var aviso = '<p>' + UI.selo('alerta', 'AWG e mm² não são equivalentes') + ' No Brasil vale a seção em mm² da NBR 5410 (série da NBR NM 280). Para cabo importado, dimensione pela seção real em mm² e, nas tabelas da norma, use a seção métrica igual ou menor.</p>';
+
+  // Só o campo do sentido escolhido fica no formulário
+  var campoAwg = document.getElementById('awg').closest('.campo'), campoMm2 = document.getElementById('mm2').closest('.campo');
+  var grupo = campoAwg.parentNode, sentido = document.getElementById('sentido');
+  function mostrarCampos() {
+    var awg = sentido.value === 'awg';
+    var fica = awg ? campoAwg : campoMm2, sai = awg ? campoMm2 : campoAwg;
+    if (sai.parentNode) sai.remove();
+    if (!fica.parentNode) grupo.appendChild(fica);
+  }
+  var doLink = new URLSearchParams(location.hash.slice(1)).get('sentido');
+  if (doLink === 'mm2') sentido.value = 'mm2';
+  sentido.addEventListener('change', mostrarCampos);
+  mostrarCampos();
+
+  function calcular() {
+    var html;
+    if (UI.val('sentido') === 'awg') {
+      var r = Calc.awgParaMm2(UI.val('awg'));
+      if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+      marcar(r.awg);
+      var m = r.metrica;
+      html = '<h2>Resultado</h2><div class="numeros">' +
+        UI.numero(r.awg + ' AWG', mm2(r.mm2) + ' mm²', true) +
+        UI.numero('Seção métrica mais próxima', m.proxima ? secao(m.proxima) + '<br><small>' + (m.proxima < r.mm2 ? 'menor que o AWG' : m.proxima > r.mm2 ? 'maior que o AWG' : 'igual') + '</small>' : 'Nenhuma<br><small>abaixo de 1,5 mm²</small>', true) +
+        UI.numero('Seção métrica igual ou maior', secao(m.igualOuMaior)) +
+        UI.numero('Diâmetro do fio sólido', diamMm(r.diametroMm) + ' mm<br><small>' + UI.fmt(r.diametroPol, 4) + ' pol</small>') +
+        UI.numero('Área em cmil', UI.fmt(r.cmil, 0)) +
+        '</div>' + aviso +
+        '<p><strong>Conta:</strong></p><ul class="passos">' +
+        '<li>n = ' + r.n + (r.n <= 0 ? ' (' + r.awg + ')' : '') + '; d = 0,127 × 92<sup>(36 − ' + (r.n < 0 ? '(' + r.n + ')' : r.n) + ') ÷ 39</sup> = ' + UI.fmt(r.diametroMm, 4) + ' mm (' + UI.fmt(r.diametroMil, 1) + ' mils)</li>' +
+        '<li>Área = ' + UI.fmt(r.diametroMil, 1) + '² × 0,0005067 = ' + mm2(r.mm2) + ' mm² (ASTM B258, Tabela 1)</li>' +
+        (m.proxima ? '' : '<li>A menor seção de circuito da NBR 5410 é 1,5 mm² (Tabela 47): este fio serve para sinal, comando ou ligação interna de aparelho, não para circuito da instalação.</li>') +
+        '</ul>';
+    } else {
+      var q = Calc.mm2ParaAwg(UI.num('mm2'));
+      if (q.erro) { UI.mostrar('<p>' + UI.escapar(q.erro) + '</p>', true); return; }
+      if (q.acima) {
+        marcar(null);
+        html = '<h2>Resultado</h2><div class="numeros">' + UI.numero(UI.fmt(q.mm2, q.mm2 % 1 ? 1 : 0) + ' mm²', UI.fmt(q.kcmil, 1) + ' kcmil', true) + '</div>' +
+          '<p>É maior que o 4/0 (107,2 mm²). Acima do 4/0, os cabos americanos são indicados em kcmil: 1 kcmil = 0,5067 mm².</p>' + aviso;
+      } else if (q.abaixo) {
+        marcar(null);
+        html = '<p>' + UI.escapar(UI.fmt(q.mm2, 3)) + ' mm² é mais fino que o 24 AWG (0,205 mm²), o menor desta tabela.</p>';
+        UI.mostrar(html, true); return;
+      } else {
+        marcar(q.proximo.awg);
+        html = '<h2>Resultado</h2><div class="numeros">' +
+          UI.numero('AWG mais próximo', q.proximo.awg + ' AWG<br><small>' + mm2(q.proximo.mm2) + ' mm²</small>', true) +
+          UI.numero('AWG igual ou maior', q.igualOuMaior.awg + ' AWG<br><small>' + mm2(q.igualOuMaior.mm2) + ' mm²</small>', true) +
+          UI.numero('Diferença do mais próximo', (q.proximo.mm2 >= q.mm2 ? '+' : '') + UI.fmt((q.proximo.mm2 / q.mm2 - 1) * 100, 0) + ' %') +
+          '</div>' + aviso +
+          '<p><small>"Igual ou maior" é o AWG mais fino cuja área não fica abaixo de ' + UI.escapar(UI.fmt(q.mm2, q.mm2 % 1 ? 2 : 0)) + ' mm². Para trocar um cabo por outro, nunca use área menor que a calculada.</small></p>';
+      }
+    }
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>

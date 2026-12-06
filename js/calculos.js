@@ -540,7 +540,196 @@
     };
   }
 
+  // ---------------------------------------------------------------
+  // Elétrica: conversor AWG ↔ mm² (ASTM B258)
+  // ---------------------------------------------------------------
+  // Lei do AWG (ASTM B258, Nota Explicativa 1): 36 AWG = 5 mils e 4/0 = 460 mils,
+  // com 39 passos entre eles: d = 5 × 92^((36 − n)/39) mils = 0,127 × 92^((36 − n)/39) mm.
+  // 1/0 = 0, 2/0 = −1, 3/0 = −2, 4/0 = −3.
+  // Arredondamento da Tabela 1: diâmetro em mils até 0,1 mil (item 5.2); área em
+  // cmil = d² com os mesmos algarismos significativos do diâmetro (mínimo 3);
+  // área em mm² = d² × 5,067 × 10⁻⁴ (item 6.1), com 3 algarismos (1 casa decimal acima de 100).
+  var AWG = ['4/0', '3/0', '2/0', '1/0'];
+  for (var g = 1; g <= 24; g++) AWG.push(String(g));
+
+  // Seções métricas da NBR NM 280 (Tabela 18 do Guia Prysmian). A menor seção
+  // de circuito da NBR 5410 é 1,5 mm² (Tabela 47).
+  var SECOES_METRICAS = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300, 400, 500, 630];
+  var MM2_POR_KCMIL = 0.5067; // 1 kcmil = 1.000 cmil = 0,5067 mm²
+
+  function algarismos(x, k) { return Number(Number(x).toPrecision(k)); }
+
+  function awgNumero(awg) {
+    var t = String(awg == null ? '' : awg).trim();
+    var m = /^([1-4])\/0$/.exec(t);
+    if (m) return 1 - Number(m[1]);
+    if (/^\d{1,2}$/.test(t) && Number(t) >= 1 && Number(t) <= 24) return Number(t);
+    return null;
+  }
+
+  // Seção métrica mais próxima (diferença em mm², empate para a maior) e a
+  // menor seção métrica que não fica abaixo da área informada.
+  function secaoMetrica(mm2) {
+    if (!positivo(mm2)) return null;
+    var proxima = null, igualOuMaior = null;
+    if (mm2 >= SECOES_METRICAS[0]) {
+      SECOES_METRICAS.forEach(function (s) {
+        if (proxima == null || Math.abs(s - mm2) < Math.abs(proxima - mm2) || (Math.abs(s - mm2) === Math.abs(proxima - mm2) && s > proxima)) proxima = s;
+      });
+    }
+    for (var i = 0; i < SECOES_METRICAS.length; i++) if (SECOES_METRICAS[i] >= mm2) { igualOuMaior = SECOES_METRICAS[i]; break; }
+    return { proxima: proxima, igualOuMaior: igualOuMaior, abaixoDaMenor: mm2 < SECOES_METRICAS[0] };
+  }
+
+  function awgParaMm2(awg) {
+    var n = awgNumero(awg);
+    if (n == null) return { erro: 'Escolha um AWG da tabela (4/0 a 24).' };
+    var fator = Math.pow(92, (36 - n) / 39);
+    var dMil = Math.round(5 * fator * 10) / 10;
+    var k = Math.max(3, dMil.toFixed(1).replace('.', '').replace(/^0+/, '').length);
+    var area = dMil * dMil * 5.067e-4;
+    var mm2 = area >= 100 ? Math.round(area * 10) / 10 : algarismos(area, 3);
+    var dMm = 0.127 * fator;
+    var nome = n <= 0 ? (1 - n) + '/0' : String(n);
+    return {
+      awg: nome, n: n,
+      diametroMm: dMm, diametroMil: dMil, diametroPol: dMil / 1000,
+      cmil: algarismos(dMil * dMil, k), mm2: mm2,
+      mm2Formula: Math.PI / 4 * dMm * dMm,
+      metrica: secaoMetrica(mm2)
+    };
+  }
+
+  // mm² → AWG: o AWG de área mais próxima e o mais fino que não fica abaixo.
+  function mm2ParaAwg(mm2) {
+    if (!positivo(mm2)) return { erro: 'Digite a seção em mm², maior que zero (por exemplo, 2,5).' };
+    var tabela = AWG.map(awgParaMm2);
+    var maior = tabela[0], menor = tabela[tabela.length - 1];
+    if (mm2 > maior.mm2) return { mm2: mm2, acima: true, kcmil: mm2 / MM2_POR_KCMIL, metrica: secaoMetrica(mm2) };
+    var proximo = null, cobre = null;
+    tabela.forEach(function (t) {
+      if (proximo == null || Math.abs(t.mm2 - mm2) < Math.abs(proximo.mm2 - mm2) || (Math.abs(t.mm2 - mm2) === Math.abs(proximo.mm2 - mm2) && t.mm2 > proximo.mm2)) proximo = t;
+      if (t.mm2 >= mm2) cobre = t; // a tabela vai do mais grosso ao mais fino: fica o mais fino que cobre
+    });
+    return { mm2: mm2, abaixo: mm2 < menor.mm2, proximo: proximo, igualOuMaior: cobre, metrica: secaoMetrica(mm2) };
+  }
+
+  // ---------------------------------------------------------------
+  // Elétrica: corrente de motor de indução
+  // ---------------------------------------------------------------
+  // Catálogo WEG "W22 – Motor Elétrico Trifásico", mercado Brasil,
+  // cód. 50023622, rev. 43, 11/2026, p. 34: W22 IR3 Premium, IV polos, 60 Hz.
+  // [kW, cv, carcaça, Ip/In, rendimento a 100 % (%), fp a 100 %, fator de serviço,
+  //  tensão da coluna In (V), In (A)]. A linha de 1,5 kW em carcaça L90S/L
+  // (repetida no catálogo) ficou de fora.
+  var MOTORES_WEG = [
+    [0.12, 0.16, '63', 4.8, 66.0, 0.63, 1.25, 220, 0.76], [0.18, 0.25, '63', 5.0, 69.5, 0.69, 1.25, 220, 0.99],
+    [0.25, 0.33, '63', 4.7, 73.4, 0.70, 1.25, 220, 1.28], [0.37, 0.5, '71', 5.1, 78.2, 0.70, 1.25, 220, 1.77],
+    [0.55, 0.75, '71', 5.3, 79.0, 0.66, 1.25, 220, 2.77], [0.75, 1, '80', 7.3, 83.0, 0.82, 1.25, 220, 2.89],
+    [1.1, 1.5, 'L80', 7.4, 84.0, 0.80, 1.25, 220, 4.30], [1.5, 2, 'L90S', 7.1, 86.5, 0.80, 1.25, 220, 5.69],
+    [2.2, 3, 'L90S/L', 7.4, 87.5, 0.80, 1.25, 220, 8.25], [3, 4, '100L', 8.9, 89.5, 0.77, 1.25, 440, 5.71],
+    [3.7, 5, 'L100L', 8.7, 89.5, 0.77, 1.25, 440, 7.04], [4.5, 6, '112M', 7.3, 89.5, 0.79, 1.25, 440, 8.35],
+    [5.5, 7.5, 'L112M', 7.3, 91.0, 0.77, 1.25, 440, 10.3], [7.5, 10, '132S/M', 9.4, 91.7, 0.82, 1.25, 440, 13.1],
+    [9.2, 12.5, '132S/M', 8.5, 92.4, 0.83, 1.25, 440, 15.7], [11, 15, '132M/L', 8.3, 92.4, 0.83, 1.25, 440, 18.8],
+    [15, 20, '160M', 8.5, 93.0, 0.81, 1.25, 440, 26.1], [18.5, 25, '160L', 6.9, 93.6, 0.81, 1.25, 440, 32.0],
+    [22, 30, '180M', 8.0, 93.6, 0.81, 1.25, 440, 38.1], [30, 40, '200M', 8.0, 94.1, 0.82, 1.25, 440, 51.0],
+    [37, 50, '200L', 8.1, 94.5, 0.81, 1.25, 440, 63.4], [45, 60, '225S/M', 8.0, 95.0, 0.82, 1.25, 440, 75.8],
+    [55, 75, '225S/M', 8.0, 95.4, 0.84, 1.25, 440, 90.1], [75, 100, '250S/M', 8.5, 95.4, 0.82, 1.25, 440, 126],
+    [90, 125, '280S/M', 7.6, 95.4, 0.78, 1.25, 440, 159], [110, 150, '280S/M', 8.0, 95.8, 0.81, 1.25, 440, 186],
+    [132, 175, '315S/M', 7.5, 96.2, 0.81, 1.25, 440, 222], [150, 200, '315S/M', 7.8, 96.2, 0.85, 1.25, 440, 241],
+    [185, 250, '315S/M', 8.0, 96.2, 0.84, 1.25, 440, 300], [200, 270, '355M/L', 7.4, 96.2, 0.86, 1.15, 440, 317],
+    [220, 300, '355M/L', 6.8, 96.2, 0.79, 1.15, 440, 380], [260, 350, '355M/L', 6.9, 96.2, 0.83, 1.15, 440, 427],
+    [300, 400, '355M/L', 7.3, 96.2, 0.82, 1.15, 440, 499], [330, 450, '355M/L', 7.8, 96.2, 0.83, 1.15, 440, 542],
+    [370, 500, '355M/L', 7.8, 96.2, 0.81, 1.15, 440, 623], [400, 550, '355M/L', 8.0, 96.2, 0.84, 1.15, 440, 650],
+    [440, 600, '355M/L', 8.0, 96.6, 0.82, 1.15, 440, 729], [480, 650, '355A/B', 7.4, 96.6, 0.85, 1.00, 440, 767],
+    [515, 700, '355A/B', 7.8, 96.6, 0.85, 1.00, 440, 823], [560, 750, '355A/B', 7.6, 96.6, 0.85, 1.00, 440, 895]
+  ].map(function (l) { return { kw: l[0], cv: l[1], carcaca: l[2], ipIn: l[3], rendimento: l[4], fp: l[5], fs: l[6], tensao: l[7], corrente: l[8] }; });
+
+  var W_POR = { kw: 1000, cv: 735.5, hp: 745.7 }; // 1 cv = 735,5 W; 1 hp = 745,7 W
+  var TOLERANCIA_PARTIDA = 1.2; // NBR 17094: corrente de partida até +20 % (catálogo WEG, p. 21)
+
+  // Linha do catálogo com a potência mais próxima (em kW); fora de 0,12 a 560 kW, nenhuma.
+  function motorTipico(kw) {
+    if (!positivo(kw) || kw < MOTORES_WEG[0].kw * 0.9 || kw > MOTORES_WEG[MOTORES_WEG.length - 1].kw * 1.1) return null;
+    var m = null;
+    MOTORES_WEG.forEach(function (l) { if (m == null || Math.abs(l.kw - kw) < Math.abs(m.kw - kw)) m = l; });
+    return m;
+  }
+
+  /*
+   * Corrente nominal e de partida de um motor de indução.
+   * p: { potencia, unidade ('kw'|'cv'|'hp'), sistema ('tri'|'mono'), tensao (V; entre fases no trifásico),
+   *      rendimento (% ; vazio = típico WEG), fp (vazio = típico), ipIn (vazio = típico), fs (vazio = típico) }
+   * Trifásico: I = P ÷ (√3 × V × η × fp). Monofásico: I = P ÷ (V × η × fp).
+   */
+  function correnteMotor(p) {
+    var mult = W_POR[p.unidade];
+    if (!mult) return { erro: 'Escolha a unidade da potência (kW, cv ou hp).' };
+    if (!positivo(p.potencia)) return { erro: 'Digite a potência do motor, maior que zero.' };
+    if (!positivo(p.tensao)) return { erro: 'Digite a tensão, maior que zero.' };
+    if (p.tensao > TENSAO_MAX) return { erro: 'A calculadora vale para baixa tensão, até 1.000 V.' };
+    var tri = p.sistema !== 'mono';
+    var w = p.potencia * mult, kw = w / 1000;
+    if (!isFinite(w)) return { erro: 'Potência grande demais.' };
+    var tipico = tri ? motorTipico(kw) : null;
+    var falta = [];
+
+    var rend = vazio(p.rendimento) ? (tipico ? tipico.rendimento : null) : p.rendimento;
+    if (rend == null) falta.push('o rendimento');
+    else if (!(typeof rend === 'number' && isFinite(rend) && rend > 0 && rend <= 100)) return { erro: 'O rendimento precisa ficar entre 30 % e 100 % (ou entre 0,3 e 1).' };
+    else if (rend <= 1) rend = rend * 100; // digitado como fração (0,9 = 90 %)
+    if (rend != null && rend < 30) return { erro: 'O rendimento precisa ficar entre 30 % e 100 % (ou entre 0,3 e 1).' };
+
+    var fp = vazio(p.fp) ? (tipico ? tipico.fp : null) : p.fp;
+    if (fp == null) falta.push('o fator de potência');
+    else if (!(typeof fp === 'number' && fp >= 0.1 && fp <= 1)) return { erro: 'O fator de potência precisa ficar entre 0,1 e 1.' };
+
+    var ipIn = vazio(p.ipIn) ? (tipico ? tipico.ipIn : null) : p.ipIn;
+    if (ipIn != null && !(typeof ipIn === 'number' && ipIn >= 1 && ipIn <= 20)) return { erro: 'A relação Ip/In precisa ficar entre 1 e 20 (na placa costuma ficar entre 4 e 10).' };
+
+    var fs = vazio(p.fs) ? (tipico ? tipico.fs : null) : p.fs;
+    if (fs != null && !(typeof fs === 'number' && fs >= 1 && fs <= 2)) return { erro: 'O fator de serviço precisa ficar entre 1 e 2 (na placa, 1,00, 1,15 ou 1,25).' };
+
+    if (falta.length) {
+      return { erro: (tri ? 'Para motor acima de 750 cv ou abaixo de 0,16 cv, a calculadora não tem valores típicos: digite ' : 'Para motor monofásico, digite ') + falta.join(' e ') + ' da placa do motor.' };
+    }
+
+    var eta = rend / 100;
+    var k = tri ? Math.sqrt(3) : 1;
+    var i = w / (k * p.tensao * eta * fp);
+    var ip = ipIn != null ? i * ipIn : null;
+    var ipMax = ip != null ? ip * TOLERANCIA_PARTIDA : null;
+    // Catálogo convertido para a tensão escolhida (WEG: In(380) = In(220) × 0,579 = In(440) × 1,158)
+    var catalogo = null;
+    if (tipico && Math.abs(tipico.kw - kw) / tipico.kw <= 0.025 && [220, 380, 440].indexOf(p.tensao) >= 0) {
+      catalogo = { kw: tipico.kw, cv: tipico.cv, carcaca: tipico.carcaca, corrente: tipico.corrente * tipico.tensao / p.tensao, tensao: p.tensao };
+    }
+    return {
+      potenciaW: w, kw: kw, trifasico: tri,
+      rendimento: rend, fp: fp, ipIn: ipIn, fs: fs,
+      origem: {
+        rendimento: vazio(p.rendimento) ? 'catalogo' : 'digitado', fp: vazio(p.fp) ? 'catalogo' : 'digitado',
+        ipIn: vazio(p.ipIn) ? (ipIn != null ? 'catalogo' : null) : 'digitado', fs: vazio(p.fs) ? (fs != null ? 'catalogo' : null) : 'digitado'
+      },
+      tipico: tipico, catalogo: catalogo,
+      corrente: i,
+      partida: ip, partidaMaxima: ipMax,
+      absorvidaKw: kw / eta, absorvidaKva: kw / (eta * fp),
+      // Relé térmico (catálogo W22, Tabela 11.1): FS até 1,15 → In × FS; FS ≥ 1,15 → In × FS − 5 %
+      rele: fs != null ? (fs < 1.15 ? i * fs : i * fs * 0.95) : null,
+      // Menor disjuntor cujo disparo magnético fica acima da partida (com a tolerância):
+      // curva C dispara de 5 a 10 × In; curva D, de 10 a 20 × In
+      disjuntorC: ipMax != null ? disjuntorPara(ipMax / 5) : null,
+      disjuntorD: ipMax != null ? disjuntorPara(ipMax / 10) : null,
+      minimoC: ipMax != null ? ipMax / 5 : null,
+      minimoD: ipMax != null ? ipMax / 10 : null
+    };
+  }
+
   var api = {
+    AWG: AWG, SECOES_METRICAS: SECOES_METRICAS, MM2_POR_KCMIL: MM2_POR_KCMIL, awgNumero: awgNumero, awgParaMm2: awgParaMm2,
+    mm2ParaAwg: mm2ParaAwg, secaoMetrica: secaoMetrica,
+    MOTORES_WEG: MOTORES_WEG, W_POR: W_POR, TOLERANCIA_PARTIDA: TOLERANCIA_PARTIDA, motorTipico: motorTipico, correnteMotor: correnteMotor,
     SECOES: SECOES, TABELA_36: TABELA_36, METODOS: METODOS, FCT_AMBIENTE: FCT_AMBIENTE, FCT_SOLO: FCT_SOLO,
     DISJUNTORES: DISJUNTORES, APARELHOS_AC: APARELHOS_AC, CAIXAS: CAIXAS, PESOS: PESOS, TUBOS_PVC: TUBOS_PVC,
     R20: R20, SECOES_QUEDA: SECOES_QUEDA, reatancia: reatancia, capacidadeMaxima: capacidadeMaxima, TENSAO_MAX: TENSAO_MAX,
