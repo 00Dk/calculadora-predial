@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cabo e Disjuntor para Chuveiro: Tabela por Potência (127 e 220 V) | Calculadora Predial</title>
+<meta name="description" content="Tabela de cabo e disjuntor para chuveiro e torneira elétrica de 4.500 a 7.800 W em 127 e 220 V, com distância máxima e terra. Conferida com manuais Lorenzetti e Fame.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/chuveiro-cabo-e-disjuntor.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Cabo e Disjuntor para Chuveiro: Tabela por Potência (127 e 220 V) | Calculadora Predial">
+<meta property="og:description" content="Tabela de cabo e disjuntor para chuveiro e torneira elétrica de 4.500 a 7.800 W em 127 e 220 V, com distância máxima e terra. Conferida com manuais Lorenzetti e Fame.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/chuveiro-cabo-e-disjuntor.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Cabo e disjuntor para chuveiro: tabela por potência</h1>
+<p class="intro">Escolha a potência e a tensão do chuveiro ou da torneira elétrica (estão na etiqueta e na embalagem). A página mostra o cabo, o disjuntor, a distância máxima até o quadro e o terra pela NBR 5410. Logo abaixo está a tabela pronta de 4.500 a 7.800 W.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="potencia">Potência do aparelho (W)</label>
+      <input type="text" autocomplete="off" id="potencia" value="5500" min="1000" max="12000" step="any" inputmode="decimal">
+      <small>A maior potência da etiqueta (posição mais quente).</small>
+    </div>
+    <div class="campo">
+      <label for="tensao">Tensão do aparelho</label>
+      <select id="tensao">
+        <option value="220" selected>220 V</option>
+        <option value="127">127 V</option>
+      </select>
+      <small>Igual à tensão da tomada da casa onde ele vai ligado.</small>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Tabela de cabo e disjuntor para chuveiro e torneira elétrica</h2>
+  <p>Valores calculados pela própria calculadora, com as hipóteses logo abaixo. <strong>Disjuntor máximo</strong> é o maior que o cabo aceita (muitos manuais pedem esse). <strong>Até</strong> é a distância máxima do quadro até o chuveiro, só ida, com cabo flexível ou rígido. O terra tem a mesma seção do cabo e o circuito precisa de DR de 30 mA.</p>
+  <h3>220 V</h3>
+  <div class="rolar" id="tabela220"></div>
+  <h3>127 V</h3>
+  <div class="rolar" id="tabela127"></div>
+  <p>Em 127 V, os manuais e catálogos conferidos só trazem aparelhos de até 5.500 W (chuveiros) e torneiras de 4.500 W: acima disso a corrente passa de 50 A e os fabricantes fazem só a versão de 220 V. Para outra potência, digite no campo acima.</p>
+
+  <h3>Hipóteses da tabela</h3>
+  <ul>
+    <li><strong>Método B1</strong> da NBR 5410: condutores isolados em eletroduto embutido na alvenaria ou aparente;</li>
+    <li><strong>30 °C</strong> de temperatura ambiente e <strong>só este circuito no eletroduto</strong> (circuito exclusivo, sem agrupamento);</li>
+    <li>Cabo de cobre com isolação de PVC (70 °C) e fator de potência 1 (resistência);</li>
+    <li>Queda de tensão de no máximo <strong>4 %</strong> (circuito terminal), com a resistência do cabo a 70 °C. O cabo <strong>flexível</strong> (classe 5) tem resistência um pouco maior que o <strong>rígido</strong> (fio ou cabo classe 2), por isso aceita uma distância menor;</li>
+    <li>127 V entre fase e neutro. 220 V entre duas fases (redes 127/220 V) ou entre fase e neutro (redes 220/380 V): o cabo, o disjuntor e a distância são os mesmos; só muda que fase-fase não tem neutro;</li>
+    <li>Disjuntores da série atual da NBR NM 60898 (10, 16, 20, 25, 32, 40, 50, 63 A…).</li>
+  </ul>
+  <p>Se o eletroduto levar outros circuitos, se o lugar for mais quente ou se a distância passar da tabela, o cabo muda. Use a <a id="linkCompleta" href="cabo-e-disjuntor.html">calculadora completa de cabo e disjuntor</a>, que abre já preenchida com o chuveiro escolhido acima.</p>
+
+  <h3>Como a conta é feita (exemplo: 7.500 W em 220 V)</h3>
+  <ol>
+    <li><strong>Corrente:</strong> I = P ÷ V = 7.500 ÷ 220 = 34,1 A;</li>
+    <li><strong>Disjuntor:</strong> o menor da série acima de 34,1 A é o de 40 A;</li>
+    <li><strong>Cabo:</strong> no método B1, o de 4 mm² conduz 32 A (não aguenta o disjuntor de 40 A) e o de 6 mm² conduz 41 A. Fica 6 mm², e a norma pede I ≤ disjuntor ≤ capacidade do cabo: 34,1 ≤ 40 ≤ 41;</li>
+    <li><strong>Distância máxima:</strong> 4 % de 220 V são 8,8 V. O cabo rígido de 6 mm² tem 3,08 Ω/km a 20 °C, que viram 3,685 Ω/km a 70 °C. Ida e volta: 8,8 ÷ (2 × 34,1 A × 0,003685 Ω/m) = 35,0 m. Com cabo flexível (3,30 Ω/km a 20 °C), 32,6 m;</li>
+    <li><strong>Terra:</strong> até 16 mm², igual à fase (Tabela 58): 6 mm².</li>
+  </ol>
+
+  <h3>Conferência com os manuais dos fabricantes</h3>
+  <p>As tabelas de instalação de 8 manuais oficiais e de 1 ficha técnica no site do fabricante (30 linhas de potência e tensão) trazem o mesmo cabo da calculadora em todas as linhas, e o disjuntor do manual sempre fica entre o indicado aqui e o maior que o cabo aceita (onde um manual antigo pede 30 A, a série atual tem 32 A). Distância máxima (cabo rígido):</p>
+  <ul>
+    <li><strong>Lorenzetti</strong> (Advanced, Loren Shower Ultra, Futura, Top Jet, Acqua Ultra e Ducha Fashion): 5.500 W em 127 V, 10 mm², 50 A, 26,8 m (calculadora 26,7 m); 6.800 W em 220 V, 4 mm², 32 A, 25,8 m (calculadora 25,8 m); 7.500 W em 220 V, 6 mm², 40 A, 35,5 m (calculadora 35,0 m); 7.800 W em 220 V, 6 mm², 40 A, 34,4 m (calculadora 33,6 m); 5.500 W em 220 V, 4 mm², 32 A, 32 m (calculadora 31,9 m). Diferença de até 3 %; a Acqua Ultra arredonda para metro inteiro (26 m no 5.500 W em 127 V);</li>
+    <li><strong>Fame</strong> (Ducha Evidence, Evidence Eletrônica e Chuveiro Compacta): 7.800 W em 220 V, 6 mm², 40 A, 34 m (calculadora 33,6 m); 3.200 W em 127 V, 4 mm², 32 A, 18 m (calculadora 18,2 m); 3.200 W em 220 V, 2,5 mm², 16 A, 33 m (calculadora 34,1 m). Em dois modelos a Fame aceita distância bem maior que a Lorenzetti e a calculadora: 6.800 W em 220 V, 32 m (Lorenzetti e calculadora: 25,8 m); 5.400 W em 127 V, 29 m (calculadora 27,2 m). A Fame mede a distância até o "quadro de medição" e não diz o critério. Na dúvida, fique com a menor.</li>
+  </ul>
+
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Por que o manual do chuveiro pede outro disjuntor?</summary>
+    <p>A NBR 5410 (item 5.3.4.1) aceita qualquer disjuntor entre a corrente do aparelho e a capacidade do cabo. A tabela mostra o menor (o que desarma mais cedo) e o maior que o cabo aceita. Muitos manuais pedem o maior: um chuveiro de 5.500 W em 220 V puxa 25 A, a calculadora indica 25 A e a Lorenzetti pede 32 A, que o cabo de 4 mm² também aceita. Os dois estão certos.</p>
+    <p>Alguns manuais ainda citam 30 A, que não está na série atual de disjuntores: use 32 A, com o mesmo cabo. O que nunca pode é disjuntor acima da capacidade do cabo: o cabo esquenta e o disjuntor não desarma. Se o manual pedir cabo maior que o da tabela, use o do manual.</p>
+  </details>
+  <details><summary>127 V ou 220 V: qual é melhor?</summary>
+    <p>A potência e o gasto de energia são os mesmos: um chuveiro de 5.500 W gasta 5,5 kWh por hora de banho nas duas tensões. A diferença está na corrente. Em 127 V ela é 1,7 vez maior (43,3 A contra 25,0 A em 5.500 W), e por isso o cabo sobe de 4 para 10 mm² e o disjuntor de 25–32 A para 50 A. Em 220 V o cabo é mais fino e mais barato, e existem modelos mais potentes (até 7.800 W).</p>
+    <p>Não dá para escolher só pelo chuveiro: a tensão do circuito depende da rede da distribuidora e de como o quadro é montado. Nunca ligue um aparelho de 127 V em 220 V nem o contrário.</p>
+  </details>
+  <details><summary>O DR é obrigatório no banheiro?</summary>
+    <p>Sim. A NBR 5410 (item 5.1.3.2.2) exige dispositivo DR de alta sensibilidade (30 mA) nos circuitos que atendem pontos em locais com banheira ou chuveiro, além de tomadas de cozinha, lavanderia, área de serviço, garagem, áreas molhadas e áreas externas. O DR desliga o circuito quando parte da corrente escapa para o terra ou para uma pessoa.</p>
+    <p>Os manuais da Lorenzetti e da Fame pedem o DR e o terra ligado ao fio verde (ou verde e amarelo) do aparelho. Se o DR desarmar com o chuveiro, o manual da Lorenzetti aponta duas causas: aterramento inadequado ou mais de um aparelho no mesmo circuito. Nunca use o neutro como terra.</p>
+  </details>
+  <details><summary>O chuveiro precisa de circuito exclusivo?</summary>
+    <p>Sim. Pela NBR 5410 (item 9.5.3), equipamento com corrente acima de 10 A precisa de circuito próprio, e todo chuveiro passa disso (até um de 3.200 W em 220 V puxa 14,5 A). Os manuais pedem uma linha direta e exclusiva do quadro até o aparelho.</p>
+    <p>Os manuais também proíbem ligar o chuveiro com plugue ou tomada: a ligação é feita com conectores, dentro da caixa de derivação.</p>
+  </details>
+  <details><summary>E se a distância for maior que a da tabela?</summary>
+    <p>Use um cabo mais grosso, que tem menos queda de tensão. Os manuais de chuveiro mandam fazer isso conforme a Tabela 2 da ABNT NBR 16305:2014 (norma dos aquecedores instantâneos de água). A <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a> faz essa conta: informe o comprimento e ela aumenta o cabo até a queda ficar em 4 %. Mantenha o disjuntor: ele continua protegendo o cabo maior.</p>
+  </details>
+  <details><summary>E se o eletroduto levar outros circuitos?</summary>
+    <p>Cabos juntos se aquecem e conduzem menos corrente. Com dois circuitos no mesmo eletroduto, a capacidade cai para 80 %; com três, para 70 % (Tabela 42). Um chuveiro de 5.500 W em 220 V continua com 4 mm² e disjuntor de 25 A com dois circuitos, mas passa para 6 mm² com três. Abra a <a href="cabo-e-disjuntor.html">calculadora completa</a> e informe o número de circuitos.</p>
+  </details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5410:2004 (Tabelas 36, 42 e 58; itens 5.1.3.2.2, 5.3.4.1 e 9.5.3), NBR NM 60898 e NBR NM 280. Validada com os manuais de instalação da Lorenzetti (Advanced, Loren Shower Ultra, Futura, Top Jet, Acqua Ultra e Ducha Fashion) e da Fame (Ducha Evidence, Ducha Evidence Eletrônica e Chuveiro Compacta).</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Vale para cabo de cobre com isolação PVC, no método B1, a 30 °C, com o circuito sozinho no eletroduto e disjuntores conforme a NBR NM 60898. Em outras condições, use a <a href="cabo-e-disjuntor.html">calculadora completa</a>. Confira sempre o manual do aparelho e use o maior cabo entre os dois. Não confere o curto-circuito nem o seccionamento automático, que dependem da rede. Ferramenta de apoio para estudo e conferência: não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var H = Calc.CHUVEIRO;
+  function mm(s) { return UI.fmt(s, s % 1 ? 1 : 0) + ' mm²'; }
+  function metros(m) { return UI.fmt(Math.floor(m * 10) / 10, 1) + ' m'; }
+
+  // Link para a calculadora completa com as mesmas hipóteses
+  function linkCompleta(r) {
+    var e = new URLSearchParams({ potencia: String(r.potencia), sistema: r.sistema, tensao: String(r.tensao), fp: '1', tipo: 'forca',
+      metodo: H.metodo, temperatura: String(H.temperatura), circuitos: String(H.circuitos), queda: String(H.quedaMaxima) });
+    return 'cabo-e-disjuntor.html#' + e.toString();
+  }
+
+  // Tabelas prontas: cada número sai de Calc.chuveiro (que usa Calc.dimensionar)
+  var linhas = Calc.tabelaChuveiro();
+  [220, 127].forEach(function (v) {
+    var corpo = linhas.filter(function (r) { return r.tensao === v; }).map(function (r) {
+      return '<tr data-potencia="' + r.potencia + '" data-tensao="' + r.tensao + '"><td>' + UI.fmt(r.potencia, 0) + ' W</td><td class="num">' + UI.fmt(r.corrente, 1) + ' A</td>' +
+        '<td class="num"><strong>' + mm(r.secao) + '</strong></td><td class="num"><strong>' + r.disjuntor + ' A</strong></td><td class="num">' + r.disjuntorMaximo + ' A</td>' +
+        '<td class="num">' + metros(r.comprimentoFlexivel) + '</td><td class="num">' + metros(r.comprimentoRigido) + '</td><td class="num">' + mm(r.pe) + '</td></tr>';
+    }).join('');
+    document.getElementById('tabela' + v).innerHTML = '<table><thead><tr><th>Potência</th><th class="num">Corrente</th><th class="num">Cabo</th>' +
+      '<th class="num">Disjuntor indicado</th><th class="num">Disjuntor máximo</th><th class="num">Até (flexível)</th>' +
+      '<th class="num">Até (rígido)</th><th class="num">Terra</th></tr></thead><tbody>' + corpo + '</tbody></table>';
+  });
+
+  function marcarLinha(p, v) {
+    Array.prototype.forEach.call(document.querySelectorAll('tr[data-potencia]'), function (tr) {
+      tr.classList.toggle('escolhido', Number(tr.getAttribute('data-potencia')) === p && Number(tr.getAttribute('data-tensao')) === v);
+    });
+  }
+
+  function calcular() {
+    var p = UI.num('potencia'), v = Number(UI.val('tensao'));
+    var r = Calc.chuveiro(p, v);
+    marcarLinha(p, v);
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+    var link = linkCompleta(r);
+    document.getElementById('linkCompleta').href = link;
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Cabo', mm(r.secao), true) +
+      UI.numero('Disjuntor', r.disjuntor + ' A' + (r.disjuntorMaximo > r.disjuntor ? '<br><small>este cabo aceita até ' + r.disjuntorMaximo + ' A</small>' : ''), true) +
+      UI.numero('Distância máxima', metros(r.comprimentoFlexivel) + '<br><small>cabo flexível; rígido: ' + metros(r.comprimentoRigido) + '</small>') +
+      UI.numero('Terra', mm(r.pe)) +
+      UI.numero('Corrente', UI.fmt(r.corrente, 1) + ' A') +
+      UI.numero('DR', '30 mA') +
+      '</div>' +
+      (r.comum127 ? '' : '<p>' + UI.selo('alerta', 'Confira a tensão') + ' Não achamos chuveiro de ' + UI.fmt(r.potencia, 0) + ' W em 127 V nos manuais conferidos. Confira a etiqueta: se o aparelho for de 220 V, escolha 220 V.</p>') +
+      '<p><strong>Como saiu:</strong></p><ul class="passos">' +
+      '<li>Corrente: ' + UI.fmt(r.potencia, 0) + ' W ÷ ' + r.tensao + ' V = ' + UI.fmt(r.corrente, 1) + ' A</li>' +
+      '<li>Disjuntor: o menor da série acima da corrente, ' + r.disjuntor + ' A' + (r.disjuntorMaximo > r.disjuntor ? ' (até ' + r.disjuntorMaximo + ' A também atende, como pedem muitos manuais)' : '') + '</li>' +
+      '<li>Cabo: ' + mm(r.secao) + ' conduz ' + UI.fmt(r.iz, 0) + ' A no método B1, a 30 °C, sozinho no eletroduto (corrente ≤ disjuntor ≤ capacidade do cabo)</li>' +
+      '<li>Distância do quadro até o aparelho, só ida, com queda de até 4 %: ' + metros(r.comprimentoFlexivel) + ' com cabo flexível e ' + metros(r.comprimentoRigido) + ' com rígido. Mais longe que isso, o cabo precisa ser maior</li>' +
+      '<li>Terra igual ao cabo: ' + mm(r.pe) + (r.tensao === 127 ? '; neutro igual ao cabo: ' + mm(r.neutro) : '; em 220 V fase-fase não há neutro (em 220 V fase-neutro, neutro de ' + mm(r.secao) + ')') + '</li>' +
+      '<li>Circuito exclusivo, com DR de 30 mA (NBR 5410, 5.1.3.2.2) e sem plugue ou tomada</li>' +
+      '</ul>' +
+      '<p>Eletroduto com outros circuitos, lugar mais quente ou distância maior? <a href="' + UI.escapar(link) + '">Abra na calculadora completa, já preenchida</a>. Confira também o manual do aparelho e use o maior cabo entre os dois.</p>';
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>
