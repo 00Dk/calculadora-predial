@@ -462,6 +462,28 @@ Validação (cada exemplo virou teste em `testes/index.html`; 32 testes de perda
 
 Falta: um exemplo resolvido de fabricante com o resultado final (o Manual Técnico da Tigre tem mais de 10 MB e não abriu para leitura). A tabela da Tigre foi conferida pela imagem reproduzida em [T].
 
+## Tabelas de consulta: bitola de fio por corrente e disjuntor por potência – 06/12/2026
+
+Páginas `eletrica/tabela-bitola-de-fio.html` e `eletrica/tabela-disjuntor-por-potencia.html`. Nenhum número foi copiado à mão: as tabelas são geradas no navegador por `Calc.TABELA_36`, `Calc.DISJUNTORES` e `Calc.dimensionar`, as mesmas contas da calculadora de cabo e disjuntor.
+
+Fontes: [P] p. 9 (Tabela 36), [W] e [Si] (série de disjuntores), [L] (chuveiros) e [EB] (potências de exemplo dos aparelhos). Torneira de 5.000 W: Manual Elektro [E].
+
+| Item | Resultado |
+|---|---|
+| Capacidade de condução, cobre/PVC, B1, B2, C e D, 2 e 3 condutores, 1,5 a 120 mm² (96 células) | Igual a `Calc.TABELA_36` (já conferida com [P], 144 de 144); 7 células conferidas de novo com [P] no teste |
+| Maior disjuntor por fio (B1, 2 condutores, 30 °C, um circuito): 16, 20, 32, 40, 50, 70, 100 e 125 A de 1,5 a 35 mm² | Confere (maior In ≤ Iz, item 5.3.4.1) |
+| Disjuntor por potência: 17 potências de 1.000 a 10.000 W em 127 e 220 V; B1, 30 °C, um circuito, fp 1, cabo flexível | As 34 linhas batem com `Calc.dimensionar`; em todas, Ib ≤ In ≤ Iz, mínimo de 2,5 mm², nenhum fio menor serviria |
+| Comprimento máximo (queda de 4 %) | Confere com a queda de tensão: até 4 % no comprimento indicado e acima de 4 % com 1 m a mais. Conta à mão: 5.500 W/220 V, 4 mm² = 29,7 m |
+| Chuveiros do manual Lorenzetti Advanced | Mesmo fio nos 6 modelos; disjuntor do manual dentro da faixa aceita (30 A → 32 A na série atual) |
+| Ar-condicionado e motores | Não é exato: a tabela usa fp 1; a página manda usar a corrente da placa ou a calculadora com o fator de potência |
+| Circuito independente acima de 10 A (9.5.3) e DR no chuveiro (5.1.3.2.2) | Citados nas perguntas; confere com [OS] e [E] |
+
+Fonte nova:
+
+- [EB] Tabela *Consumo de energia dos aparelhos elétricos* (fonte Eletrobras; cópia da UNESP/IGCE, 2007): https://igce.rc.unesp.br/Home/ComissaoSupervisora-old/ConservacaodeEnergiaCICE/tabela_consumo.pdf. Potências usadas: ferro 1.000 W; ar-condicionado 7.500/12.000/15.000/18.000 BTU = 1.000/1.450/2.000/2.100 W; micro-ondas 1.200 W; secador grande 1.400 W; forno à resistência grande e lava-louças 1.500 W; aquecedor 1.550 W; boiler 100 L 2.030 W e 200 a 500 L 3.000 W; chuveiro, torneira e secadora grande 3.500 W; churrasqueira 3.800 W; sauna 5.000 W; fogão de 4 chapas 9.120 W.
+
+Testes: 11 novos em `testes/index.html` (145 no total, todos passando). Os testes de página precisam de servidor local.
+
 ## O que ainda depende do texto oficial
 
 - Comparar com o texto oficial das normas (empresas e bibliotecas de universidades costumam ter a coleção ABNT): itens marcados como "fonte secundária".

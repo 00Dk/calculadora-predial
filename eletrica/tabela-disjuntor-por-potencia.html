@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabela de Disjuntor por Potência (127 V e 220 V) | Calculadora Predial</title>
+<meta name="description" content="Tabela de disjuntor por potência em 127 V e 220 V: corrente, disjuntor e bitola do fio de 1.000 a 10.000 W (chuveiro, torneira, ar-condicionado, forno), pela NBR 5410.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/tabela-disjuntor-por-potencia.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Tabela de Disjuntor por Potência (127 V e 220 V) | Calculadora Predial">
+<meta property="og:description" content="Tabela de disjuntor por potência em 127 V e 220 V: corrente, disjuntor e bitola do fio de 1.000 a 10.000 W (chuveiro, torneira, ar-condicionado, forno), pela NBR 5410.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/tabela-disjuntor-por-potencia.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Tabela de disjuntor por potência (127 V e 220 V)</h1>
+<p class="intro">Corrente, disjuntor e bitola mínima do fio para aparelhos de 1.000 a 10.000 W, calculados pelas mesmas contas da <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a> (NBR 5410).</p>
+
+<div class="cartao">
+  <p><strong>Condições adotadas na tabela:</strong></p>
+  <ul>
+    <li>circuito só do aparelho (tomada ou ligação direta), com fio de cobre e isolação PVC;</li>
+    <li>método B1: eletroduto embutido na alvenaria ou aparente;</li>
+    <li>temperatura ambiente de 30 °C;</li>
+    <li>um circuito sozinho no eletroduto;</li>
+    <li>fator de potência 1 (chuveiro, torneira, forno e outras resistências);</li>
+    <li>circuito curto: a queda de tensão só fica abaixo de 4 % até o comprimento da última coluna.</li>
+  </ul>
+  <p>Fora dessas condições (circuitos juntos, calor, circuito longo, motor), o fio ou o disjuntor podem mudar: use a <a href="cabo-e-disjuntor.html">calculadora</a>.</p>
+</div>
+
+<p><strong>Como usar:</strong> procure a potência do aparelho, em watts (W), na etiqueta ou no manual. Use a linha igual ou logo acima dela, na tabela da tensão do aparelho.</p>
+
+<h2 id="em-127-v">Tabela para 127 V</h2>
+<div class="rolar"><table id="tabela-127">
+  <thead><tr><th>Potência</th><th class="num">Corrente</th><th class="num">Disjuntor</th><th class="num">Fio<br>(mm²)</th><th class="num">Até<br>(m)</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+
+<h2 id="em-220-v">Tabela para 220 V</h2>
+<p>Vale para 220 V entre fase e neutro ou entre duas fases: a corrente e o fio são os mesmos.</p>
+<div class="rolar"><table id="tabela-220">
+  <thead><tr><th>Potência</th><th class="num">Corrente</th><th class="num">Disjuntor</th><th class="num">Fio<br>(mm²)</th><th class="num">Até<br>(m)</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+<noscript><p>Ative o JavaScript do navegador para ver as tabelas.</p></noscript>
+
+<h3>Aparelhos comuns e a linha da tabela</h3>
+<p>Potências da tabela de consumo da Eletrobras e de manuais de chuveiro e torneira. Confira a etiqueta do seu aparelho.</p>
+<ul id="exemplos"></ul>
+
+<p><small><strong>Disjuntor:</strong> o menor valor comercial maior ou igual à corrente; "até" é o maior disjuntor que o fio ainda protege. <strong>Fio:</strong> seção mínima da fase e do neutro (no mínimo 2,5 mm² para tomadas e força). O terra é igual até 16 mm² e fica em 16 mm² com fase de 25 mm² (Tabela 58). <strong>Até (m):</strong> comprimento do quadro até o aparelho, só ida, com cabo flexível, para a queda de tensão não passar de 4 %. Acima disso, a queda de tensão pede fio mais grosso.</small></p>
+
+<article class="explicacao">
+  <h2>Como a tabela é calculada</h2>
+  <ol>
+    <li><strong>Corrente:</strong> I = P ÷ V. Exemplo: 5.500 W ÷ 220 V = 25 A.</li>
+    <li><strong>Disjuntor:</strong> o menor valor da série da NBR NM 60898 (10, 16, 20, 25, 32, 40, 50, 63, 70, 80, 100 A…) que seja maior ou igual à corrente.</li>
+    <li><strong>Fio:</strong> a menor seção, a partir de 2,5 mm², que conduz pelo menos a corrente do disjuntor no método B1 (Tabela 36 da NBR 5410), como pede o item 5.3.4.1 (Ib ≤ In ≤ Iz).</li>
+    <li><strong>Comprimento:</strong> até onde a queda de tensão fica em 4 %, com a resistência do cabo a 70 °C.</li>
+  </ol>
+
+  <h3>Exemplo: chuveiro de 5.500 W</h3>
+  <p>Em 220 V: 25 A, disjuntor de 25 A e fio de 4 mm² (que aceita disjuntor até 32 A). Em 127 V: 43,3 A, disjuntor de 50 A e fio de 10 mm². É o mesmo cabo que o manual da ducha Lorenzetti Advanced pede para o modelo de 5.500 W em 127 V. A mesma potência em 127 V pede quase o dobro da corrente e um fio bem mais grosso.</p>
+
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Posso usar um disjuntor maior que o da tabela?</summary><p>Só até o valor que o fio aceita (o "até" embaixo do disjuntor). Acima disso, o disjuntor deixa de proteger o fio, que pode esquentar sem o disjuntor desarmar. Nunca troque o disjuntor por um maior porque ele "está desarmando": descubra a causa.</p></details>
+  <details><summary>Por que a tabela tem um comprimento máximo?</summary><p>Fio comprido perde tensão. A NBR 5410 limita a queda a 4 % nos circuitos terminais. Se o aparelho fica mais longe do quadro que o comprimento da tabela, o fio precisa ser mais grosso: calcule na <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a>, que mostra a seção pela queda de tensão.</p></details>
+  <details><summary>E se o eletroduto levar outros circuitos?</summary><p>A capacidade do fio cai (fator de agrupamento: 0,80 com dois circuitos e 0,70 com três), e muitas vezes o fio precisa ser maior. A tabela vale só para o circuito sozinho no eletroduto. Veja a <a href="tabela-bitola-de-fio.html">tabela de bitola de fio por corrente</a> e a calculadora.</p></details>
+  <details><summary>Ar-condicionado e motor seguem esta tabela?</summary><p>Só como estimativa. Aparelho com motor tem fator de potência menor que 1, e a corrente real é maior que W ÷ V. Use a corrente da etiqueta ou da placa (em ampères) e o disjuntor que o manual pede, ou a calculadora com o fator de potência (cerca de 0,85 para motores).</p></details>
+  <details><summary>O manual do chuveiro pede outro disjuntor. Quem está certo?</summary><p>Os dois, se o disjuntor do manual ficar entre a corrente do aparelho e o "até" embaixo do disjuntor. Quando o manual pede fio mais grosso, siga o manual. Disjuntores de 15 A e 30 A, que aparecem em manuais antigos, não estão mais na série atual: use o valor de cima (16 A ou 32 A) se o fio aceitar.</p></details>
+  <details><summary>Preciso de DR?</summary><p>Sim, em vários casos. A NBR 5410 exige DR de 30 mA nos circuitos de locais com banheira ou chuveiro, nas tomadas de cozinha, copa, lavanderia, área de serviço, garagem e áreas externas, entre outros. O circuito do chuveiro sempre precisa de DR.</p></details>
+  <details><summary>Cada aparelho precisa de circuito próprio?</summary><p>A NBR 5410 pede circuito independente para todo equipamento com corrente acima de 10 A. Em 127 V isso vale a partir de cerca de 1.270 W; em 220 V, a partir de 2.200 W.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5410:2004 (Tabelas 36 e 47; itens 5.1.3.2.2, 5.3.4.1 e 9.5.3), NBR NM 60898 (correntes nominais) e NBR NM 280 (resistência dos cabos). Potências de exemplo: tabela de consumo dos aparelhos elétricos da Eletrobras, manual da ducha Lorenzetti Advanced e Manual Elektro (torneira de 5.000 W). Os números vêm das mesmas contas da calculadora de cabo e disjuntor, validada com exercícios do IFSC, o Manual Elektro/Pirelli e o manual Lorenzetti.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/tabela-bitola-de-fio.html">Tabela de bitola de fio por corrente</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Tabela para um circuito por aparelho, fio de cobre com isolação PVC, método B1, 30 °C, sem outros circuitos no eletroduto e fator de potência 1. Não confere o curto-circuito nem a proteção contra choques, que dependem da rede. Ferramenta de apoio para estudo e conferência: não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  // Potências das linhas e exemplos de aparelhos (potência até a da linha).
+  // Fontes: tabela de consumo da Eletrobras, manual Lorenzetti Advanced e Manual Elektro.
+  var LINHAS = [
+    [1000, 'ferro de passar; ar-condicionado de 7.500 BTU (1.000 W)'],
+    [1500, 'micro-ondas (1.200 W); secador de cabelo (1.400 W); ar-condicionado de 12.000 BTU (1.450 W); forno elétrico e lava-louças (1.500 W)'],
+    [2000, 'aquecedor de ambiente (1.550 W); ar-condicionado de 15.000 BTU (2.000 W)'],
+    [2500, 'boiler de 100 L (2.030 W); ar-condicionado de 18.000 BTU (2.100 W)'],
+    [3000, 'boiler de 200 a 500 L (3.000 W)'],
+    [3500, 'chuveiro e torneira elétrica de 3.500 W; secadora de roupa grande'],
+    [4000, 'churrasqueira elétrica (3.800 W)'],
+    [4500, 'chuveiro de 4.500 W'],
+    [5000, 'torneira elétrica de 5.000 W; sauna'],
+    [5500, 'chuveiro de 5.500 W'],
+    [6000, 'chuveiro de 6.000 W'],
+    [6500, 'chuveiro de 6.400 W'],
+    [7000, ''],
+    [7500, 'chuveiro de 7.500 W'],
+    [8000, ''],
+    [9000, ''],
+    [10000, 'fogão elétrico de 4 chapas (9.120 W)']
+  ];
+  // Condições da tabela: as mesmas entradas da calculadora de cabo e disjuntor
+  function calcular(potencia, tensao) {
+    return Calc.dimensionar({ sistema: 'mono', potencia: potencia, tensao: tensao, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 0, tipo: 'forca', quedaMaxima: 4, classe: 5 });
+  }
+  function mm(s) { return UI.fmt(s, s % 1 ? 1 : 0); }
+
+  [127, 220].forEach(function (tensao) {
+    document.querySelector('#tabela-' + tensao + ' tbody').innerHTML = LINHAS.map(function (l) {
+      var r = calcular(l[0], tensao);
+      if (r.erro) return '<tr><th>' + UI.fmt(l[0], 0) + ' W</th><td colspan="4">' + UI.escapar(r.erro) + '</td></tr>';
+      var ate = Math.floor(r.comprimentoMaximo);
+      return '<tr><th data-valor="' + l[0] + '">' + UI.fmt(l[0], 0) + ' W</th>' +
+        '<td class="num" data-valor="' + r.corrente + '">' + UI.fmt(r.corrente, 1) + ' A</td>' +
+        '<td class="num" data-valor="' + r.disjuntor + '"><strong>' + r.disjuntor + ' A</strong>' + (r.disjuntorMaximo > r.disjuntor ? '<br><small>até ' + r.disjuntorMaximo + ' A</small>' : '') + '</td>' +
+        '<td class="num" data-valor="' + r.secao + '"><strong>' + mm(r.secao) + '</strong></td>' +
+        '<td class="num" data-valor="' + ate + '">' + ate + '</td></tr>';
+    }).join('');
+  });
+  document.getElementById('exemplos').innerHTML = LINHAS.filter(function (l) { return l[1]; }).map(function (l) {
+    return '<li>' + l[1].charAt(0).toUpperCase() + l[1].slice(1) + ': linha de ' + UI.fmt(l[0], 0) + ' W</li>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

@@ -1162,6 +1162,125 @@
       !!r && /erro/.test(r.className) && /não é um número/.test(t) && /não pode ser negativo/.test(t) && /inteiro/.test(t) && dn && dn.value === '20' && !d.querySelector('#resultado img') && !window.XSS_PERDA, t.slice(0, 300));
   }));
 
+  // Páginas de tabela: bitola de fio por corrente e disjuntor por potência (06/12/2026).
+  // Cada célula da página precisa bater com Calc (TABELA_36 e dimensionar), sem vazio nem NaN.
+  function abrirTabela(url, conferir) {
+    return new Promise(function (ok) {
+      var f = document.createElement('iframe');
+      f.hidden = true;
+      var fim = setTimeout(function () { conferir(null); f.remove(); ok(); }, 8000);
+      f.onload = function () {
+        clearTimeout(fim);
+        var d = null;
+        try { d = f.contentDocument; d.getElementById('resultado'); } catch (x) { d = null; }
+        conferir(d); f.remove(); ok();
+      };
+      f.src = url;
+      document.body.appendChild(f);
+    });
+  }
+  function linhasDe(d, id) { var t = d && d.getElementById(id); return t ? Array.prototype.slice.call(t.tBodies[0].rows) : []; }
+  function celulasRuins(d, ids) {
+    var ruins = [];
+    ids.forEach(function (id) {
+      linhasDe(d, id).forEach(function (tr) {
+        Array.prototype.forEach.call(tr.cells, function (c) {
+          var t = c.textContent.trim();
+          if (!t || /NaN|undefined|null|Infinity|–/.test(t) || (c.hasAttribute('data-valor') && !isFinite(Number(c.getAttribute('data-valor'))))) ruins.push(id + ': "' + t + '"');
+        });
+      });
+    });
+    return ruins;
+  }
+  var nfmt = function (v) { return UI.fmt(v, v % 1 ? 1 : 0); };
+  var MET_TAB = ['B1', 'B2', 'C', 'D'];
+  var codigoTab = '<img src=x onerror="parent.XSS_TABELA=1">';
+
+  // Contas à mão nas condições da tabela de disjuntor (B1, 30 °C, um circuito, fp 1, flexível)
+  function tabDim(p, v) { return C.dimensionar({ sistema: 'mono', potencia: p, tensao: v, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 0, tipo: 'forca', quedaMaxima: 4, classe: 5 }); }
+  var tm = [[5500, 220, 25, 4, 32], [5500, 127, 50, 10, 50], [7500, 220, 40, 6, 40], [10000, 127, 80, 25, 100], [1000, 127, 10, 2.5, 20]];
+  var difTm = tm.filter(function (c) { var r = tabDim(c[0], c[1]); return r.disjuntor !== c[2] || r.secao !== c[3] || r.disjuntorMaximo !== c[4]; }).map(function (c) { return c[0] + ' W/' + c[1] + ' V'; });
+  teste('Tabela de disjuntor (à mão): 5.500 W/220 V = 25 A e 4 mm² (aceita 32 A); 5.500 W/127 V = 50 A e 10 mm²; 7.500 W/220 V = 40 A e 6 mm²; 10.000 W/127 V = 80 A e 25 mm²; 1.000 W/127 V = 10 A e 2,5 mm²', difTm.length === 0, difTm.join('; '));
+  teste('Tabela de disjuntor (à mão): 5.500 W/220 V com 4 mm² flexível vai até 29,7 m com 4 % de queda (R = 4,95 × 1,1965 Ω/km a 70 °C)',
+    perto(tabDim(5500, 220).comprimentoMaximo, 220 * 0.04 / (2 * 4.95 * (1 + 0.00393 * 50) * 25) * 1000, 0.01) && Math.floor(tabDim(5500, 220).comprimentoMaximo) === 29);
+
+  paginas.push(abrirTabela('../eletrica/tabela-bitola-de-fio.html#' + encodeURIComponent(codigoTab), function (d) {
+    var aviso = d ? '' : 'página não abriu (use um servidor local)';
+    var dif = [], total = 0;
+    [2, 3].forEach(function (cc) {
+      var t = d && d.getElementById('tabela-' + cc);
+      var cab = t ? Array.prototype.map.call(t.tHead.rows[0].cells, function (c) { return c.textContent.trim(); }).slice(1).join(',') : '';
+      if (cab !== MET_TAB.join(',')) dif.push('cabeçalho ' + cc + ': ' + cab);
+      var linhas = linhasDe(d, 'tabela-' + cc);
+      if (linhas.length !== C.SECOES.length) dif.push(cc + ' condutores: ' + linhas.length + ' linhas');
+      linhas.forEach(function (tr, i) {
+        var s = C.SECOES[i];
+        if (Number(tr.cells[0].getAttribute('data-valor')) !== s || tr.cells[0].textContent.trim() !== nfmt(s)) dif.push('seção ' + tr.cells[0].textContent);
+        MET_TAB.forEach(function (m, j) {
+          var c = tr.cells[j + 1], v = C.TABELA_36[m][s][cc - 2];
+          total++;
+          if (!c || Number(c.getAttribute('data-valor')) !== v || c.textContent.trim() !== nfmt(v)) dif.push(cc + 'c ' + m + ' ' + s + ' mm²: ' + (c ? c.textContent : 'faltando') + ' × ' + v);
+        });
+      });
+    });
+    teste('Tabela de bitola (página): as 96 células (12 seções × B1, B2, C, D × 2 e 3 condutores) batem com Calc.TABELA_36', total === 96 && dif.length === 0, aviso || dif.slice(0, 5).join('; '));
+    var cel = function (cc, s, m) { var tr = linhasDe(d, 'tabela-' + cc)[C.SECOES.indexOf(s)]; return tr ? tr.cells[MET_TAB.indexOf(m) + 1].textContent.trim() : ''; };
+    teste('Tabela de bitola (página): valores do Guia Prysmian (2,5 mm² B1 = 24 e 21 A; 4 mm² B2 = 30 A; 6 mm² C = 46 A; 10 mm² D = 63 A; 16 mm² C 3c = 76 A; 120 mm² D 3c = 203 A)',
+      cel(2, 2.5, 'B1') === '24' && cel(3, 2.5, 'B1') === '21' && cel(2, 4, 'B2') === '30' && cel(2, 6, 'C') === '46' && cel(2, 10, 'D') === '63' && cel(3, 16, 'C') === '76' && cel(3, 120, 'D') === '203', aviso);
+    var esperado = [16, 20, 32, 40, 50, 70, 100, 125], difD = [];
+    var ld = linhasDe(d, 'tabela-disjuntor');
+    ld.forEach(function (tr, i) {
+      var s = C.SECOES[i], iz = C.TABELA_36.B1[s][0], maior = Math.max.apply(null, C.DISJUNTORES.filter(function (x) { return x <= iz; }));
+      var vIz = Number(tr.cells[1].getAttribute('data-valor')), vD = Number(tr.cells[2].getAttribute('data-valor'));
+      if (vIz !== iz || vD !== maior || vD !== esperado[i] || tr.cells[2].textContent.trim() !== String(esperado[i])) difD.push(s + ' mm²: ' + tr.cells[2].textContent);
+    });
+    teste('Tabela de bitola (página): maior disjuntor por fio no B1 = 16, 20, 32, 40, 50, 70, 100 e 125 A (1,5 a 35 mm²), sempre o maior In ≤ Iz', ld.length === 8 && difD.length === 0, aviso || difD.join('; '));
+    var ruins = celulasRuins(d, ['tabela-2', 'tabela-3', 'tabela-disjuntor']);
+    teste('Tabela de bitola (página): nenhuma célula vazia ou com NaN, e o código no link não roda', !!d && ruins.length === 0 && !window.XSS_TABELA && !d.querySelector('main img'), aviso || ruins.slice(0, 5).join('; '));
+  }));
+
+  paginas.push(abrirTabela('../eletrica/tabela-disjuntor-por-potencia.html#' + encodeURIComponent(codigoTab), function (d) {
+    var aviso = d ? '' : 'página não abriu (use um servidor local)';
+    var dif = [], norma = [], linhasTot = 0, potencias = {};
+    [127, 220].forEach(function (v) {
+      var linhas = linhasDe(d, 'tabela-' + v), anterior = 0;
+      linhasTot += linhas.length;
+      potencias[v] = linhas.map(function (tr) { return Number(tr.cells[0].getAttribute('data-valor')); });
+      linhas.forEach(function (tr) {
+        var p = Number(tr.cells[0].getAttribute('data-valor')), r = tabDim(p, v), c = tr.cells;
+        if (!(p > anterior)) dif.push(v + ' V: potências fora de ordem');
+        anterior = p;
+        if (r.erro || c.length !== 5) { dif.push(v + ' V ' + p + ' W: ' + (r.erro || c.length + ' colunas')); return; }
+        var ate = Math.floor(r.comprimentoMaximo);
+        if (Number(c[1].getAttribute('data-valor')) !== r.corrente || c[1].textContent.trim() !== UI.fmt(r.corrente, 1) + ' A') dif.push(v + ' V ' + p + ' W corrente ' + c[1].textContent);
+        var textoDisj = r.disjuntor + ' A' + (r.disjuntorMaximo > r.disjuntor ? 'até ' + r.disjuntorMaximo + ' A' : '');
+        if (Number(c[2].getAttribute('data-valor')) !== r.disjuntor || c[2].textContent.trim() !== textoDisj) dif.push(v + ' V ' + p + ' W disjuntor ' + c[2].textContent);
+        if (Number(c[3].getAttribute('data-valor')) !== r.secao || c[3].textContent.trim() !== nfmt(r.secao)) dif.push(v + ' V ' + p + ' W fio ' + c[3].textContent);
+        if (Number(c[4].getAttribute('data-valor')) !== ate || c[4].textContent.trim() !== String(ate)) dif.push(v + ' V ' + p + ' W até ' + c[4].textContent);
+        // Conferência independente: Ib ≤ In ≤ Iz, mínimo de 2,5 mm², menor fio possível e a queda no comprimento indicado
+        var ib = p / v, iz = C.TABELA_36.B1[r.secao][0], menor = C.SECOES[C.SECOES.indexOf(r.secao) - 1];
+        var q = function (L) { return C.quedaTensao({ sistema: 'mono', tensao: v, corrente: ib, comprimento: L, secao: r.secao, classe: 5 }).percentual; };
+        if (!(ib <= r.disjuntor && r.disjuntor <= iz && r.disjuntorMaximo <= iz && r.secao >= 2.5)) norma.push(v + ' V ' + p + ' W: Ib ≤ In ≤ Iz');
+        if (r.secao > 2.5 && C.TABELA_36.B1[menor][0] >= r.disjuntor) norma.push(v + ' V ' + p + ' W: ' + menor + ' mm² serviria');
+        if (!(q(ate) <= 4 && q(ate + 1) > 4)) norma.push(v + ' V ' + p + ' W: queda ' + q(ate).toFixed(2) + ' % em ' + ate + ' m');
+      });
+    });
+    teste('Tabela de disjuntor (página): as 34 linhas (17 potências × 127 e 220 V) batem com Calc.dimensionar em corrente, disjuntor, "até" (maior disjuntor do fio), fio e comprimento máximo', linhasTot === 34 && dif.length === 0, aviso || dif.slice(0, 5).join('; '));
+    teste('Tabela de disjuntor (página): as mesmas potências de 1.000 a 10.000 W nas duas tensões', String(potencias[127]) === String(potencias[220]) && potencias[127][0] === 1000 && potencias[127][16] === 10000);
+    teste('Tabela de disjuntor (página): em toda linha Ib ≤ In ≤ Iz, fio mínimo de 2,5 mm², nenhum fio menor serviria e a queda é até 4 % no comprimento indicado (e passa de 4 % com 1 m a mais)', !!d && norma.length === 0, aviso || norma.slice(0, 5).join('; '));
+    // Manual Lorenzetti Advanced: mesmo fio e disjuntor do manual dentro da faixa da tabela (30 A saiu da série: 32 A)
+    var lz = [[127, 3500, 4, 32], [220, 4500, 4, 32], [127, 5500, 10, 50], [220, 6000, 4, 32], [220, 6500, 4, 30], [220, 7500, 6, 40]], difL = [];
+    lz.forEach(function (m) {
+      var tr = linhasDe(d, 'tabela-' + m[0])[potencias[m[0]] ? potencias[m[0]].indexOf(m[1]) : -1];
+      var r = tabDim(m[1], m[0]);
+      var dispOk = m[3] === 30 ? r.disjuntor === 32 : (r.disjuntor <= m[3] && m[3] <= r.disjuntorMaximo);
+      if (!tr || Number(tr.cells[3].getAttribute('data-valor')) !== m[2] || !dispOk) difL.push(m[1] + ' W/' + m[0] + ' V');
+    });
+    teste('Tabela de disjuntor (página): chuveiros do manual Lorenzetti Advanced (3.500 W/127 V, 4.500, 6.000, 6.400 (linha de 6.500) e 7.500 W/220 V, 5.500 W/127 V) com o mesmo fio e o disjuntor do manual aceito', difL.length === 0, aviso || difL.join('; '));
+    var ruins = celulasRuins(d, ['tabela-127', 'tabela-220']);
+    teste('Tabela de disjuntor (página): nenhuma célula vazia ou com NaN, e o código no link não roda', !!d && ruins.length === 0 && !window.XSS_TABELA && !d.querySelector('main img'), aviso || ruins.slice(0, 5).join('; '));
+  }));
+
   document.getElementById('resumo').textContent = 'Rodando…';
   Promise.all(paginas).then(function () {
     var falhas = resultados.filter(function (r) { return !r.ok; }).length;

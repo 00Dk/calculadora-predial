@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabela de Bitola de Fio por Corrente (NBR 5410) | Calculadora Predial</title>
+<meta name="description" content="Tabela de bitola de fio por corrente da NBR 5410: quantos ampères conduz cada fio de cobre (1,5 a 120 mm²) nos métodos B1, B2, C e D, com 2 e 3 condutores carregados.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/tabela-bitola-de-fio.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Tabela de Bitola de Fio por Corrente (NBR 5410) | Calculadora Predial">
+<meta property="og:description" content="Tabela de bitola de fio por corrente da NBR 5410: quantos ampères conduz cada fio de cobre (1,5 a 120 mm²) nos métodos B1, B2, C e D, com 2 e 3 condutores carregados.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/tabela-bitola-de-fio.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Tabela de bitola de fio por corrente (NBR 5410)</h1>
+<p class="intro">Quantos ampères cada fio ou cabo de cobre conduz, pela Tabela 36 da NBR 5410:2004. Isolação PVC (70 °C), temperatura ambiente de 30 °C (20 °C no solo, método D) e um circuito sozinho no eletroduto.</p>
+
+<div class="cartao">
+  <p><strong>Como ler:</strong> escolha a tabela pelo número de condutores carregados (2 no monofásico e no bifásico; 3 no trifásico) e a coluna pelo jeito que o cabo vai instalado. O fio serve se a capacidade for maior ou igual à corrente do circuito e ao disjuntor.</p>
+  <p><strong>Atenção:</strong> é a capacidade <strong>sem fatores de correção</strong>. Com outros circuitos no mesmo eletroduto ou calor acima de 30 °C, a capacidade cai. Para isso, e para a queda de tensão, use a <a href="cabo-e-disjuntor.html">calculadora de bitola de cabo e disjuntor</a>.</p>
+</div>
+
+<h2 id="dois-condutores">2 condutores carregados (monofásico e bifásico)</h2>
+<p>Fase + neutro (127 V ou 220 V) ou fase + fase (220 V). Capacidade em ampères (A).</p>
+<div class="rolar"><table id="tabela-2">
+  <thead><tr><th>Seção (mm²)</th><th class="num">B1</th><th class="num">B2</th><th class="num">C</th><th class="num">D</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+
+<h2 id="tres-condutores">3 condutores carregados (trifásico)</h2>
+<p>Três fases, com ou sem neutro (circuito equilibrado). Capacidade em ampères (A).</p>
+<div class="rolar"><table id="tabela-3">
+  <thead><tr><th>Seção (mm²)</th><th class="num">B1</th><th class="num">B2</th><th class="num">C</th><th class="num">D</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+<noscript><p>Ative o JavaScript do navegador para ver as tabelas.</p></noscript>
+
+<h3>Métodos de instalação das colunas</h3>
+<ul id="metodos"></ul>
+
+<h2 id="disjuntor-por-fio">Maior disjuntor para cada fio</h2>
+<p>O disjuntor protege o fio quando a corrente dele (In) não passa da capacidade do fio (Iz). A tabela mostra o maior disjuntor comercial que cada fio aceita no método B1, com 2 condutores carregados, 30 °C e o circuito sozinho no eletroduto.</p>
+<div class="rolar"><table id="tabela-disjuntor">
+  <thead><tr><th>Seção (mm²)</th><th class="num">Capacidade<br>B1 (A)</th><th class="num">Maior<br>disjuntor (A)</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+<p><small>O fio de 1,5 mm² só pode ser usado em iluminação; tomadas e força pedem no mínimo 2,5 mm² (NBR 5410, Tabela 47). O disjuntor também precisa ser maior ou igual à corrente do aparelho: veja a <a href="tabela-disjuntor-por-potencia.html">tabela de disjuntor por potência</a>.</small></p>
+
+<article class="explicacao">
+  <h2>Como usar a tabela</h2>
+  <ol>
+    <li>Calcule a corrente do circuito: I = P ÷ V (potência em watts dividida pela tensão). No trifásico, I = P ÷ (√3 × V).</li>
+    <li>Escolha o disjuntor: o menor valor comercial maior ou igual à corrente.</li>
+    <li>Na tabela, procure a menor seção cuja capacidade seja maior ou igual ao disjuntor, na coluna do método de instalação.</li>
+    <li>Respeite a seção mínima: 1,5 mm² em iluminação e 2,5 mm² em tomadas e força.</li>
+  </ol>
+
+  <h3>Exemplo: chuveiro de 5.500 W em 220 V</h3>
+  <p>Corrente: 5.500 ÷ 220 = 25 A. Disjuntor: 25 A. No método B1 (eletroduto embutido na parede), com 2 condutores carregados, o fio de 2,5 mm² conduz 24 A e não serve. O de 4 mm² conduz 32 A e atende. Se o eletroduto levar mais dois circuitos, o fator de agrupamento (0,70) reduz os 32 A para 22,4 A, e o fio de 4 mm² deixa de servir. É por isso que a tabela sozinha não basta: confira na <a href="cabo-e-disjuntor.html">calculadora</a>.</p>
+
+  <h3>Perguntas frequentes</h3>
+  <details><summary>O que é condutor carregado?</summary><p>É o condutor por onde passa a corrente do circuito no uso normal: as fases e o neutro. O terra (PE) não conta. Monofásico (fase + neutro) e bifásico (fase + fase) têm 2 condutores carregados. Trifásico tem 3: o neutro de um circuito trifásico equilibrado quase não leva corrente e não entra na conta.</p></details>
+  <details><summary>Por que mais condutores carregados conduzem menos?</summary><p>Cada condutor carregado esquenta. Com três no mesmo eletroduto, há mais calor para sair pelo mesmo espaço, e a norma reduz a corrente que cada um pode levar.</p></details>
+  <details><summary>Quando a capacidade da tabela cai?</summary><p>Em dois casos comuns: outros circuitos no mesmo eletroduto (fator de agrupamento da Tabela 42: 0,80 com dois circuitos, 0,70 com três) e temperatura ambiente acima de 30 °C (Tabela 40: 0,94 a 35 °C, 0,87 a 40 °C). Multiplique a capacidade da tabela pelos fatores. A <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a> faz isso e confere a queda de tensão.</p></details>
+  <details><summary>Qual disjuntor para fio de 2,5 mm²?</summary><p>No método B1, com o circuito sozinho e 30 °C, o fio de 2,5 mm² conduz 24 A, e o maior disjuntor comercial que ele aceita é o de 20 A (veja a tabela "Maior disjuntor para cada fio"). Com outros circuitos no mesmo eletroduto, a capacidade cai e o disjuntor também precisa ser menor.</p></details>
+  <details><summary>Fio rígido e cabo flexível têm a mesma capacidade?</summary><p>Sim. A Tabela 36 vale para condutores de cobre com isolação PVC, rígidos ou flexíveis. O cabo flexível tem resistência um pouco maior, o que muda só a queda de tensão.</p></details>
+  <details><summary>E os métodos A1 e A2 e os cabos com isolação EPR ou XLPE?</summary><p>Os métodos A1 e A2 (eletroduto em parede termicamente isolante) estão na calculadora de cabo e disjuntor. Cabos com isolação EPR ou XLPE (90 °C) conduzem mais e seguem a Tabela 37 da norma, que esta página não traz.</p></details>
+  <details><summary>A queda de tensão pode mudar a bitola?</summary><p>Sim. Em circuito longo, a queda de tensão passa de 4 % antes de o fio esquentar, e é preciso um fio mais grosso que o da tabela. Confira na <a href="queda-de-tensao.html">calculadora de queda de tensão</a> ou na de <a href="cabo-e-disjuntor.html">cabo e disjuntor</a>, que mostra o comprimento máximo do circuito.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5410:2004 (Tabelas 36, 40, 42 e 47; item 5.3.4.1), reproduzida no Guia de Dimensionamento de Cabos de Baixa Tensão da Prysmian (Rev9), e NBR NM 60898 (correntes nominais dos disjuntores). Os números da tabela vêm das mesmas contas da calculadora de cabo e disjuntor.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/tabela-disjuntor-por-potencia.html">Tabela de disjuntor por potência</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Capacidade de condução de condutores de cobre com isolação PVC (70 °C), sem fatores de correção de temperatura e de agrupamento. Não confere a queda de tensão, o curto-circuito nem a proteção contra choques. Ferramenta de apoio para estudo e conferência: não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  // Tudo sai de Calc.TABELA_36 (a mesma tabela da calculadora de cabo e disjuntor)
+  var METODOS = ['B1', 'B2', 'C', 'D'];
+  function n(v) { return UI.fmt(v, v % 1 ? 1 : 0); }
+  function celula(v) { return '<td class="num" data-valor="' + v + '">' + n(v) + '</td>'; }
+
+  [2, 3].forEach(function (condutores) {
+    document.querySelector('#tabela-' + condutores + ' tbody').innerHTML = Calc.SECOES.map(function (s) {
+      return '<tr><th data-valor="' + s + '">' + n(s) + '</th>' +
+        METODOS.map(function (m) { return celula(Calc.TABELA_36[m][s][condutores - 2]); }).join('') + '</tr>';
+    }).join('');
+  });
+
+  document.getElementById('metodos').innerHTML = METODOS.map(function (m) {
+    return '<li>' + UI.escapar(Calc.METODOS[m]).replace(/^(\w+) –/, '<strong>$1</strong> –') + (m === 'D' ? ' (só cabo com cobertura, como os de 0,6/1 kV; temperatura do solo 20 °C)' : '') + '</li>';
+  }).join('');
+
+  // Maior disjuntor comercial (NBR NM 60898) com In ≤ Iz, até 35 mm² (acima disso passa de 125 A)
+  document.querySelector('#tabela-disjuntor tbody').innerHTML = Calc.SECOES.filter(function (s) { return s <= 35; }).map(function (s) {
+    var iz = Calc.TABELA_36.B1[s][0], maior = null;
+    Calc.DISJUNTORES.forEach(function (d) { if (d <= iz) maior = d; });
+    return '<tr><th data-valor="' + s + '">' + n(s) + '</th>' + celula(iz) + celula(maior) + '</tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
