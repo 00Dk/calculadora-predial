@@ -971,6 +971,102 @@
     })
   );
 
+  // ---- Extintores pela IT 21/2025 do CBPMESP (São Paulo) ----
+  var ex = function (o) { return C.extintores(o); };
+  teste('Extintores: Tabela 1 da IT 21 = 25 m (baixo), 20 m (médio), 15 m (alto)', C.EXT_RISCOS.baixo.distancia === 25 && C.EXT_RISCOS.medio.distancia === 20 && C.EXT_RISCOS.alto.distancia === 15);
+  teste('Extintores: sobre rodas com a metade a mais (4.1.5) = 37,5 / 30 / 22,5 m',
+    ex({ area: 600, risco: 'baixo' }).distanciaSobrerrodas === 37.5 && ex({ area: 600, risco: 'medio' }).distanciaSobrerrodas === 30 && ex({ area: 600, risco: 'alto' }).distanciaSobrerrodas === 22.5);
+  teste('Extintores: risco pela carga (Decreto 69.118, Tabela 3): 300 = baixo, 300,01 = médio, 1.200 = médio, 1.200,01 = alto',
+    C.riscoPorCarga(300) === 'baixo' && C.riscoPorCarga(300.01) === 'medio' && C.riscoPorCarga(1200) === 'medio' && C.riscoPorCarga(1200.01) === 'alto' && C.riscoPorCarga(50) === 'baixo' && C.riscoPorCarga(0) === null);
+  var capP = C.EXT_PORTATEIS.map(function (e) { return e.capacidade; }).join('|'), capR = C.EXT_SOBRERRODAS.map(function (e) { return e.capacidade; }).join('|');
+  teste('Extintores: capacidades mínimas dos portáteis iguais ao item 4.1.1 (2-A; 2-A : 10-B; 5-B:C; 20-B:C; 2-A : 20-B:C; 5-B:C)', capP === '2-A|2-A : 10-B|5-B:C|20-B:C|2-A : 20-B:C|5-B:C', capP);
+  teste('Extintores: capacidades mínimas dos sobre rodas iguais ao item 4.1.2 (10-A; 6-A : 40-B; 10-B:C; 80-B:C; 6-A : 80-B:C)', capR === '10-A|6-A : 40-B|10-B:C|80-B:C|6-A : 80-B:C', capR);
+  // Contas à mão (exemplo da página)
+  var ex1 = ex({ area: 600, comprimento: 30, risco: 'medio' });
+  teste('Extintores: 30 × 20 m, risco médio → 2 (grade 1 × 2, retângulos de 30 × 10 m, canto a 15 + 5 = 20 m)', ex1.porPavimento === 2 && ex1.grade.nx === 1 && ex1.grade.ny === 2 && perto(ex1.grade.maiorCaminho, 20, 1e-9) && ex1.separado.predominante === 1 && ex1.separado.secundario === 1, JSON.stringify(ex1.grade));
+  var ex2 = ex({ area: 600, comprimento: 30, risco: 'alto' });
+  teste('Extintores: 30 × 20 m, risco alto → 3 (retângulos de 10 × 20 m, canto a 5 + 10 = 15 m); com 2 o canto ficaria a 17,5 m', ex2.porPavimento === 3 && perto(ex2.grade.maiorCaminho, 15, 1e-9) && 30 / 4 + 20 / 2 > 15, JSON.stringify(ex2.grade));
+  teste('Extintores: digitar 20 m em vez de 30 m como comprimento dá o mesmo resultado', ex({ area: 600, comprimento: 20, risco: 'alto' }).porPavimento === 3 && ex({ area: 600, comprimento: 20, risco: 'alto' }).comprimento === 30);
+  teste('Extintores: pavimento estreito 100 × 5 m, risco médio → 3 (retângulos de 33,3 × 5 m, canto a 19,2 m)', ex({ area: 500, comprimento: 100, risco: 'medio' }).porPavimento === 3 && perto(ex({ area: 500, comprimento: 100, risco: 'medio' }).grade.maiorCaminho, 50 / 3 + 2.5, 1e-9));
+  teste('Extintores: sem comprimento, considera quadrado (400 m² = 20 × 20 m)', ex({ area: 400, risco: 'medio' }).ladosEstimados === true && perto(ex({ area: 400, risco: 'medio' }).largura, 20, 1e-9));
+  // Mínimos da IT (4.2.1.5, 4.2.1.5.1 e 4.2.1.7)
+  var ex40 = ex({ area: 40, risco: 'medio' });
+  teste('Extintores: 40 m² → 1 de pó ABC (4.2.1.7) ou 2 de tipos separados (4.2.1.5)', ex40.porPavimento === 1 && ex40.separado.total === 2 && ex40.separado.predominante === 1 && ex40.separado.secundario === 1);
+  teste('Extintores: 49,99 m² ainda pode ter 1; 50 m² já precisa de 2 ("inferior a 50 m²")', ex({ area: 49.99, risco: 'medio' }).porPavimento === 1 && ex({ area: 50, risco: 'medio' }).porPavimento === 2);
+  var exSub = ex({ area: 300, risco: 'baixo', subdivisoes: 3 });
+  teste('Extintores: pavimento com 3 partes sem passagem → 2 em cada = 6 (4.2.1.5.1), 3 de cada classe', exSub.porPavimento === 6 && exSub.separado.predominante === 3 && exSub.separado.secundario === 3);
+  teste('Extintores: área abaixo de 50 m² mas com 2 partes sem passagem → 4 (não vale o "um só")', ex({ area: 40, risco: 'baixo', subdivisoes: 2 }).porPavimento === 4);
+  // Proporção 2 para 1 (4.2.1.8)
+  var exP = ex({ area: 2372, risco: 'alto', predominante: 'B' });
+  teste('Extintores: tipos separados intercalados 2 para 1 (4.2.1.8): 12 → 8 + 4; 4 → 3 + 1; 2 → 1 + 1', exP.separado.total === 12 && exP.separado.predominante === 8 && exP.separado.secundario === 4 &&
+    ex({ area: 1460.8, risco: 'medio' }).separado.predominante === 3 && ex({ area: 1460.8, risco: 'medio' }).separado.secundario === 1 && exP.predominante === 'B', JSON.stringify(exP.separado));
+  // Pavimentos, posto e sobre rodas
+  var exPv = ex({ area: 600, comprimento: 30, risco: 'medio', pavimentos: 10, posto: true });
+  teste('Extintores: 10 pavimentos de 2 + 2 do posto com tanques enterrados (4.2.1.12.4) = 22', exPv.totalABC === 22 && exPv.totalSeparado === 22 && exPv.extrasPosto === 2);
+  teste('Extintores: sobre rodas obrigatório só no risco alto com inflamáveis (4.2.2.4)',
+    ex({ area: 600, risco: 'alto', inflamaveis: true }).sobrerrodasObrigatorio === true && ex({ area: 600, risco: 'medio', inflamaveis: true }).sobrerrodasObrigatorio === false && ex({ area: 600, risco: 'alto' }).sobrerrodasObrigatorio === false);
+  teste('Extintores: carga de 600 MJ/m² → risco médio, 20 m', ex({ area: 100, risco: 'carga', carga: 600 }).risco === 'medio' && ex({ area: 100, risco: 'carga', carga: 600 }).distancia === 20);
+  // Sorteio: a grade sempre cobre o pavimento dentro da distância e é a menor grade retangular possível
+  semente = 777;
+  var ruinsG = [];
+  for (var zg = 0; zg < 1500; zg++) {
+    var Lg = sorteio([5, 8, 12, 17.5, 20, 30, 41, 55, 73, 99, 120, 150]), Wg = sorteio([3, 5, 7.5, 10, 15, 22, 30, 40, 60, 80]), dg = sorteio([15, 20, 25]);
+    if (Wg > Lg) { var tg = Lg; Lg = Wg; Wg = tg; }
+    var gg = C.gradeExtintores(Lg, Wg, dg), menorG = Infinity;
+    for (var ax = 1; ax <= 25; ax++) for (var ay = 1; ay <= 25; ay++) if (Lg / (2 * ax) + Wg / (2 * ay) <= dg + 1e-9) menorG = Math.min(menorG, ax * ay);
+    if (!(gg.maiorCaminho <= dg + 1e-9) || gg.total !== menorG || gg.total !== gg.nx * gg.ny) ruinsG.push(Lg + '×' + Wg + ' d' + dg + ': ' + gg.total + ' (menor ' + menorG + ')');
+  }
+  teste('Extintores: sorteio de 1.500 pavimentos: o canto mais longe sempre fica dentro da distância e não existe grade com menos extintores', ruinsG.length === 0, ruinsG.slice(0, 3).join(' | '));
+  // Exemplos publicados
+  var exUsp = ex({ area: 2372, risco: 'medio' });
+  teste('Extintores: escola do TCC da USP (2.372 m², risco médio) → 8, igual aos 8 instalados', exUsp.porPavimento === 8, JSON.stringify(exUsp.grade));
+  teste('Extintores: a mesma escola com 300 MJ/m² é risco baixo pelo decreto → 4 (o TCC adotou médio)', ex({ area: 2372, risco: 'carga', carga: 300 }).risco === 'baixo' && ex({ area: 2372, risco: 'carga', carga: 300 }).porPavimento === 4);
+  var exFb = ex({ area: 100, risco: 'carga', carga: 600 });
+  teste('Extintores: loja de 100 m² do blog FireBIM (600 MJ/m²) → 2 de pó ABC, como no blog; tipos separados: mínimo 2 (o blog põe 3)', exFb.porPavimento === 2 && exFb.separado.total === 2);
+  teste('Extintores: depósito de 1.460,80 m² (memorial de Presidente Venceslau, risco médio) → 4 em planta livre; o projeto real tem 7 + 1 da casa de bombas', ex({ area: 1460.8, risco: 'medio' }).porPavimento === 4);
+  // Tentativas de quebrar
+  teste('Extintores: área zero, negativa, vazia, infinita, em texto ou acima de 1.000.000 m² dá erro',
+    !!ex({ area: 0, risco: 'medio' }).erro && !!ex({ area: -600, risco: 'medio' }).erro && !!ex({ area: NaN, risco: 'medio' }).erro && !!ex({ area: Infinity, risco: 'medio' }).erro &&
+    !!ex({ area: '600', risco: 'medio' }).erro && !!ex({ area: UI.lerNumero('abc'), risco: 'medio' }).erro && !!ex({ area: 2e6, risco: 'medio' }).erro && !ex({ area: 1e6, risco: 'alto' }).erro && !!ex().erro);
+  teste('Extintores: "pela carga" sem carga, carga zero, negativa ou acima de 100.000 MJ/m² dá erro',
+    /carga/.test(ex({ area: 600, risco: 'carga', carga: NaN }).erro || '') && !!ex({ area: 600, risco: 'carga', carga: 0 }).erro && !!ex({ area: 600, risco: 'carga', carga: -500 }).erro && !!ex({ area: 600, risco: 'carga', carga: 2e5 }).erro);
+  teste('Extintores: risco que não existe (xyz, toString, __proto__) dá erro', !!ex({ area: 600, risco: 'xyz' }).erro && !!ex({ area: 600, risco: 'toString' }).erro && !!ex({ area: 600, risco: '__proto__' }).erro);
+  teste('Extintores: pavimentos 0, 1,5, negativo ou 201 dá erro; vazio conta 1',
+    !!ex({ area: 600, risco: 'medio', pavimentos: 0 }).erro && !!ex({ area: 600, risco: 'medio', pavimentos: 1.5 }).erro && !!ex({ area: 600, risco: 'medio', pavimentos: -2 }).erro && !!ex({ area: 600, risco: 'medio', pavimentos: 201 }).erro && ex({ area: 600, risco: 'medio', pavimentos: NaN }).pavimentos === 1);
+  teste('Extintores: partes sem passagem 0 ou 2,5 dá erro', !!ex({ area: 600, risco: 'medio', subdivisoes: 0 }).erro && !!ex({ area: 600, risco: 'medio', subdivisoes: 2.5 }).erro);
+  teste('Extintores: comprimento negativo ou que deixa a largura abaixo de 1 m dá erro', !!ex({ area: 600, risco: 'medio', comprimento: -30 }).erro && !!ex({ area: 600, risco: 'medio', comprimento: 1000 }).erro && !!ex({ area: 600, risco: 'medio', comprimento: 0.5 }).erro);
+  teste('Extintores: lê "1.200" m² e "34,5" m do jeito brasileiro: 1.200 m², risco médio → 4, quadrado ou com 34,5 m de comprimento', ex({ area: UI.lerNumero('1.200'), risco: 'medio' }).porPavimento === 4 && ex({ area: UI.lerNumero('1.200'), comprimento: UI.lerNumero('34,5'), risco: 'medio' }).porPavimento === 4);
+  teste('Extintores: área enorme (1.000.000 m² com 1 m de largura) termina rápido e com resultado', (function () { var t0 = Date.now(), r = ex({ area: 1e6, comprimento: 1e6, risco: 'alto' }); return !r.erro && r.porPavimento > 30000 && Date.now() - t0 < 2000; })());
+
+  // Página de verdade, aberta por link (precisa de servidor local)
+  function abrirExtintores(hash, conferir) {
+    return new Promise(function (ok) {
+      var f = document.createElement('iframe');
+      f.hidden = true;
+      var fim = setTimeout(function () { conferir(null); f.remove(); ok(); }, 8000);
+      f.onload = function () {
+        clearTimeout(fim);
+        var d = null;
+        try { d = f.contentDocument; d.getElementById('resultado'); } catch (x) { d = null; }
+        conferir(d); f.remove(); ok();
+      };
+      f.src = '../incendio/extintores.html#' + hash;
+      document.body.appendChild(f);
+    });
+  }
+  paginas.push(
+    abrirExtintores('area=2.372&comprimento=&pavimentos=3&risco=alto&carga=&predominante=B&subdivisoes=1&posto=1&inflamaveis=1', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Extintores (página): link com 2.372 m², risco alto, 3 pavimentos e posto abre preenchido: 12 por pavimento, 38 no total e sobre rodas obrigatório',
+        /Extintores por pavimento\s*12/.test(t) && /Total no prédio\s*38/.test(t) && /sobre rodas obrigatório/.test(t) && /22,5 m/.test(t), d ? t.slice(0, 300) : 'página não abriu (use um servidor local)');
+    }),
+    abrirExtintores('area=' + encodeURIComponent('<img src=x onerror="parent.XSS_EXT=1">') + '&risco=' + encodeURIComponent('<svg onload="parent.XSS_EXT=2">') + '&pavimentos=-3&carga=abc', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Extintores (página): link com código na área e no risco, pavimentos negativos e carga em texto mostra erro nos campos, sem rodar código',
+        !!r && /erro/.test(r.className) && /não é um número/.test(t) && /não pode ser negativo/.test(t) && d.getElementById('risco').value === 'medio' && !d.querySelector('#resultado img, #resultado svg') && !window.XSS_EXT, t.slice(0, 300));
+    })
+  );
+
   document.getElementById('resumo').textContent = 'Rodando…';
   Promise.all(paginas).then(function () {
     var falhas = resultados.filter(function (r) { return !r.ok; }).length;
