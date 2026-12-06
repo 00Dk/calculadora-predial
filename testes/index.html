@@ -496,6 +496,150 @@
     })
   );
 
+  // ---- Cabo e disjuntor para chuveiro (tabela pronta) ----
+  // Hipóteses da página: B1, 30 °C, 1 circuito, fp 1, queda 4 %, cabo flexível (classe 5) e rígido (classe 2)
+  var ch = C.chuveiro;
+  // Contas à mão: 7.500 W em 220 V
+  // I = 7500/220 = 34,09 A → disjuntor 40 A; 4 mm² conduz 32 A (< 40) → 6 mm² (41 A).
+  // R 6 mm² rígido a 70 °C = 3,08 × (1 + 0,00393 × 50) = 3,6852 Ω/km; L = 8,8 V ÷ (2 × 34,09 × 0,0036852) = 35,02 m.
+  // Flexível: 3,30 × 1,1965 = 3,9484 Ω/km → 32,69 m.
+  var c75 = ch(7500, 220);
+  teste('Chuveiro: 7.500 W em 220 V → 34,09 A, 6 mm², 40 A (cabo aceita até 40 A), terra 6 mm²',
+    perto(c75.corrente, 34.09) && c75.secao === 6 && c75.disjuntor === 40 && c75.disjuntorMaximo === 40 && c75.pe === 6 && c75.iz === 41, JSON.stringify(c75));
+  teste('Chuveiro: 7.500 W em 220 V → até 35,02 m com cabo rígido e 32,69 m com flexível (4 %)', perto(c75.comprimentoRigido, 35.02) && perto(c75.comprimentoFlexivel, 32.69), c75.comprimentoRigido + ' / ' + c75.comprimentoFlexivel);
+  // 5.500 W em 127 V: I = 43,31 A → 50 A; 6 mm² (41 A) não serve → 10 mm² (57 A).
+  // R 10 mm² rígido a 70 °C = 1,83 × 1,1965 = 2,1896 Ω/km; L = 5,08 V ÷ (2 × 43,31 × 0,0021896) = 26,79 m.
+  var c55b = ch(5500, 127);
+  teste('Chuveiro: 5.500 W em 127 V → 43,31 A, 10 mm², 50 A, neutro e terra 10 mm², até 26,79 m com cabo rígido',
+    perto(c55b.corrente, 43.31) && c55b.secao === 10 && c55b.disjuntor === 50 && c55b.disjuntorMaximo === 50 && c55b.neutro === 10 && c55b.pe === 10 && perto(c55b.comprimentoRigido, 26.79), JSON.stringify(c55b));
+  // 4.500 W em 220 V: I = 20,45 A → disjuntor 25 A; 2,5 mm² conduz 24 A (< 25) → 4 mm²; 4 mm² aceita até 32 A.
+  var c45 = ch(4500, 220);
+  teste('Chuveiro: 4.500 W em 220 V → 20,45 A, 4 mm² (2,5 mm² não aguenta o disjuntor de 25 A), 25 A, aceita até 32 A, sem neutro',
+    perto(c45.corrente, 20.45) && c45.secao === 4 && c45.disjuntor === 25 && c45.disjuntorMaximo === 32 && c45.neutro === null, JSON.stringify(c45));
+  // Tabela pronta: 6 potências em 220 V e só as que existem em 127 V
+  var tch = C.tabelaChuveiro();
+  var tchTxt = tch.map(function (r) { return r.tensao + '/' + r.potencia + ':' + r.secao + 'mm²/' + r.disjuntor + '-' + r.disjuntorMaximo + 'A'; }).join(' ');
+  teste('Tabela do chuveiro: 220 V de 4.500 a 7.800 W e 127 V só 4.500 e 5.500 W (8 linhas)',
+    tch.length === 8 && tch.filter(function (r) { return r.tensao === 220; }).map(function (r) { return r.potencia; }).join() === '4500,5500,6400,6800,7500,7800' &&
+    tch.filter(function (r) { return r.tensao === 127; }).map(function (r) { return r.potencia; }).join() === '4500,5500', tchTxt);
+  teste('Tabela do chuveiro: cabos e disjuntores (220 V: 4, 4, 4, 4, 6, 6 mm²; 25, 25, 32, 32, 40, 40 A; 127 V: 6 e 10 mm²; 40 e 50 A)',
+    tchTxt === '220/4500:4mm²/25-32A 220/5500:4mm²/25-32A 220/6400:4mm²/32-32A 220/6800:4mm²/32-32A 220/7500:6mm²/40-40A 220/7800:6mm²/40-40A 127/4500:6mm²/40-40A 127/5500:10mm²/50-50A', tchTxt);
+  // Cada linha é exatamente o que a calculadora completa dá com as hipóteses da página
+  var difDim = tch.filter(function (r) {
+    var base = { sistema: r.tensao === 127 ? 'mono' : 'bi', potencia: r.potencia, tensao: r.tensao, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 0, tipo: 'forca', quedaMaxima: 4 };
+    var f = C.dimensionar(Object.assign({ classe: 5 }, base)), g = C.dimensionar(Object.assign({ classe: 2 }, base));
+    return !(f.secao === r.secao && f.disjuntor === r.disjuntor && f.disjuntorMaximo === r.disjuntorMaximo && f.pe === r.pe && f.comprimentoMaximo === r.comprimentoFlexivel && g.comprimentoMaximo === r.comprimentoRigido && g.secao === f.secao);
+  }).map(function (r) { return r.tensao + '/' + r.potencia; });
+  teste('Tabela do chuveiro: cada linha é igual à calculadora completa (B1, 30 °C, 1 circuito, 4 %), com cabo flexível e rígido', difDim.length === 0, difDim.join('; '));
+  var difNorma = tch.filter(function (r) {
+    return !(r.corrente <= r.disjuntor && r.disjuntor <= r.disjuntorMaximo && r.disjuntorMaximo <= r.iz && r.pe === r.secao && r.comprimentoFlexivel < r.comprimentoRigido &&
+      perto(C.quedaTensao({ sistema: r.sistema, tensao: r.tensao, corrente: r.corrente, comprimento: r.comprimentoRigido, secao: r.secao, classe: 2 }).percentual, 4, 1e-9) &&
+      perto(C.quedaTensao({ sistema: r.sistema, tensao: r.tensao, corrente: r.corrente, comprimento: r.comprimentoFlexivel, secao: r.secao, classe: 5 }).percentual, 4, 1e-9));
+  }).map(function (r) { return r.tensao + '/' + r.potencia; });
+  teste('Tabela do chuveiro: em todas as linhas Ib ≤ disjuntor ≤ maior disjuntor ≤ Iz, terra igual ao cabo e queda de exatamente 4 % no comprimento máximo', difNorma.length === 0, difNorma.join('; '));
+  teste('Chuveiro: 127 V acima de 5.500 W é marcado como incomum (7.800 W em 127 V daria 61,4 A, 16 mm² e 63 A)',
+    ch(7800, 127).comum127 === false && ch(7800, 127).secao === 16 && ch(7800, 127).disjuntor === 63 && ch(5500, 127).comum127 === true && ch(4500, 127).comum127 === true && ch(7800, 220).comum127 === true);
+  teste('Chuveiro: com três circuitos no eletroduto, 5.500 W em 220 V passa a 6 mm²; com dois, continua 4 mm² (texto da página)',
+    C.dimensionar({ sistema: 'bi', potencia: 5500, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 2, comprimento: 0, tipo: 'forca', quedaMaxima: 4 }).secao === 4 &&
+    C.dimensionar({ sistema: 'bi', potencia: 5500, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 3, comprimento: 0, tipo: 'forca', quedaMaxima: 4 }).secao === 6);
+  // Manuais oficiais: [fabricante e modelo, W, V, cabo do manual, disjuntor do manual, distância máxima do manual (m)]
+  // Lorenzetti (lorenzetti.com.br/manuais): Loren Shower Ultra, Futura, Top Jet, Acqua Ultra, Ducha Fashion.
+  // O 7º valor (1) marca tabela que arredonda a distância para metro inteiro: aí a tolerância é de 1 m.
+  // Fame: Ducha Evidence e Evidence Eletrônica (manual "AL 0219") e Chuveiro Compacta 7.800 W (ficha em fame.com.br).
+  var manuais = [
+    ['Loren Shower Ultra', 5500, 127, 10, 50, 26.8], ['Loren Shower Ultra', 5500, 220, 4, 32, 32], ['Loren Shower Ultra', 6800, 220, 4, 32, 25.8], ['Loren Shower Ultra', 7500, 220, 6, 40, 35.5],
+    ['Futura', 5500, 127, 10, 50, 26.8], ['Futura', 6800, 220, 4, 32, 25.8], ['Futura', 7500, 220, 6, 40, 35.5], ['Futura Blindada', 5000, 127, 6, 40, 17.8],
+    ['Top Jet', 5500, 127, 10, 50, 26.8], ['Top Jet', 6400, 220, 4, 32, 27.6], ['Top Jet', 6800, 220, 4, 32, 25.8], ['Top Jet', 7500, 220, 6, 40, 35.5],
+    ['Acqua Ultra', 5500, 127, 10, 50, 26, 1], ['Acqua Ultra', 6800, 220, 4, 32, 26, 1], ['Acqua Ultra', 7800, 220, 6, 40, 34.4],
+    ['Ducha Fashion', 5500, 127, 10, 50, 26.8], ['Ducha Fashion', 6800, 220, 4, 32, 25.8]
+  ];
+  var difMan = [];
+  manuais.forEach(function (m) {
+    var r = ch(m[1], m[2]);
+    if (r.secao !== m[3] || !(r.disjuntor <= m[4] && m[4] <= r.disjuntorMaximo) || Math.abs(r.comprimentoRigido - m[5]) > Math.max(0.03 * m[5], m[6] || 0)) difMan.push(m[0] + ' ' + m[1] + ' W/' + m[2] + ' V: ' + r.secao + ' mm², ' + r.disjuntor + '–' + r.disjuntorMaximo + ' A, ' + r.comprimentoRigido.toFixed(1) + ' m');
+  });
+  teste('Chuveiro: manuais Lorenzetti (Loren Shower Ultra, Futura, Top Jet, Acqua Ultra, Ducha Fashion; 17 linhas) → mesmo cabo, disjuntor do manual dentro da faixa e distância a até 3 % (1 m na Acqua Ultra, que arredonda para metro inteiro)', difMan.length === 0, difMan.join('; '));
+  var fame = [['Evidence', 3200, 127, 4, 32, 18], ['Evidence', 5400, 127, 10, 50, 29], ['Evidence', 3200, 220, 2.5, 16, 33], ['Evidence', 6800, 220, 4, 32, 32],
+    ['Evidence Eletrônica', 5400, 127, 10, 50, 29], ['Evidence Eletrônica', 6800, 220, 4, 32, 32], ['Compacta', 7800, 220, 6, 40, 34]];
+  var difFame = fame.filter(function (m) { var r = ch(m[1], m[2]); return r.secao !== m[3] || !(r.disjuntor <= m[4] && m[4] <= r.disjuntorMaximo); })
+    .map(function (m) { var r = ch(m[1], m[2]); return m[0] + ' ' + m[1] + '/' + m[2] + ': ' + r.secao + ' mm², ' + r.disjuntor + '–' + r.disjuntorMaximo + ' A'; });
+  teste('Chuveiro: manuais Fame (Evidence, Evidence Eletrônica, Compacta; 7 linhas) → mesmo cabo e disjuntor do manual dentro da faixa', difFame.length === 0, difFame.join('; '));
+  teste('Chuveiro: distâncias da Fame a até 3 % em 3.200 W/127 V (18 m) e 7.800 W/220 V (34 m); 3.200 W/220 V dá 34,1 m (Fame 33 m)',
+    perto(ch(3200, 127).comprimentoRigido, 18, 0.54) && perto(ch(7800, 220).comprimentoRigido, 34, 1.02) && perto(ch(3200, 220).comprimentoRigido, 34.12, 0.01));
+  teste('Chuveiro: onde a Fame aceita distância maior, a calculadora fica com a menor (6.800 W/220 V: 25,8 m × 32 m; 5.400 W/127 V: 27,3 m × 29 m), igual à Lorenzetti no 6.800 W',
+    perto(ch(6800, 220).comprimentoRigido, 25.81, 0.01) && ch(6800, 220).comprimentoRigido < 32 && perto(ch(5400, 127).comprimentoRigido, 27.28, 0.01) && ch(5400, 127).comprimentoRigido < 29);
+  // Tentativas de quebrar
+  teste('Chuveiro: potência vazia, texto, zero, negativa, infinita, abaixo de 1.000 W ou acima de 12.000 W dá erro',
+    !!ch(NaN, 220).erro && !!ch(UI.lerNumero('abc'), 220).erro && !!ch(0, 220).erro && !!ch(-5500, 220).erro && !!ch(Infinity, 220).erro && !!ch(500, 220).erro && !!ch(50000, 220).erro && !!ch('5500', 220).erro &&
+    !ch(1000, 220).erro && !ch(12000, 220).erro);
+  teste('Chuveiro: tensão diferente de 127 e 220 V (110, 380, texto, vazia) dá erro', !!ch(5500, 110).erro && !!ch(5500, 380).erro && !!ch(5500, '220').erro && !!ch(5500, NaN).erro && !!ch(5500).erro);
+  teste('Chuveiro: lê "7.500" e "5.500,0" do jeito brasileiro', ch(UI.lerNumero('7.500'), 220).secao === 6 && ch(UI.lerNumero('5.500,0'), 127).secao === 10);
+  teste('Chuveiro: 12.000 W em 127 V (94,5 A) ainda dá resultado: 25 mm² (101 A) e 100 A', ch(12000, 127).secao === 25 && ch(12000, 127).disjuntor === 100, JSON.stringify(ch(12000, 127).secao));
+
+  // Página de verdade (precisa de servidor local)
+  function abrirChuveiro(hash, conferir) {
+    return new Promise(function (ok) {
+      var f = document.createElement('iframe');
+      f.hidden = true;
+      var fim = setTimeout(function () { conferir(null); f.remove(); ok(); }, 8000);
+      f.onload = function () {
+        clearTimeout(fim);
+        var d = null;
+        try { d = f.contentDocument; d.getElementById('resultado'); } catch (x) { d = null; }
+        Promise.resolve(conferir(d)).then(function () { f.remove(); ok(); });
+      };
+      f.src = '../eletrica/chuveiro-cabo-e-disjuntor.html#' + hash;
+      document.body.appendChild(f);
+    });
+  }
+  paginas.push(
+    abrirChuveiro('potencia=7.500&tensao=220', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Chuveiro (página): link com "7.500" W em 220 V abre preenchido: cabo 6 mm², disjuntor 40 A, terra 6 mm², até 32,6 m (flexível) e 35,0 m (rígido)',
+        /Cabo\s*6 mm²/.test(t) && /Disjuntor\s*40 A/.test(t) && /Terra\s*6 mm²/.test(t) && /32,6 m/.test(t) && /35,0 m/.test(t), d ? t.slice(0, 250) : 'página não abriu (use um servidor local)');
+      var trs = d ? d.querySelectorAll('#tabela220 tbody tr, #tabela127 tbody tr') : [];
+      var difTab = Array.prototype.filter.call(trs, function (tr) {
+        var c = tr.querySelectorAll('td'), x = ch(Number(tr.getAttribute('data-potencia')), Number(tr.getAttribute('data-tensao')));
+        return c[2].textContent !== UI.fmt(x.secao, 0) + ' mm²' || c[3].textContent !== x.disjuntor + ' A' || c[4].textContent !== x.disjuntorMaximo + ' A' ||
+          c[5].textContent !== UI.fmt(Math.floor(x.comprimentoFlexivel * 10) / 10, 1) + ' m' || c[6].textContent !== UI.fmt(Math.floor(x.comprimentoRigido * 10) / 10, 1) + ' m' || c[7].textContent !== UI.fmt(x.pe, 0) + ' mm²';
+      }).length;
+      teste('Chuveiro (página): as tabelas mostram 8 linhas iguais ao cálculo e marcam a linha escolhida (7.500 W, 220 V)',
+        trs.length === 8 && difTab === 0 && d.querySelectorAll('tr.escolhido').length === 1 && d.querySelector('tr.escolhido').getAttribute('data-potencia') === '7500', trs.length + ' linhas, ' + difTab + ' diferentes');
+      // O link para a calculadora completa abre com o mesmo resultado
+      var a = d && d.querySelector('#resultado a[href^="cabo-e-disjuntor.html#"]');
+      if (!a) { teste('Chuveiro (página): link para a calculadora completa já preenchida', false, 'link não encontrado'); return; }
+      var hashCompleta = a.getAttribute('href').split('#')[1];
+      teste('Chuveiro (página): link da calculadora completa leva 7500 W, 220 V fase-fase, B1, 30 °C, 1 circuito e 4 %',
+        /potencia=7500/.test(hashCompleta) && /sistema=bi/.test(hashCompleta) && /tensao=220/.test(hashCompleta) && /metodo=B1/.test(hashCompleta) && /temperatura=30/.test(hashCompleta) && /circuitos=1/.test(hashCompleta) && /queda=4/.test(hashCompleta), hashCompleta);
+      return new Promise(function (ok) {
+        var g = document.createElement('iframe');
+        g.hidden = true;
+        var fim = setTimeout(function () { teste('Chuveiro (página): calculadora completa aberta pelo link dá o mesmo cabo e disjuntor', false, 'não abriu'); g.remove(); ok(); }, 8000);
+        g.onload = function () {
+          clearTimeout(fim);
+          var t2 = g.contentDocument.getElementById('resultado').textContent;
+          teste('Chuveiro (página): calculadora completa aberta pelo link dá o mesmo cabo (6 mm²) e disjuntor (40 A)', /Cabo \(fase\)\s*6 mm²/.test(t2) && /Disjuntor\s*40 A/.test(t2), t2.slice(0, 200));
+          g.remove(); ok();
+        };
+        g.src = '../eletrica/' + a.getAttribute('href');
+        document.body.appendChild(g);
+      });
+    }),
+    abrirChuveiro('potencia=6.800&tensao=127', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Chuveiro (página): 6.800 W em 127 V avisa que não achamos esse chuveiro em 127 V e ainda calcula (53,5 A, 16 mm², 63 A)', /Confira a tensão/.test(t) && /53,5 A/.test(t) && /16 mm²/.test(t) && /63 A/.test(t), t.slice(0, 300));
+    }),
+    abrirChuveiro('potencia=' + encodeURIComponent('<img src=x onerror="parent.XSS_CHUVEIRO=1">') + '&tensao=xyz', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Chuveiro (página): link com código na potência e tensão inexistente mostra erro no campo, sem rodar código, e mantém 220 V',
+        !!r && /erro/.test(r.className) && /não é um número/.test(t) && !d.querySelector('#resultado img') && !window.XSS_CHUVEIRO && d.getElementById('tensao').value === '220', t.slice(0, 200));
+    }),
+    abrirChuveiro('potencia=-5500&tensao=220', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Chuveiro (página): potência negativa ou acima de 12.000 W deixa o campo vermelho', !!r && /não pode ser negativo/.test(t) && d.getElementById('potencia').classList.contains('invalido'), t.slice(0, 200));
+    })
+  );
+
   document.getElementById('resumo').textContent = 'Rodando…';
   Promise.all(paginas).then(function () {
     var falhas = resultados.filter(function (r) { return !r.ok; }).length;

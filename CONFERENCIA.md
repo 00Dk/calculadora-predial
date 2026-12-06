@@ -217,6 +217,37 @@ Validação (cada exemplo virou teste em `testes/index.html`; 48 testes novos, 1
 | Links alterados com código nas duas páginas (o teste abre as páginas de verdade) | O código não roda; campo errado fica vermelho; seleção inválida volta ao padrão |
 | Link "calcular o cabo" leva a potência puxada da rede (P ÷ η): a calculadora de cabo dá a mesma corrente | Igual (conferido também no navegador: 20 cv em 220 V → 51,2 A nas duas) |
 
+## Cabo e disjuntor para chuveiro (tabela por potência) – 06/12/2026
+
+Página `eletrica/chuveiro-cabo-e-disjuntor.html`. A tabela não tem número digitado: cada linha sai de `Calc.chuveiro`, que chama `Calc.dimensionar` (já conferida acima) com hipóteses fixas: método B1, 30 °C, um circuito no eletroduto, cobre/PVC, fator de potência 1, queda de 4 %, cabo flexível (classe 5) e rígido (classe 2). 127 V fase-neutro; 220 V fase-fase (fase-neutro dá o mesmo cabo, disjuntor e distância).
+
+Fontes desta seção (consultadas em 06/12/2026):
+
+- [LA] Lorenzetti, manual das duchas Advanced (abr/2024, 372800 REV. B): https://www.lorenzetti.com.br/manuais/advanced/manual.pdf
+- [LS] Lorenzetti, manual da Loren Shower Ultra (372553 REV. E): https://www.lorenzetti.com.br/manuais/lorenshower/manual.pdf
+- [LF] Lorenzetti, manual da ducha Futura (372441 REV. G): https://www.lorenzetti.com.br/manuais/futura/manual.pdf
+- [LT] Lorenzetti, manual das duchas Top Jet e Top Jet Turbo: https://www.lorenzetti.com.br/manuais/topjet/manual.pdf
+- [LQ] Lorenzetti, manual da linha Acqua Ultra (tabela em imagem): https://www.lorenzetti.com.br/manuais/acquaultra/index.html
+- [LD] Lorenzetti, manual da Ducha Fashion: https://www.lorenzetti.com.br/manuais/duchafashion/manual.pdf
+- [FE] Fame, manuais das duchas Evidence 4 temperaturas e Evidence Eletrônica ("AL 0219 – instrução para internet"). O site da Fame aponta os manuais para um endereço interno; as cópias lidas estão no site de peças Canal da Peça: https://bd-sp.canaldapeca.com.br/Fame/Manual%20de%20Instru%C3%A7%C3%A3o/3223_1.pdf e https://bd-sp.canaldapeca.com.br/Fame/Manual%20de%20Instru%C3%A7%C3%A3o/3390_1.pdf
+- [FC] Fame, ficha do Chuveiro Compacta Eletrônico 220 V 7.800 W: https://www.fame.com.br/produto/chuveiro-compacta-eletronico-220v-7800w-white-4479
+- [AV] AECweb, torneira elétrica Lorenzetti Versátil (127 V 4.500 W e 220 V 5.500 W), só para confirmar que existe aparelho de 4.500 W em 127 V: https://www.aecweb.com.br/produto/torneira-eletrica-versatil/137487
+- [N1] Normas.com.br, ficha da ABNT NBR 16305 (*Aparelhos elétricos fixos de aquecimento instantâneo de água – Requisitos de desempenho e segurança*), citada nos manuais para distâncias maiores: https://normas.com.br/visualizar/abnt-nbr-nm/34393/abnt-nbr16305-aparelhos-eletricos-fixos-de-aquecimento-instantaneo-de-agua-requisitos-de-desempenho-e-seguranca
+
+| Item | Resultado | Fonte |
+|---|---|---|
+| Cabo de todas as 30 linhas de 9 tabelas de fabricante (Lorenzetti: 23; Fame: 7) | Igual à calculadora em todas | [LA] [LS] [LF] [LT] [LQ] [LD] [FE] [FC] |
+| Disjuntor do manual | Sempre entre o indicado e o maior que o cabo aceita (Ib ≤ In ≤ Iz). O 30 A do Advanced 6.400 W virou 32 A no Top Jet 6.400 W, igual à calculadora | idem |
+| Distância máxima, Lorenzetti (cabo rígido) | Diferença de até 3 % em todas; a Acqua Ultra arredonda para metro inteiro (26 m × 26,8 m) | [LA] [LS] [LF] [LT] [LQ] [LD] |
+| Distância máxima, Fame | 3.200 W/127 V e 7.800 W/220 V: até 3 %. 3.200 W/220 V: Fame 33 m, calculadora 34,1 m. 6.800 W/220 V: Fame 32 m, calculadora e Lorenzetti 25,8 m. 5.400 W/127 V: Fame 29 m, calculadora 27,2 m. A Fame mede até o "quadro de medição" e não diz o critério; a página manda usar a menor | [FE] [FC] |
+| Potências em 127 V | Manuais: chuveiros até 5.500 W (5.000 e 5.500 W Lorenzetti, 5.400 W Fame); torneira de 4.500 W [AV]. 6.400 a 7.800 W só em 220 V. A página avisa quando a potência digitada não foi achada em 127 V | [LA] [LS] [LF] [LT] [LQ] [LD] [FE] [AV] |
+| Circuito exclusivo (9.5.3: equipamento acima de 10 A em circuito próprio) | Confere com [OS]; os manuais pedem "linha direta e exclusiva do quadro" | [OS], [LA] |
+| DR de 30 mA em locais com banheira ou chuveiro (5.1.3.2.2) | Confere com [E]; os manuais pedem DR e terra no fio verde; o Advanced lista "aterramento inadequado" e "mais de um aparelho no circuito" como causas de DR desarmando | [E], [LA] [LD] [FE] |
+| Sem plugue nem tomada | Dos manuais, não da NBR 5410 | [LA] [LD] [FE] |
+| Distância maior que a da tabela: "Tabela 2 da ABNT NBR 16305:2014" | Citado pelos manuais Lorenzetti; a norma não foi lida (é paga). A página manda aumentar o cabo pela calculadora completa | [LA] [N1] |
+
+Testes (25 novos em `testes/index.html`; 159 no total, todos passando): contas à mão (7.500 W/220 V, 5.500 W/127 V, 4.500 W/220 V), tabela igual a `Calc.dimensionar` linha por linha, Ib ≤ In ≤ Iz e queda de exatamente 4 % no comprimento máximo em todas as linhas, 17 linhas dos manuais Lorenzetti (as 6 do Advanced já tinham teste) e 7 da Fame, tentativas de quebrar (texto, vazio, negativo, fora de 1.000–12.000 W, tensão 110/380 V, "7.500", link com código, tensão inexistente no link) e a página de verdade: link preenchido, tabela igual ao cálculo, linha marcada e link para a calculadora completa abrindo com o mesmo cabo e disjuntor.
+
 ## O que ainda depende do texto oficial
 
 - Comparar com o texto oficial das normas (empresas e bibliotecas de universidades costumam ter a coleção ABNT): itens marcados como "fonte secundária".

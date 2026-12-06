@@ -726,10 +726,75 @@
     };
   }
 
+  // ---------------------------------------------------------------
+  // Elétrica: cabo e disjuntor para chuveiro e torneira elétrica
+  // ---------------------------------------------------------------
+  // Tabela pronta, sempre calculada por dimensionar() (nada digitado à mão).
+  // Hipóteses: método B1 (eletroduto embutido na alvenaria), 30 °C, um
+  // circuito no eletroduto (circuito exclusivo), fator de potência 1, queda
+  // de 4 % (circuito terminal) e comprimento máximo com cabo flexível e rígido.
+  // 127 V: fase-neutro. 220 V: fase-fase ou fase-neutro (o cabo, o disjuntor
+  // e o comprimento são os mesmos; só muda se há neutro).
+  var CHUVEIRO = {
+    potencias: [4500, 5500, 6400, 6800, 7500, 7800],
+    // Potências achadas em 127 V nos manuais e catálogos conferidos
+    // (chuveiros de 5.500 W e torneiras de 4.500 W); as maiores só existem em 220 V.
+    em127: [4500, 5500],
+    tensoes: [127, 220],
+    metodo: 'B1', temperatura: 30, circuitos: 1, quedaMaxima: 4,
+    potenciaMinima: 1000, potenciaMaxima: 12000
+  };
+
+  function chuveiro(potencia, tensao) {
+    if (!positivo(potencia)) return { erro: 'Informe a potência do aparelho, em watts (por exemplo, 5.500).' };
+    if (potencia < CHUVEIRO.potenciaMinima || potencia > CHUVEIRO.potenciaMaxima) {
+      return { erro: 'Chuveiros e torneiras elétricas ficam entre 1.000 e 12.000 W. Confira a potência na etiqueta do aparelho.' };
+    }
+    if (CHUVEIRO.tensoes.indexOf(tensao) < 0) return { erro: 'Escolha a tensão do aparelho: 127 V ou 220 V.' };
+    var base = {
+      sistema: tensao === 127 ? 'mono' : 'bi', potencia: potencia, tensao: tensao, fp: 1,
+      metodo: CHUVEIRO.metodo, temperatura: CHUVEIRO.temperatura, circuitos: CHUVEIRO.circuitos,
+      comprimento: 0, tipo: 'forca', quedaMaxima: CHUVEIRO.quedaMaxima
+    };
+    function com(classe) { var p = {}; for (var k in base) p[k] = base[k]; p.classe = classe; return dimensionar(p); }
+    var flex = com(5), rig = com(2);
+    if (flex.erro) return { erro: flex.erro, corrente: flex.corrente };
+    return {
+      potencia: potencia,
+      tensao: tensao,
+      sistema: base.sistema,
+      corrente: flex.corrente,
+      secao: flex.secao,
+      iz: flex.iz,
+      disjuntor: flex.disjuntor,
+      disjuntorMaximo: flex.disjuntorMaximo,
+      pe: flex.pe,
+      neutro: tensao === 127 ? flex.secao : null, // em 220 V fase-fase não há neutro
+      comprimentoFlexivel: flex.comprimentoMaximo,
+      comprimentoRigido: rig.comprimentoMaximo,
+      comum127: tensao === 220 || CHUVEIRO.em127.indexOf(potencia) >= 0,
+      flexivel: flex,
+      rigido: rig
+    };
+  }
+
+  // Linhas da tabela pronta: 220 V com todas as potências; 127 V só com as que existem
+  function tabelaChuveiro() {
+    var linhas = [];
+    CHUVEIRO.tensoes.slice().reverse().forEach(function (v) {
+      CHUVEIRO.potencias.forEach(function (w) {
+        if (v === 127 && CHUVEIRO.em127.indexOf(w) < 0) return;
+        linhas.push(chuveiro(w, v));
+      });
+    });
+    return linhas;
+  }
+
   var api = {
     AWG: AWG, SECOES_METRICAS: SECOES_METRICAS, MM2_POR_KCMIL: MM2_POR_KCMIL, awgNumero: awgNumero, awgParaMm2: awgParaMm2,
     mm2ParaAwg: mm2ParaAwg, secaoMetrica: secaoMetrica,
     MOTORES_WEG: MOTORES_WEG, W_POR: W_POR, TOLERANCIA_PARTIDA: TOLERANCIA_PARTIDA, motorTipico: motorTipico, correnteMotor: correnteMotor,
+    CHUVEIRO: CHUVEIRO, chuveiro: chuveiro, tabelaChuveiro: tabelaChuveiro,
     SECOES: SECOES, TABELA_36: TABELA_36, METODOS: METODOS, FCT_AMBIENTE: FCT_AMBIENTE, FCT_SOLO: FCT_SOLO,
     DISJUNTORES: DISJUNTORES, APARELHOS_AC: APARELHOS_AC, CAIXAS: CAIXAS, PESOS: PESOS, TUBOS_PVC: TUBOS_PVC,
     R20: R20, SECOES_QUEDA: SECOES_QUEDA, reatancia: reatancia, capacidadeMaxima: capacidadeMaxima, TENSAO_MAX: TENSAO_MAX,
