@@ -692,14 +692,14 @@
   teste('Eletroduto: 6 × 25 mm² (373,3 mm²) não cabe em corrugado (o DN 32 aceita 207,5 mm²); roscável 1¼"', eld(grosso, { eletroduto: 'corrugado' }).tubo === null && eld(grosso).tubo.pol === '1¼"');
   teste('Eletroduto: diâmetro digitado vale no lugar do catálogo (10 mm → 78,54 mm² por cabo)', perto(eld([{ quantidade: 1, tipo: '750flex', secao: 1.5, diametro: 10 }]).areaCabos, 78.54, 0.01) && eld([{ quantidade: 1, tipo: '750flex', secao: 1.5, diametro: 10 }]).cabos[0].informado);
   // Comprimento do trecho e curvas (item 6.2.11.1)
-  var tr = function (comp, curvas, local) { return eld([{ quantidade: 3, tipo: '750flex', secao: 2.5 }], { comprimento: comp, curvas: curvas, local: local }).trecho; };
-  teste('Eletroduto: trecho de 15 m reto dentro da edificação atende; 15,01 m pede caixa (ou 1 tamanho acima em área inacessível)', !tr(15, 0, 'interno').excede && tr(15.01, 0, 'interno').excede && tr(15.01, 0, 'interno').tamanhosAcima === 1);
-  teste('Eletroduto: cada curva de 90° tira 3 m: 2 curvas dentro = 9 m; 3 curvas fora = 21 m', tr(9, 2, 'interno').limite === 9 && !tr(9, 2, 'interno').excede && tr(9.5, 2, 'interno').excede && tr(21, 3, 'externo').limite === 21);
-  teste('Eletroduto: 6 m a mais = 1 tamanho acima; 6,01 m a mais = 2 (cada 6 m ou fração)', tr(21, 0, 'interno').tamanhosAcima === 1 && tr(21.01, 0, 'interno').tamanhosAcima === 2);
-  teste('Eletroduto: até 3 curvas de 90° entre caixas; 4 curvas avisa', !tr(10, 3, 'externo').curvasDemais && tr(10, 4, 'externo').curvasDemais && tr(null, 4).curvasDemais);
-  teste('Eletroduto: com mais de 3 curvas, não sugere eletroduto maior para trecho longo (a regra das curvas não tem exceção)', tr(30, 4, 'externo').excede && tr(30, 4, 'externo').tuboAreaInacessivel === null && tr(30, 3, 'externo').tuboAreaInacessivel !== null);
-  teste('Eletroduto: sem comprimento, o trecho não é conferido (mas mostra o limite)', !tr(NaN, 0).conferido && tr(NaN, 0).limite === 15 && !tr(NaN, 0).excede && tr('', 1, 'externo').limite === 27);
-  teste('Eletroduto: com muitas curvas o limite não fica negativo (8 curvas fora = 6 m; 6 curvas dentro = 0 m)', tr(1, 8, 'externo').limite === 6 && tr(1, 6, 'interno').limite === 0 && tr(1, 6, 'interno').excede);
+  var trecho = function (comp, curvas, local) { return eld([{ quantidade: 3, tipo: '750flex', secao: 2.5 }], { comprimento: comp, curvas: curvas, local: local }).trecho; };
+  teste('Eletroduto: trecho de 15 m reto dentro da edificação atende; 15,01 m pede caixa (ou 1 tamanho acima em área inacessível)', !trecho(15, 0, 'interno').excede && trecho(15.01, 0, 'interno').excede && trecho(15.01, 0, 'interno').tamanhosAcima === 1);
+  teste('Eletroduto: cada curva de 90° tira 3 m: 2 curvas dentro = 9 m; 3 curvas fora = 21 m', trecho(9, 2, 'interno').limite === 9 && !trecho(9, 2, 'interno').excede && trecho(9.5, 2, 'interno').excede && trecho(21, 3, 'externo').limite === 21);
+  teste('Eletroduto: 6 m a mais = 1 tamanho acima; 6,01 m a mais = 2 (cada 6 m ou fração)', trecho(21, 0, 'interno').tamanhosAcima === 1 && trecho(21.01, 0, 'interno').tamanhosAcima === 2);
+  teste('Eletroduto: até 3 curvas de 90° entre caixas; 4 curvas avisa', !trecho(10, 3, 'externo').curvasDemais && trecho(10, 4, 'externo').curvasDemais && trecho(null, 4).curvasDemais);
+  teste('Eletroduto: com mais de 3 curvas, não sugere eletroduto maior para trecho longo (a regra das curvas não tem exceção)', trecho(30, 4, 'externo').excede && trecho(30, 4, 'externo').tuboAreaInacessivel === null && trecho(30, 3, 'externo').tuboAreaInacessivel !== null);
+  teste('Eletroduto: sem comprimento, o trecho não é conferido (mas mostra o limite)', !trecho(NaN, 0).conferido && trecho(NaN, 0).limite === 15 && !trecho(NaN, 0).excede && trecho('', 1, 'externo').limite === 27);
+  teste('Eletroduto: com muitas curvas o limite não fica negativo (8 curvas fora = 6 m; 6 curvas dentro = 0 m)', trecho(1, 8, 'externo').limite === 6 && trecho(1, 6, 'interno').limite === 0 && trecho(1, 6, 'interno').excede);
   teste('Eletroduto: tamanho acima que não existe na linha (corrugado DN 32 + 2 tamanhos) fica vazio',
     eld([{ quantidade: 4, tipo: '750flex', secao: 16 }], { eletroduto: 'corrugado', comprimento: 25 }).tubo.dn === 32 && eld([{ quantidade: 4, tipo: '750flex', secao: 16 }], { eletroduto: 'corrugado', comprimento: 25 }).trecho.tuboAreaInacessivel === null);
   // Dados dos catálogos
