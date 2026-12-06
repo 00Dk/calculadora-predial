@@ -540,6 +540,124 @@
     };
   }
 
+  // ---------------------------------------------------------------
+  // Incêndio: extintores pela IT 21/2025 do CBPMESP (São Paulo)
+  // ---------------------------------------------------------------
+  // Risco pela carga de incêndio: Decreto SP 69.118/2024, Anexo A, Tabela 3
+  // (baixo até 300 MJ/m²; médio entre 300 e 1.200; alto acima de 1.200).
+  // Os limites seguem as divisões I e J do decreto: "até 300" e "acima de 300 até 1.200".
+  // Distância máxima de caminhamento: IT 21, Tabela 1 (25 / 20 / 15 m); sobrerrodas
+  // com a metade a mais (4.1.5). Capacidades mínimas: 4.1.1 (portáteis) e 4.1.2 (sobrerrodas).
+  var EXT_RISCOS = {
+    baixo: { nome: 'Baixo', distancia: 25, faixa: 'até 300 MJ/m²' },
+    medio: { nome: 'Médio', distancia: 20, faixa: 'acima de 300 até 1.200 MJ/m²' },
+    alto: { nome: 'Alto', distancia: 15, faixa: 'acima de 1.200 MJ/m²' }
+  };
+  var EXT_PORTATEIS = [
+    { agente: 'Água', capacidade: '2-A', classes: 'A' },
+    { agente: 'Espuma mecânica', capacidade: '2-A : 10-B', classes: 'A e B' },
+    { agente: 'Dióxido de carbono (CO₂)', capacidade: '5-B:C', classes: 'B e C' },
+    { agente: 'Pó BC', capacidade: '20-B:C', classes: 'B e C' },
+    { agente: 'Pó ABC', capacidade: '2-A : 20-B:C', classes: 'A, B e C' },
+    { agente: 'Halogenado', capacidade: '5-B:C', classes: 'B e C' }
+  ];
+  var EXT_SOBRERRODAS = [
+    { agente: 'Água', capacidade: '10-A' },
+    { agente: 'Espuma mecânica', capacidade: '6-A : 40-B' },
+    { agente: 'Dióxido de carbono (CO₂)', capacidade: '10-B:C' },
+    { agente: 'Pó BC', capacidade: '80-B:C' },
+    { agente: 'Pó ABC', capacidade: '6-A : 80-B:C' }
+  ];
+  var EXT_AREA_MAX = 1000000; // m² por pavimento: acima disso, quase certo que é erro de digitação
+
+  function riscoPorCarga(carga) {
+    if (!positivo(carga)) return null;
+    return carga <= 300 ? 'baixo' : carga <= 1200 ? 'medio' : 'alto';
+  }
+
+  // Menor grade retangular de extintores que cobre um piso livre de L × W metros,
+  // andando em linhas paralelas às paredes (caminho em "L"): cada extintor fica no
+  // centro de um retângulo L/nx × W/ny, e o canto mais longe fica a
+  // L/(2nx) + W/(2ny) de caminhada, que não pode passar da distância d.
+  // É uma estimativa do site para planta livre, não uma regra da IT 21.
+  function gradeExtintores(L, W, d) {
+    var melhor = null, lim = Math.ceil(L / d) + 1;
+    for (var nx = 1; nx <= lim; nx++) {
+      var sobra = d - L / (2 * nx);
+      if (sobra <= 1e-9) continue;
+      var ny = Math.max(1, Math.ceil(W / (2 * sobra) - 1e-9));
+      if (!melhor || nx * ny < melhor.total) {
+        melhor = { nx: nx, ny: ny, total: nx * ny, celulaX: L / nx, celulaY: W / ny, maiorCaminho: L / (2 * nx) + W / (2 * ny) };
+      }
+    }
+    return melhor;
+  }
+
+  // o: { area (m² do pavimento), comprimento (m, opcional), pavimentos,
+  //      risco ('baixo' | 'medio' | 'alto' | 'carga'), carga (MJ/m², quando risco = 'carga'),
+  //      predominante ('A' | 'B'), subdivisoes (partes do pavimento sem passagem entre si),
+  //      posto (tanques de combustível enterrados), inflamaveis (manipula ou armazena
+  //      explosivos ou líquidos inflamáveis ou combustíveis) }
+  function extintores(o) {
+    o = o || {};
+    var area = o.area;
+    if (!positivo(area)) return { erro: 'Digite a área do pavimento, em m² (maior que zero).' };
+    if (area > EXT_AREA_MAX) return { erro: 'Área acima de 1.000.000 m² por pavimento: confira o número digitado.' };
+
+    var risco = o.risco, carga = null;
+    if (risco === 'carga' || vazio(risco)) {
+      if (vazio(o.carga)) return { erro: 'Digite a carga de incêndio (MJ/m², da IT 14) ou escolha o risco direto na lista.' };
+      if (!positivo(o.carga)) return { erro: 'A carga de incêndio precisa ser um número maior que zero, em MJ/m².' };
+      if (o.carga > 100000) return { erro: 'Carga de incêndio acima de 100.000 MJ/m²: confira o número digitado.' };
+      carga = o.carga;
+      risco = riscoPorCarga(carga);
+    }
+    if (!Object.prototype.hasOwnProperty.call(EXT_RISCOS, risco)) return { erro: 'Escolha o risco: baixo, médio ou alto.' };
+    var d = EXT_RISCOS[risco].distancia;
+
+    var pav = vazio(o.pavimentos) ? 1 : o.pavimentos;
+    if (!positivo(pav) || pav % 1 || pav > 200) return { erro: 'O número de pavimentos precisa ser inteiro, de 1 a 200.' };
+    var sub = vazio(o.subdivisoes) ? 1 : o.subdivisoes;
+    if (!positivo(sub) || sub % 1 || sub > 100) return { erro: 'As partes do pavimento sem passagem entre si precisam ser um número inteiro, de 1 a 100.' };
+    var pred = o.predominante === 'B' ? 'B' : 'A';
+
+    // Lados do pavimento: comprimento digitado ou quadrado com a mesma área
+    var L, W, quadrado = vazio(o.comprimento);
+    if (quadrado) { L = W = Math.sqrt(area); }
+    else {
+      if (!positivo(o.comprimento)) return { erro: 'O comprimento precisa ser maior que zero, em metros (ou deixe vazio).' };
+      L = o.comprimento; W = area / L;
+      if (W > L) { var t = L; L = W; W = t; }
+      if (W < 1) return { erro: 'Com esse comprimento, a largura do pavimento daria menos de 1 m (área ÷ comprimento). Confira a área e o comprimento.' };
+    }
+
+    var grade = gradeExtintores(L, W, d);
+    var minimoABC = sub > 1 ? 2 * sub : (area < 50 ? 1 : 2);   // 4.2.1.5, 4.2.1.5.1 e 4.2.1.7
+    var minimoSeparado = 2 * sub;                               // 4.2.1.5 e 4.2.1.5.1
+    var porABC = Math.max(minimoABC, grade.total);
+    var porSeparado = Math.max(minimoSeparado, grade.total);
+    // 4.2.1.8: intercalados, dois para o risco predominante e um para o secundário;
+    // 4.2.1.5 e 4.2.1.5.1: pelo menos uma unidade de cada em cada parte do pavimento
+    var secundario = Math.max(sub, Math.floor(porSeparado / 3));
+    var extras = o.posto ? 2 : 0;                               // 4.2.1.12.4
+
+    return {
+      area: area, comprimento: L, largura: W, ladosEstimados: quadrado,
+      risco: risco, riscoNome: EXT_RISCOS[risco].nome, carga: carga,
+      distancia: d, distanciaSobrerrodas: d * 1.5,
+      grade: grade, porDistancia: grade.total,
+      minimoABC: minimoABC, minimoSeparado: minimoSeparado,
+      pavimentos: pav, subdivisoes: sub, predominante: pred,
+      porPavimento: porABC,
+      separado: { total: porSeparado, predominante: porSeparado - secundario, secundario: secundario },
+      extrasPosto: extras,
+      totalABC: porABC * pav + extras,
+      totalSeparado: porSeparado * pav + extras,
+      sobrerrodasObrigatorio: risco === 'alto' && !!o.inflamaveis,   // 4.2.2.4
+      inflamaveis: !!o.inflamaveis
+    };
+  }
+
   var api = {
     SECOES: SECOES, TABELA_36: TABELA_36, METODOS: METODOS, FCT_AMBIENTE: FCT_AMBIENTE, FCT_SOLO: FCT_SOLO,
     DISJUNTORES: DISJUNTORES, APARELHOS_AC: APARELHOS_AC, CAIXAS: CAIXAS, PESOS: PESOS, TUBOS_PVC: TUBOS_PVC,
@@ -549,7 +667,9 @@
     fatorAgrupamento: fatorAgrupamento, fatorTemperatura: fatorTemperatura, disjuntorPara: disjuntorPara,
     dimensionar: dimensionar, iluminacaoVA: iluminacaoVA, pontosTUG: pontosTUG, previsaoCargas: previsaoCargas,
     quadroCargas: quadroCargas, btu: btu, reservatorio: reservatorio, velocidade: velocidade,
-    limiteVelocidade: limiteVelocidade, aguaFria: aguaFria, consumoEnergia: consumoEnergia, TARIFA_MAX: TARIFA_MAX
+    limiteVelocidade: limiteVelocidade, aguaFria: aguaFria, consumoEnergia: consumoEnergia, TARIFA_MAX: TARIFA_MAX,
+    EXT_RISCOS: EXT_RISCOS, EXT_PORTATEIS: EXT_PORTATEIS, EXT_SOBRERRODAS: EXT_SOBRERRODAS,
+    riscoPorCarga: riscoPorCarga, gradeExtintores: gradeExtintores, extintores: extintores
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantos Extintores Preciso? Calculadora pela IT 21 do Corpo de Bombeiros de SP | Calculadora Predial</title>
+<meta name="description" content="Calcule quantos extintores cada pavimento precisa pela IT 21/2025 do Corpo de Bombeiros de SP: distância máxima pelo risco, capacidade mínima e tipo de extintor.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/incendio/extintores.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Quantos Extintores Preciso? Calculadora pela IT 21 do Corpo de Bombeiros de SP | Calculadora Predial">
+<meta property="og:description" content="Calcule quantos extintores cada pavimento precisa pela IT 21/2025 do Corpo de Bombeiros de SP: distância máxima pelo risco, capacidade mínima e tipo de extintor.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/incendio/extintores.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a><a href="../index.html#incendio">Incêndio</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Incêndio</nav>
+<h1>Quantos extintores preciso? (IT 21 do Corpo de Bombeiros de SP)</h1>
+<p class="intro">Digite a área do pavimento e o risco. A calculadora mostra a distância máxima até um extintor, a capacidade mínima de cada um e quantos extintores cada pavimento precisa, pela Instrução Técnica 21/2025 do Corpo de Bombeiros de São Paulo.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="area">Área do pavimento (m²)</label>
+      <input type="text" autocomplete="off" id="area" value="600" min="0" step="any" inputmode="decimal">
+      <small>Área construída de um pavimento.</small>
+    </div>
+    <div class="campo">
+      <label for="comprimento">Comprimento do pavimento (m)</label>
+      <input type="text" autocomplete="off" id="comprimento" value="30" min="0" step="any" inputmode="decimal">
+      <small>Opcional, deixa a conta mais justa. Vazio: a calculadora considera um pavimento quadrado.</small>
+    </div>
+    <div class="campo">
+      <label for="pavimentos">Número de pavimentos</label>
+      <input type="text" autocomplete="off" id="pavimentos" value="1" min="1" max="200" step="1" inputmode="numeric">
+      <small>Pavimentos iguais a este. Mezanino conta como pavimento.</small>
+    </div>
+    <div class="campo">
+      <label for="risco">Risco (carga de incêndio)</label>
+      <select id="risco">
+        <option value="carga">Pela carga de incêndio (digite abaixo)</option>
+        <option value="baixo">Baixo: até 300 MJ/m²</option>
+        <option value="medio" selected>Médio: acima de 300 até 1.200 MJ/m²</option>
+        <option value="alto">Alto: acima de 1.200 MJ/m²</option>
+      </select>
+      <small>A carga de cada ocupação está no Anexo A da IT 14 (veja abaixo).</small>
+    </div>
+    <div class="campo">
+      <label for="carga">Carga de incêndio (MJ/m²)</label>
+      <input type="text" autocomplete="off" id="carga" value="" placeholder="ex.: 700" min="0" step="any" inputmode="decimal">
+      <small>Só vale com "pela carga de incêndio" escolhido acima.</small>
+    </div>
+    <div class="campo">
+      <label for="predominante">Material que mais queima no local</label>
+      <select id="predominante">
+        <option value="A">Sólidos (classe A): papel, madeira, tecido, plástico</option>
+        <option value="B">Líquidos e gases inflamáveis (classe B)</option>
+      </select>
+      <small>Define a proporção quando os extintores são de tipos separados.</small>
+    </div>
+    <div class="campo">
+      <label for="subdivisoes">Partes do pavimento sem passagem entre si</label>
+      <input type="text" autocomplete="off" id="subdivisoes" value="1" min="1" max="100" step="1" inputmode="numeric">
+      <small>Ex.: duas lojas no mesmo andar sem porta entre elas = 2.</small>
+    </div>
+  </div>
+  <div class="campo marcar">
+    <input type="checkbox" id="posto">
+    <label for="posto">Posto de abastecimento com tanques de combustível enterrados</label>
+  </div>
+  <div class="campo marcar">
+    <input type="checkbox" id="inflamaveis">
+    <label for="inflamaveis">Manipula ou armazena explosivos ou líquidos inflamáveis ou combustíveis (fora de tanque enterrado)</label>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como o cálculo é feito</h2>
+  <p>A IT 21 de São Paulo não fixa uma área por extintor. Ela manda distribuir os extintores de forma que ninguém ande mais que uma distância máxima até o mais próximo, e essa distância depende do risco. A calculadora faz quatro passos:</p>
+  <ol>
+    <li><strong>Risco:</strong> pela carga de incêndio da ocupação (Decreto 69.118/2024, Anexo A, Tabela 3): baixo até 300 MJ/m², médio acima de 300 até 1.200 MJ/m², alto acima de 1.200 MJ/m².</li>
+    <li><strong>Distância máxima de caminhamento</strong> (IT 21, Tabela 1): 25 m no risco baixo, 20 m no médio e 15 m no alto. Para extintor sobre rodas, a distância cresce pela metade (item 4.1.5): 37,5 m, 30 m e 22,5 m.</li>
+    <li><strong>Estimativa pela distância</strong> (conta do site, não da IT): o pavimento é dividido numa grade de retângulos iguais, com um extintor no centro de cada um. O caminho até o canto mais longe é feito em linhas paralelas às paredes: metade do comprimento do retângulo mais metade da largura, que não pode passar da distância máxima. A calculadora procura a grade com menos extintores.</li>
+    <li><strong>Mínimo da IT:</strong> todo pavimento tem pelo menos dois extintores, um para classe A e outro para B e C, ou dois de pó ABC (item 4.2.1.5). Com menos de 50 m², basta um de pó ABC (4.2.1.7). Cada parte do pavimento sem passagem para as outras tem os seus dois (4.2.1.5.1). Vale o maior número entre a estimativa e o mínimo.</li>
+  </ol>
+  <h3>Exemplo</h3>
+  <p>Pavimento de 30 × 20 m (600 m²), risco médio: a distância máxima é 20 m. Com 2 extintores, cada um no centro de um retângulo de 30 × 10 m, o canto mais longe fica a 15 + 5 = <strong>20 m</strong> de caminhada: atende. Resultado: <strong>2 extintores de pó ABC</strong> (2-A : 20-B:C cada), ou 1 de água (2-A) e 1 de pó BC (20-B:C). No risco alto (15 m), 2 não bastam (o canto ficaria a 17,5 m); com 3, em retângulos de 10 × 20 m, o canto fica a 5 + 10 = 15 m: <strong>3 extintores</strong>.</p>
+  <h3>Capacidade mínima de cada extintor (IT 21, itens 4.1.1 e 4.1.2)</h3>
+  <p>A capacidade extintora vem escrita no rótulo do extintor (por exemplo, "2-A : 20-B:C"). O número diz o tamanho do fogo que ele apaga em ensaio; a letra, a classe. Cada extintor só vale como uma unidade se tiver, no mínimo:</p>
+  <div class="rolar">
+    <table>
+      <thead><tr><th>Agente</th><th>Portátil</th><th>Sobre rodas</th><th>Classes de fogo</th></tr></thead>
+      <tbody>
+        <tr><td>Água</td><td>2-A</td><td>10-A</td><td>A</td></tr>
+        <tr><td>Espuma mecânica</td><td>2-A : 10-B</td><td>6-A : 40-B</td><td>A e B</td></tr>
+        <tr><td>Dióxido de carbono (CO₂)</td><td>5-B:C</td><td>10-B:C</td><td>B e C</td></tr>
+        <tr><td>Pó BC</td><td>20-B:C</td><td>80-B:C</td><td>B e C</td></tr>
+        <tr><td>Pó ABC</td><td>2-A : 20-B:C</td><td>6-A : 80-B:C</td><td>A, B e C</td></tr>
+        <tr><td>Halogenado</td><td>5-B:C</td><td>–</td><td>B e C</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A capacidade tem de ser de um extintor só: dois pequenos não somam para virar um maior, a não ser os de água e de espuma (4.2.1.11). O Corpo de Bombeiros pode exigir capacidades maiores conforme o risco (4.1.3).</p>
+  <h3>Classes de fogo (IT 03)</h3>
+  <ul>
+    <li><strong>A:</strong> sólidos que queimam em superfície e profundidade e deixam resíduo (papel, madeira, tecido). Água, espuma ou pó ABC.</li>
+    <li><strong>B:</strong> líquidos e gases inflamáveis e sólidos que derretem com o calor. Pó BC, pó ABC, CO₂ ou espuma.</li>
+    <li><strong>C:</strong> equipamentos elétricos energizados. Só agente que não conduz eletricidade: CO₂, pó BC ou pó ABC. Nunca água ou espuma.</li>
+    <li><strong>D:</strong> metais pirofóricos (magnésio, titânio, sódio…). Extintor especial: é risco específico, fora desta calculadora.</li>
+  </ul>
+  <p>O pó ABC pode substituir qualquer extintor de classe A, B ou C (4.2.1.6). Com extintores separados, eles ficam intercalados: dois para o risco que predomina e um para o outro (4.2.1.8).</p>
+  <h3>Conferência com exemplos publicados</h3>
+  <ul>
+    <li><strong>Escola estadual em São Paulo</strong> (TCC da USP, 2019): pavimento de 2.372 m², risco médio, 8 extintores instalados (4 de água, 3 de pó BC e 1 de CO₂). A calculadora dá 8 para um pavimento quadrado. O TCC enquadrou os 300 MJ/m² da escola como risco médio; pelo decreto, 300 MJ/m² ainda é risco baixo, e aí a conta dá 4.</li>
+    <li><strong>Loja de roupas de 100 m²</strong> (blog FireBIM, risco médio, 600 MJ/m²): o blog indica 2 extintores de pó ABC, como a calculadora. Na opção com tipos separados, o blog põe 3 (2 de água e 1 de pó BC); a IT pede no mínimo 2 (4.2.1.5).</li>
+    <li><strong>Depósito de 1.460,80 m²</strong> (memorial de projeto de prefeitura paulista, risco médio): o projeto tem 7 extintores na proteção geral (depósito e escritório) e 1 na casa de bombas. Para um pavimento quadrado e livre, a calculadora dá 4: a planta real, com paredes e escritório, pediu mais. Por isso o número da calculadora é ponto de partida, e a conferência final é na planta.</li>
+  </ul>
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Onde acho a carga de incêndio da minha ocupação?</summary>
+    <p>No Anexo A da IT 14/2025 (Carga de incêndio nas edificações e áreas de risco), pela ocupação. Depósitos usam o Anexo B, pela altura de armazenagem. Ocupação que não está na lista é enquadrada pela mais parecida (IT 14, item 4.2). Depois, o Decreto 69.118/2024 dá o risco: baixo até 300 MJ/m², médio até 1.200 MJ/m² e alto acima disso.</p>
+  </details>
+  <details><summary>Onde instalo os extintores?</summary>
+    <ul>
+      <li>Suporte na parede a no máximo 1,60 m do piso, com o fundo do extintor a pelo menos 0,10 m do piso (4.2.1.1). No piso, só sobre suporte, de preferência entre 0,10 m e 0,20 m (4.2.1.2).</li>
+      <li>Pelo menos um a no máximo 5 m da entrada principal e, nos demais pavimentos, das escadas (4.2.1.12.3).</li>
+      <li>Nunca dentro de escadas; sempre desobstruídos e sinalizados conforme a IT 20 (4.2.1.4).</li>
+      <li>Com lacre, pressão certa e selo do Inmetro (4.3.1).</li>
+    </ul>
+  </details>
+  <details><summary>Quais lugares precisam de extintor à parte?</summary>
+    <p>Os riscos específicos têm extintores próprios, além dos da proteção geral (4.2.1.12): casa de caldeira, casa de bombas, casa de força, casa de máquinas, galeria de transmissão, incinerador, casa de máquinas de elevador e de escada rolante, quadros elétricos, transformadores, contêineres de telefonia, locais com gases ou líquidos inflamáveis, metais pirofóricos e cozinhas profissionais. A cozinha profissional usa extintor de agente que faz saponificação na gordura (4.1.6), vendido no comércio como "classe K". Líquidos inflamáveis, GLP, gás natural, pátios de contêineres e outros casos seguem as ITs próprias (4.2.1.12.2). A calculadora não soma esses extintores.</p>
+  </details>
+  <details><summary>Quando o extintor sobre rodas é obrigatório?</summary>
+    <p>Em edificação de risco alto que manipula ou armazena explosivos ou líquidos inflamáveis ou combustíveis, a não ser que os tanques sejam enterrados (4.2.2.4). O extintor sobre rodas protege no máximo metade da área do risco, alternado com portáteis (4.2.2.1), só conta onde há livre acesso (4.2.2.2) e protege só o piso em que está (4.2.2.3). A distância máxima dele é a da tabela mais a metade (4.1.5).</p>
+  </details>
+  <details><summary>Casa precisa de extintor?</summary>
+    <p>Casa térrea ou sobrado de uma família só (residência exclusivamente unifamiliar) está fora do regulamento do Corpo de Bombeiros de SP (Decreto 69.118/2024), e a IT 21 também não se aplica a ela. Prédio de apartamentos, comércio, indústria e as demais ocupações precisam de extintores.</p>
+  </details>
+  <details><summary>Vale para outros estados?</summary>
+    <p>Não. Cada estado tem o regulamento e as normas do seu Corpo de Bombeiros, com distâncias e capacidades que podem ser diferentes. Alguns usam área máxima por extintor e capacidades maiores por risco (por exemplo, 3-A no risco médio), que não estão na IT 21 de São Paulo. Fora de SP, use a norma do estado.</p>
+  </details>
+  <details><summary>Por que o número da calculadora pode ser menor que o do projeto?</summary>
+    <p>A estimativa considera o pavimento livre, como um salão. Paredes, portas, corredores, prateleiras e salas fechadas aumentam o caminho até o extintor, e aí são necessários mais. Quem decide a posição final é o projeto, medindo o caminho real na planta. A calculadora também não soma os riscos específicos nem as exigências feitas pelo Corpo de Bombeiros na análise.</p>
+  </details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: Instrução Técnica 21/2025 do Corpo de Bombeiros da Polícia Militar do Estado de São Paulo (Portaria CCB 003/800/25, em vigor), IT 03/2025, IT 14/2025 e Decreto Estadual 69.118/2024. Validada com um TCC da USP, um blog de projeto e um memorial de projeto de prefeitura paulista.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório (com reserva de incêndio)</a></li>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Vale só no estado de São Paulo (IT 21/2025 do CBPMESP); outros estados têm normas próprias. É uma estimativa para estudo e conferência: não substitui o projeto de segurança contra incêndio feito por profissional habilitado, nem a aprovação do Corpo de Bombeiros (AVCB ou CLCB). O caminho real até cada extintor precisa ser conferido na planta. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  function m(v, casas) { return UI.fmt(v, casas == null ? 1 : casas).replace(/,0$/, '') + ' m'; }
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+
+  function calcular() {
+    var r = Calc.extintores({
+      area: UI.num('area'), comprimento: UI.num('comprimento'), pavimentos: UI.num('pavimentos'),
+      risco: UI.val('risco'), carga: UI.num('carga'), predominante: UI.val('predominante'),
+      subdivisoes: UI.num('subdivisoes'), posto: document.getElementById('posto').checked,
+      inflamaveis: document.getElementById('inflamaveis').checked
+    });
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+    var g = r.grade, sep = r.separado;
+    var predA = r.predominante === 'A';
+    var paraA = 'para classe A (água 2-A ou espuma 2-A : 10-B)', paraBC = 'para classe B e C (pó BC 20-B:C ou CO₂ 5-B:C)';
+    var textoSep = plural(sep.predominante, 'extintor ', 'extintores ') + (predA ? paraA : paraBC) + ' e ' +
+      plural(sep.secundario, 'extintor ', 'extintores ') + (predA ? paraBC : paraA);
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Extintores por pavimento', String(r.porPavimento) + '<small>de pó ABC</small>', true) +
+      UI.numero('Distância máxima até um extintor', m(r.distancia, 0) + '<small>risco ' + r.riscoNome.toLowerCase() + '</small>', true) +
+      UI.numero('Capacidade mínima de cada um', '2&#8209;A : 20&#8209;B:C<small>pó ABC portátil</small>') +
+      UI.numero(r.pavimentos > 1 || r.extrasPosto ? 'Total no prédio' : 'Total', String(r.totalABC) + '<small>' + plural(r.pavimentos, 'pavimento', 'pavimentos') + (r.extrasPosto ? ' + 2 do posto' : '') + '</small>') +
+      '</div>' +
+      '<p><strong>Ou com tipos separados:</strong> ' + sep.total + ' por pavimento: ' + textoSep + '. Total: ' + r.totalSeparado + '.</p>' +
+      '<p><strong>Como chegou nesse número:</strong></p><ul class="passos">' +
+      '<li>Risco ' + r.riscoNome.toLowerCase() + (r.carga != null ? ' (carga de ' + UI.fmt(r.carga, 0) + ' MJ/m²; ' + Calc.EXT_RISCOS[r.risco].faixa + ')' : '') + ': ninguém pode andar mais de ' + m(r.distancia, 0) + ' até um extintor (IT 21, Tabela 1).</li>' +
+      '<li>Pavimento ' + (r.ladosEstimados ? 'considerado quadrado, ' : '') + 'de ' + m(r.comprimento) + ' × ' + m(r.largura) + ': grade de ' + g.nx + ' × ' + g.ny + ' = ' + plural(g.total, 'extintor', 'extintores') +
+        ', cada um no centro de um retângulo de ' + m(g.celulaX) + ' × ' + m(g.celulaY) + '. Canto mais longe: ' + m(g.celulaX / 2) + ' + ' + m(g.celulaY / 2) + ' = ' + m(g.maiorCaminho) + ' de caminhada (até ' + m(r.distancia, 0) + ').</li>' +
+      '<li>Mínimo da IT: ' + (r.subdivisoes > 1 ? '2 em cada uma das ' + r.subdivisoes + ' partes sem passagem = ' + r.minimoSeparado + ' (4.2.1.5.1)' :
+        r.area < 50 ? '1 de pó ABC, porque a área é menor que 50 m² (4.2.1.7); com tipos separados, 2 (4.2.1.5)' : '2 por pavimento (4.2.1.5)') + '.</li>' +
+      '<li>Vale o maior: ' + plural(r.porPavimento, 'extintor', 'extintores') + ' de pó ABC por pavimento' + (r.pavimentos > 1 ? ', × ' + r.pavimentos + ' pavimentos = ' + (r.porPavimento * r.pavimentos) : '') + '.</li>' +
+      (r.extrasPosto ? '<li>Posto com tanques enterrados: mais 2 extintores portáteis de pó ABC, pó BC ou espuma, perto das bombas (4.2.1.12.4).</li>' : '') +
+      '</ul>' +
+      (r.sobrerrodasObrigatorio ? '<p>' + UI.selo('alerta', 'Extintor sobre rodas obrigatório') + ' Risco alto com explosivos ou líquidos inflamáveis ou combustíveis (4.2.2.4). Capacidade mínima: pó ABC 6-A : 80-B:C, pó BC 80-B:C, espuma 6-A : 40-B, CO₂ 10-B:C ou água 10-A (4.1.2). Distância máxima: ' + m(r.distanciaSobrerrodas) + ' (4.1.5). Ele cobre no máximo metade da área, alternado com os portáteis (4.2.2.1). Esses líquidos seguem também as ITs próprias (4.2.1.12.2).</p>' :
+        r.inflamaveis ? '<p>' + UI.selo('alerta', 'Inflamáveis') + ' As áreas com gases ou líquidos inflamáveis ou combustíveis são risco específico, com extintores à parte (4.2.1.12), e seguem também as ITs próprias (4.2.1.12.2). No risco alto, o extintor sobre rodas fica obrigatório (4.2.2.4).</p>' : '') +
+      '<p>' + UI.selo('alerta', 'Confira na planta') + ' A conta considera o pavimento livre. Paredes, portas e corredores aumentam o caminho: meça o caminho real até cada extintor. Ponha pelo menos um a até 5 m da entrada principal e, nos outros pavimentos, das escadas (4.2.1.12.3). Casa de bombas, casa de máquinas, quadros elétricos, cozinha profissional e outros riscos específicos têm extintores à parte (4.2.1.12).</p>' +
+      '<p><small>IT 21/2025 do Corpo de Bombeiros de SP. O Corpo de Bombeiros pode exigir capacidades maiores conforme o risco (4.1.3). Não substitui o projeto nem o AVCB/CLCB.</small></p>';
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>

@@ -171,6 +171,55 @@ Validação (cada exemplo virou teste em `testes/index.html`; 24 testes de consu
 
 Rever os valores das bandeiras quando a ANEEL mudar (a página da ANEEL mostra a data da última modificação).
 
+## Extintores – IT 21/2025 do CBPMESP (São Paulo) – 06/12/2026
+
+Fontes desta seção (consultadas em 06/12/2026):
+
+- [IT21] CBPMESP, *Instrução Técnica nº 21/2025 – Sistema de proteção por extintores de incêndio*, Portaria CCB 003/800/25 (D.O.E. de 19/03/2025), situação "Em Vigor". Está no portal de legislação (Em Vigor → Instruções Técnicas → "IT Nº 21-25"), que mostra o PDF sem endereço direto: https://cbaplang.corpodebombeiros.sp.gov.br/internetCB/#/LegislacaoConsulta . Em 09/2026 o portal abriu consulta pública para revisar as ITs; a de 2025 continua valendo.
+- [IT21-19] IT 21/2019, cópia da USP (para comparar; o texto de 2025 repete as capacidades, a Tabela 1 e as regras com a numeração 5.x virando 4.x): https://ffclrp.usp.br/dc.php?id=23
+- [IT03] IT 03/2025 – Terminologia (classes de fogo A, B, C e D; extintor portátil e sobre rodas), mesmo portal.
+- [IT14] IT 14/2025 – Carga de incêndio nas edificações e áreas de risco (Anexos A e B; enquadramento por similaridade no item 4.2), mesmo portal.
+- [DEC] Decreto Estadual 69.118/2024, Anexo A, Tabela 3 (risco pela carga de incêndio) e tabelas de exigências: https://www.al.sp.gov.br/repositorio/legislacao/decreto/2024/decreto-69118-09.12.2024.html
+- [TCC] Carvalho, É. O., *Análise do projeto técnico contra incêndio de uma escola de ensino médio*, TCC, USP, 2019: https://bdta.abcd.usp.br/directbitstream/ecd51335-d37b-46ff-b79a-6fc7d3f4f79d/
+- [FB] FireBIM, *Como calcular e detalhar extintores no Revit*: https://firebim.com.br/como-calcular-extintor-detalhar-no-revit-ppci
+- [PV] Prefeitura de Presidente Venceslau/SP, memorial de projeto de segurança contra incêndio (depósito J-3, 1.460,80 m²): https://www.presidentevenceslau.sp.gov.br/arquivo/baixar-publicacao?id=7326-19316
+
+| Item | Resultado | Fonte |
+|---|---|---|
+| Tabela 1 – distância máxima de caminhamento: 25 m (baixo), 20 m (médio), 15 m (alto) | Confere | [IT21] |
+| Sobre rodas: distância da Tabela 1 mais a metade (4.1.5) = 37,5 / 30 / 22,5 m | Confere (a conta é do site; a IT só diz "acrescidas da metade") | [IT21] |
+| Capacidade mínima do portátil (4.1.1): água 2-A; espuma 2-A : 10-B; CO₂ 5-B:C; pó BC 20-B:C; pó ABC 2-A : 20-B:C; halogenado 5-B:C | Confere. A IT 21 de SP **não** muda a capacidade pelo risco (3-A ou 40-B por risco médio são da NBR 12693 e de outros estados); só avisa que o Corpo de Bombeiros pode exigir mais (4.1.3) | [IT21], [IT21-19] |
+| Capacidade mínima do sobre rodas (4.1.2): água 10-A; espuma 6-A : 40-B; CO₂ 10-B:C; pó BC 80-B:C; pó ABC 6-A : 80-B:C | Confere | [IT21], [IT21-19] |
+| Risco pela carga: baixo até 300 MJ/m²; médio entre 300 e 1.200; alto acima de 1.200 | Confere. Exatamente 300 MJ/m² entra como baixo e 1.200 como médio, como nas divisões I-1/I-2 e J-2/J-3 do decreto ("até 300", "acima de 300 até 1.200"). O TCC da USP enquadrou 300 MJ/m² como médio "por ser mais restritivo": a página explica | [DEC], [TCC] |
+| Mínimo de 2 extintores por pavimento, um para A e outro para B e C, ou 2 de pó ABC (4.2.1.5) | Confere | [IT21] |
+| Cada parte do pavimento sem passagem para as outras tem 2 (4.2.1.5.1, item novo de 2025) | Confere; **acrescentado** como campo | [IT21] |
+| Um só extintor de pó ABC em edificação, mezanino ou pavimento com área inferior a 50 m² (4.2.1.7) | Confere: 49,99 m² aceita 1; 50 m² pede 2 | [IT21] |
+| Pó ABC substitui os de classe A, B e C (4.2.1.6); tipos separados intercalados 2 para o risco predominante e 1 para o secundário (4.2.1.8) | Confere. Arredondamento do site: secundário = maior entre 1 e a parte inteira de total ÷ 3 (sequência P, P, S, P, P, S…) | [IT21] |
+| Capacidade de um extintor só, sem somar dois menores, a não ser água e espuma (4.2.1.11) | Confere; está na página | [IT21] |
+| Riscos específicos com extintores à parte (4.2.1.12, letras a a n); um extintor a até 5 m da entrada principal e das escadas (4.2.1.12.3); posto com tanques enterrados: mais 2 unidades (4.2.1.12.4) | Confere. O posto soma 2 no total; os riscos específicos não entram na conta e a página avisa | [IT21] |
+| Instalação: suporte a no máximo 1,60 m; fundo a pelo menos 0,10 m; no piso entre 0,10 e 0,20 m; nunca em escada; sinalização pela IT 20 (4.2.1.1 a 4.2.1.4) | Confere | [IT21] |
+| Sobre rodas: no máximo metade da área, alternado com portáteis; só com livre acesso; protege só o próprio piso; obrigatório no risco alto com explosivos ou líquidos inflamáveis ou combustíveis, salvo tanque enterrado (4.2.2.1 a 4.2.2.4) | Confere; aviso no resultado quando os dois campos estão marcados | [IT21] |
+| Cozinha profissional: agente que faz saponificação (4.1.6) | Confere. "Classe K" é nome de comércio: a IT 03 não tem classe K de cozinha | [IT21], [IT03] |
+| Classe C só com agente que não conduz eletricidade | Confere | [IT03] |
+| Casa unifamiliar fora do regulamento | Confere | [DEC], [IT21-19] item 2.1 |
+| Quantidade pela distância | **Não é da IT**: a IT 21 de SP não tem área por extintor, só a distância. O site estima com a menor grade retangular que cobre um pavimento livre andando paralelo às paredes (canto mais longe = metade do comprimento + metade da largura do retângulo de cada extintor). A página avisa que a planta real (paredes, portas, corredores) pode pedir mais e que o caminho tem de ser medido no projeto | – |
+
+Validação (cada exemplo virou teste em `testes/index.html`; 33 testes de extintores, 167 no total, todos passando):
+
+| Exemplo usado | Resultado |
+|---|---|
+| Contas à mão: 30 × 20 m no risco médio = 2 (canto a 15 + 5 = 20 m); no risco alto = 3 (5 + 10 = 15 m; com 2, 17,5 m); 100 × 5 m médio = 3; 40 m² = 1 de pó ABC; 10 pavimentos + posto = 22 | Iguais |
+| Escola do TCC da USP: 2.372 m², risco médio, 8 extintores instalados [TCC] | Igual: 8 (pavimento quadrado). Com 300 MJ/m² como risco baixo, como manda o decreto, a conta dá 4 |
+| Loja de 100 m², 600 MJ/m² [FB] | Igual na opção pó ABC (2). Com tipos separados, o blog põe 3 (2 de água + 1 de pó BC); a IT pede no mínimo 2. O blog cita "3-A : 40-B:C" no risco médio, que não está na IT 21 de SP |
+| Depósito de 1.460,80 m², risco médio [PV] | A calculadora dá 4 em planta livre; o projeto tem 7 na proteção geral (depósito e escritório separados) e 1 na casa de bombas. Mostra por que a página manda conferir na planta |
+| Sorteio de 1.500 pavimentos (5 a 150 m, riscos baixo, médio e alto) | Em todos, o canto mais longe fica dentro da distância e nenhuma grade retangular tem menos extintores |
+| Tentativas de quebrar: área zero, negativa, vazia, infinita, em texto ou acima de 1.000.000 m²; carga vazia, zero, negativa ou acima de 100.000 MJ/m²; risco inexistente ("toString", "__proto__"); pavimentos 0, 1,5, -2, 201; comprimento que deixa a largura abaixo de 1 m; "1.200" e "34,5" | Erro com o que conferir, ou leitura certa do número |
+| Link alterado com código na área e no risco, pavimentos negativos e carga em texto (o teste abre a página de verdade) | O código não roda; o risco fica no padrão; os campos errados ficam vermelhos |
+
+O que a calculadora não confere e a página avisa: o caminho real na planta, os riscos específicos (casa de bombas, quadros, cozinha profissional etc.), as ITs próprias de inflamáveis, GLP e gás natural (4.2.1.12.2) e as exigências que o Corpo de Bombeiros pode fazer na análise (4.1.3). Vale só em SP.
+
+Rever quando sair a revisão das ITs (consulta pública aberta em 09/2026).
+
 ## O que ainda depende do texto oficial
 
 - Comparar com o texto oficial das normas (empresas e bibliotecas de universidades costumam ter a coleção ABNT): itens marcados como "fonte secundária".
