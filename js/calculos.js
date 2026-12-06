@@ -1184,6 +1184,116 @@
     };
   }
 
+  // ---------------------------------------------------------------
+  // Hidráulica: perda de carga e pressão na tubulação de água fria
+  // ---------------------------------------------------------------
+  // Fair-Whipple-Hsiao para tubo liso (PVC, cobre), como na NBR 5626:1998:
+  // J = 8,69 × 10^5 × Q^1,75 × D^-4,75 (J em m/m, Q em L/s, D interno em mm).
+  // É a mesma fórmula escrita Q = 55,934 × J^0,571 × D^2,714 em unidades do SI.
+  function fairWhipple(vazaoLs, diMm) {
+    return 8.69e5 * Math.pow(vazaoLs, 1.75) * Math.pow(diMm, -4.75);
+  }
+
+  // Comprimentos equivalentes (m de tubo de PVC rígido) por DN, tabela
+  // "Perdas de carga localizadas" da Tigre (Manual Técnico), conferida em 06/12/2026.
+  var CONEXOES = [
+    { chave: 'joelho90', nome: 'Joelho 90°' },
+    { chave: 'joelho45', nome: 'Joelho 45°' },
+    { chave: 'curva90', nome: 'Curva 90°' },
+    { chave: 'curva45', nome: 'Curva 45°' },
+    { chave: 'te_direto', nome: 'Tê 90° – passagem direta' },
+    { chave: 'te_lado', nome: 'Tê 90° – saída de lado' },
+    { chave: 'te_bilateral', nome: 'Tê 90° – saída bilateral' },
+    { chave: 'entrada_normal', nome: 'Entrada normal (saída da caixa)' },
+    { chave: 'entrada_borda', nome: 'Entrada de borda (saída da caixa)' },
+    { chave: 'saida', nome: 'Saída de canalização' },
+    { chave: 'valvula_pe', nome: 'Válvula de pé com crivo' },
+    { chave: 'retencao_leve', nome: 'Válvula de retenção – tipo leve' },
+    { chave: 'retencao_pesada', nome: 'Válvula de retenção – tipo pesado' },
+    { chave: 'registro_globo', nome: 'Registro de globo aberto (registro de pressão)' },
+    { chave: 'registro_gaveta', nome: 'Registro de gaveta aberto' },
+    { chave: 'registro_angulo', nome: 'Registro de ângulo aberto' }
+  ];
+  var COMPR_EQUIV = {
+    20: [1.1, 0.4, 0.4, 0.2, 0.7, 2.3, 2.3, 0.3, 0.9, 0.8, 8.1, 2.5, 3.6, 11.1, 0.1, 5.9],
+    25: [1.2, 0.5, 0.5, 0.3, 0.8, 2.4, 2.4, 0.4, 1.0, 0.9, 9.5, 2.7, 4.1, 11.4, 0.2, 6.1],
+    32: [1.5, 0.7, 0.6, 0.4, 0.9, 3.1, 3.1, 0.5, 1.2, 1.3, 13.3, 3.8, 5.8, 15.0, 0.3, 8.4],
+    40: [2.0, 1.0, 0.7, 0.5, 1.5, 4.6, 4.6, 0.6, 1.8, 1.4, 15.5, 4.9, 7.4, 22.0, 0.4, 10.5],
+    50: [3.2, 1.3, 1.2, 0.6, 2.2, 7.3, 7.3, 1.0, 2.3, 3.2, 18.3, 6.8, 9.1, 35.8, 0.7, 17.0],
+    60: [3.4, 1.5, 1.3, 0.7, 2.3, 7.6, 7.6, 1.5, 2.8, 3.3, 23.7, 7.1, 10.8, 37.9, 0.8, 18.5],
+    75: [3.7, 1.7, 1.4, 0.8, 2.4, 7.8, 7.8, 1.6, 3.3, 3.5, 25.0, 8.2, 12.5, 38.0, 0.9, 19.0],
+    85: [3.9, 1.8, 1.5, 0.9, 2.5, 8.0, 8.0, 2.0, 3.7, 3.7, 26.8, 9.3, 14.2, 40.0, 0.9, 20.0],
+    110: [4.3, 1.9, 1.6, 1.0, 2.6, 8.3, 8.3, 2.2, 4.0, 3.9, 28.6, 10.4, 16.0, 42.3, 1.0, 22.1]
+  };
+
+  // Limites da NBR 5626:2020, em metros de coluna d'água (a norma escreve 10 kPa = 1 mca)
+  var PRESSAO_MIN_PONTO = 1;   // 6.9.2: pressão dinâmica no ponto de utilização, em qualquer caso
+  var PRESSAO_MIN_REDE = 0.5;  // 6.9.3 e 6.9.4: qualquer ponto da rede
+  var PRESSAO_MAX_ESTATICA = 40; // 6.9.5: pressão estática nos pontos de utilização
+  var KPA_POR_MCA = 9.80665;
+
+  // p: { vazao (L/s), dn (PVC soldável), di (mm, opcional: outro tubo liso),
+  //      comprimento (m de tubo reto), conexoes: { chave: quantidade },
+  //      desnivel (m, positivo = ponto abaixo do nível d'água ou do ponto de montante),
+  //      pressaoMontante (mca, opcional), pressaoPeca (mca pedida pelo fabricante, opcional) }
+  function perdaDeCarga(p) {
+    var tubo = null;
+    for (var i = 0; i < TUBOS_PVC.length; i++) if (TUBOS_PVC[i].dn === p.dn) tubo = TUBOS_PVC[i];
+    if (!tubo) return { erro: 'Escolha um diâmetro da lista (DN 20 a DN 110).' };
+    if (!positivo(p.vazao) || p.vazao > 100) return { erro: 'Informe a vazão em litros por segundo, maior que zero (por exemplo, 0,2 para um chuveiro).' };
+    var di = vazio(p.di) ? tubo.di : p.di;
+    if (!positivo(di) || di >= tubo.dn) return { erro: 'O diâmetro interno precisa ser maior que zero e menor que o externo (DN ' + tubo.dn + ' mm).' };
+    var compr = vazio(p.comprimento) ? 0 : p.comprimento;
+    if (!naoNegativo(compr) || compr > 10000) return { erro: 'O comprimento do tubo precisa ser de 0 a 10.000 m.' };
+    if (typeof p.desnivel !== 'number' || !isFinite(p.desnivel) || Math.abs(p.desnivel) > 500) return { erro: 'Informe o desnível em metros (até 500 m).' };
+    var montante = vazio(p.pressaoMontante) ? 0 : p.pressaoMontante;
+    if (!naoNegativo(montante) || montante > 500) return { erro: 'A pressão a montante precisa ser de 0 a 500 mca (deixe vazio se a água vem direto da caixa).' };
+    var peca = vazio(p.pressaoPeca) ? PRESSAO_MIN_PONTO : p.pressaoPeca;
+    if (!positivo(peca) || peca > 100) return { erro: 'A pressão pedida pela peça precisa ser maior que zero, em mca (até 100).' };
+
+    var conexoes = p.conexoes || {}, ruim = null;
+    var qtds = CONEXOES.map(function (c) {
+      var n = vazio(conexoes[c.chave]) ? 0 : conexoes[c.chave];
+      if (!naoNegativo(n) || n % 1 || n > 1000) ruim = c.nome;
+      return n;
+    });
+    if (ruim) return { erro: 'Confira a quantidade de "' + ruim + '": precisa ser um número inteiro (0, 1, 2…).' };
+
+    function trecho(t, diT) {
+      var leq = 0, linhas = [];
+      CONEXOES.forEach(function (c, k) {
+        if (qtds[k] > 0) {
+          var un = COMPR_EQUIV[t.dn][k];
+          leq += qtds[k] * un;
+          linhas.push({ chave: c.chave, nome: c.nome, quantidade: qtds[k], unitario: un, total: qtds[k] * un });
+        }
+      });
+      var j = fairWhipple(p.vazao, diT), lt = compr + leq, perda = j * lt;
+      var dinamica = montante + p.desnivel - perda;
+      return {
+        dn: t.dn, pol: t.pol, di: diT, velocidade: velocidade(p.vazao, diT), limiteRuido: limiteVelocidade('ruido', diT),
+        j: j, conexoes: linhas, leq: leq, lt: lt, perda: perda, pressaoDinamica: dinamica,
+        atende: dinamica >= Math.max(peca, PRESSAO_MIN_PONTO) - 1e-9
+      };
+    }
+
+    var r = trecho(tubo, di);
+    var estatica = montante + p.desnivel;
+    r.vazao = p.vazao;
+    r.comprimento = compr;
+    r.desnivel = p.desnivel;
+    r.pressaoMontante = montante;
+    r.pressaoEstatica = estatica;
+    r.pressaoMinima = Math.max(peca, PRESSAO_MIN_PONTO);
+    r.pecaAbaixoDaNorma = peca < PRESSAO_MIN_PONTO;
+    r.atendeRede = r.pressaoDinamica >= PRESSAO_MIN_REDE - 1e-9;
+    r.estaticaAlta = estatica > PRESSAO_MAX_ESTATICA + 1e-9;
+    r.semPressao = r.pressaoDinamica < 0;
+    // Mesmo trecho em todos os diâmetros de PVC soldável, para comparar
+    r.porDiametro = vazio(p.di) ? TUBOS_PVC.map(function (t) { return trecho(t, t.di); }) : null;
+    return r;
+  }
+
   var api = {
     AWG: AWG, SECOES_METRICAS: SECOES_METRICAS, MM2_POR_KCMIL: MM2_POR_KCMIL, awgNumero: awgNumero, awgParaMm2: awgParaMm2,
     mm2ParaAwg: mm2ParaAwg, secaoMetrica: secaoMetrica,
@@ -1203,7 +1313,9 @@
     quedaTensaoTotal: quedaTensaoTotal, limiteTotal: limiteTotal, LIMITE_TERMINAL: LIMITE_TERMINAL,
     energiaSolar: energiaSolar, DISPONIBILIDADE: DISPONIBILIDADE, MICROGERACAO_KW: MICROGERACAO_KW, MINIGERACAO_KW: MINIGERACAO_KW,
     EXT_RISCOS: EXT_RISCOS, EXT_PORTATEIS: EXT_PORTATEIS, EXT_SOBRERRODAS: EXT_SOBRERRODAS,
-    riscoPorCarga: riscoPorCarga, gradeExtintores: gradeExtintores, extintores: extintores
+    riscoPorCarga: riscoPorCarga, gradeExtintores: gradeExtintores, extintores: extintores,
+    fairWhipple: fairWhipple, perdaDeCarga: perdaDeCarga, CONEXOES: CONEXOES, COMPR_EQUIV: COMPR_EQUIV, KPA_POR_MCA: KPA_POR_MCA,
+    PRESSAO_MIN_PONTO: PRESSAO_MIN_PONTO, PRESSAO_MIN_REDE: PRESSAO_MIN_REDE, PRESSAO_MAX_ESTATICA: PRESSAO_MAX_ESTATICA
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

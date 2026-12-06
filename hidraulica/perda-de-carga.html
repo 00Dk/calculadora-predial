@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Perda de Carga e Pressão na Tubulação de Água Fria (PVC) | Calculadora Predial</title>
+<meta name="description" content="Calcule a perda de carga (Fair-Whipple-Hsiao) e a pressão que chega ao chuveiro ou à torneira, com conexões e registros, e confira os limites da NBR 5626:2020.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/hidraulica/perda-de-carga.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de Perda de Carga e Pressão na Tubulação de Água Fria (PVC) | Calculadora Predial">
+<meta property="og:description" content="Calcule a perda de carga (Fair-Whipple-Hsiao) e a pressão que chega ao chuveiro ou à torneira, com conexões e registros, e confira os limites da NBR 5626:2020.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/hidraulica/perda-de-carga.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Hidráulica</nav>
+<h1>Perda de carga e pressão na tubulação de água fria</h1>
+<p class="intro">Informe a vazão, o tubo, o comprimento, as conexões e o desnível até a caixa d'água. A calculadora mostra a perda de carga (Fair-Whipple-Hsiao, tubo de PVC) e a pressão que sobra no chuveiro ou na torneira, e confere os limites da NBR 5626:2020.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="vazao">Vazão no trecho (L/s)</label>
+      <input type="text" autocomplete="off" id="vazao" value="0,2" min="0" step="any" inputmode="decimal">
+      <small>Chuveiro 0,2; lavatório 0,15; pia 0,25. Para vários pontos, use a <a href="diametro-agua-fria.html">calculadora de diâmetro</a>.</small>
+    </div>
+    <div class="campo">
+      <label for="dn">Tubo de PVC soldável</label>
+      <select id="dn"></select>
+    </div>
+    <div class="campo">
+      <label for="comprimento">Comprimento do tubo reto (m)</label>
+      <input type="text" autocomplete="off" id="comprimento" value="6" min="0" max="10000" step="any" inputmode="decimal">
+      <small>Some todos os pedaços do trecho, na horizontal e na vertical.</small>
+    </div>
+    <div class="campo">
+      <label for="posicao">O ponto fica</label>
+      <select id="posicao">
+        <option value="abaixo" selected>Abaixo do nível d'água da caixa</option>
+        <option value="acima">Acima do nível d'água da caixa</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="desnivel">Desnível (m)</label>
+      <input type="text" autocomplete="off" id="desnivel" value="2,5" min="0" max="500" step="any" inputmode="decimal">
+      <small>Altura entre o nível mais baixo da água na caixa e a saída da peça (chuveiro, torneira).</small>
+    </div>
+    <div class="campo">
+      <label for="montante">Pressão no começo do trecho (mca)</label>
+      <input type="text" autocomplete="off" id="montante" value="" placeholder="vazio = sai direto da caixa" min="0" max="500" step="any" inputmode="decimal">
+      <small>Para calcular trecho por trecho: use a pressão que sobrou no trecho anterior.</small>
+    </div>
+    <div class="campo">
+      <label for="peca">Pressão pedida pela peça (mca)</label>
+      <input type="text" autocomplete="off" id="peca" value="" placeholder="vazio = 1 mca (mínimo da norma)" min="0" max="100" step="any" inputmode="decimal">
+      <small>No manual do chuveiro, da ducha ou da válvula. A norma pede pelo menos 1 mca (10 kPa).</small>
+    </div>
+    <div class="campo">
+      <label for="di">Diâmetro interno (mm), opcional</label>
+      <input type="text" autocomplete="off" id="di" value="" placeholder="vazio = do PVC soldável" min="0" max="200" step="any" inputmode="decimal">
+      <small>Só para outro tubo liso, como o de cobre: use o valor do fabricante.</small>
+    </div>
+  </div>
+  <h3>Conexões e registros no trecho</h3>
+  <div class="rolar">
+    <table class="entrada">
+      <thead><tr><th>Peça</th><th class="num" id="titulo-leq">m de tubo cada</th><th class="num">Quantidade</th></tr></thead>
+      <tbody id="conexoes"></tbody>
+    </table>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como o cálculo é feito</h2>
+  <p>A água perde pressão ao passar pelo tubo (atrito) e pelas conexões e registros. Essa perda se chama <strong>perda de carga</strong> e é medida em metros de coluna d'água (mca). Para tubo liso, como o de PVC e o de cobre, a NBR 5626:1998 trazia a fórmula de Fair-Whipple-Hsiao:</p>
+  <p class="formula">J = 8,69 × 10⁵ × Q^1,75 × D^-4,75<br>J = perda por metro de tubo (m/m) · Q = vazão (L/s) · D = diâmetro interno (mm)</p>
+  <p>Cada conexão vale um pedaço de tubo reto: é o <strong>comprimento equivalente</strong>, da tabela de perdas localizadas da Tigre para PVC (veja os valores ao lado de cada peça; eles mudam com o diâmetro). Depois:</p>
+  <ul>
+    <li><strong>Comprimento total</strong> = tubo reto + comprimentos equivalentes;</li>
+    <li><strong>Perda de carga total</strong> = J × comprimento total;</li>
+    <li><strong>Pressão no ponto</strong> = pressão no começo do trecho + desnível − perda de carga.</li>
+  </ul>
+  <p>1 mca ≈ 9,8 kPa. A norma arredonda: 10 kPa = 1 mca.</p>
+  <h3>Limites da NBR 5626:2020</h3>
+  <ul>
+    <li><strong>No ponto de utilização</strong> (chuveiro, torneira): a pressão com a água correndo precisa ser a necessária para a vazão de projeto, conforme o fabricante, e <strong>em qualquer caso pelo menos 10 kPa (1 mca)</strong> (item 6.9.2). A edição de 1998 aceitava 5 kPa na caixa de descarga; a de 2020 não traz mais essa exceção;</li>
+    <li><strong>Em qualquer ponto da rede:</strong> pelo menos 5 kPa (0,5 mca), menos nos trechos verticais que descem da caixa para o barrilete (6.9.3 e 6.9.4);</li>
+    <li><strong>Pressão parada (estática)</strong> nos pontos de utilização: no máximo 400 kPa (40 mca) (6.9.5). Acima disso, use válvula redutora de pressão;</li>
+    <li><strong>Velocidade:</strong> a edição de 2020 não fixa mais um número. Ela pede velocidade que não cause ruído acima da NBR 10152 nem golpe de aríete prejudicial (6.8.1 e 6.8.3). Os 3 m/s da edição de 1998 viraram uma nota: limitam os picos de pressão, mas não evitam o golpe. A calculadora mostra também o limite contra ruído da bibliografia (Creder), 14 × √D, com D em metros.</li>
+  </ul>
+  <h3>Exemplo</h3>
+  <p>Chuveiro (0,2 L/s) alimentado direto da caixa, 2,5 m abaixo do nível d'água, com 6 m de tubo de PVC, saída da caixa (entrada normal), registro de gaveta, 3 joelhos de 90°, um tê de saída de lado e o registro de pressão (lançado como registro de globo, como faz a bibliografia).</p>
+  <ul>
+    <li><strong>DN 20 (Ø interno 17 mm):</strong> J = 8,69 × 10⁵ × 0,2^1,75 × 17^-4,75 = 0,0743 m/m. Conexões: 0,3 + 0,1 + 3 × 1,1 + 2,3 + 11,1 = 17,1 m. Total 23,1 m. Perda = 0,0743 × 23,1 = 1,72 mca. Pressão = 2,5 − 1,72 = <strong>0,78 mca</strong>: abaixo de 1 mca, não atende;</li>
+    <li><strong>DN 25 (Ø interno 21,6 mm):</strong> J = 0,0238 m/m. Conexões: 0,4 + 0,2 + 3 × 1,2 + 2,4 + 11,4 = 18,0 m. Total 24,0 m. Perda = 0,57 mca. Pressão = 2,5 − 0,57 = <strong>1,93 mca</strong>: atende.</li>
+  </ul>
+  <p>Repare que o registro de pressão sozinho vale 11 m de tubo. É por isso que o chuveiro do último andar, logo abaixo da caixa, costuma ficar fraco.</p>
+  <h3>Conferência com exemplos publicados</h3>
+  <ul>
+    <li><strong>TCC da UFPB (2024)</strong>, prédio de apartamentos com tubos de PVC: a calculadora dá a mesma perda por metro, a mesma perda de carga e a mesma pressão em cada trecho conferido. Exemplos: na coluna, 1,65 L/s em DN 40 com 8,30 m dá 0,78 mca de perda e 6,02 mca depois de descer 6,8 m; no chuveiro do último andar, 0,09 L/s com 15,10 m dá 0,28 mca de perda e 0,99 mca de pressão, abaixo do mínimo de 1 mca, como no trabalho;</li>
+    <li><strong>Aula do Prof. Suzuki</strong> (banheiro ligado direto na caixa, 0,75 m de desnível): mesmos comprimentos equivalentes (2,60 m e 16,20 m). A perda total dá 0,90 mca, e a aula, lendo no ábaco, 0,93 mca. Nos dois casos o chuveiro fica sem pressão.</li>
+  </ul>
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Como medir o desnível?</summary>
+    <p>Da altura mais baixa que a água chega dentro da caixa (caixa quase vazia, que é o pior caso) até a saída da peça: o chuveiro fica a uns 2,0 a 2,2 m do piso, e a torneira da pia a uns 1,0 a 1,2 m. A norma também mede pelo nível d'água de cota mais baixa no reservatório.</p>
+  </details>
+  <details><summary>Como calcular uma instalação com vários trechos?</summary>
+    <p>Comece na caixa e calcule um trecho por vez, cada um com a sua vazão (que diminui à medida que os pontos ficam para trás). Em cada trecho, use como desnível só a diferença de altura daquele trecho e digite em "Pressão no começo do trecho" a pressão que sobrou no anterior. O último trecho dá a pressão na peça.</p>
+  </details>
+  <details><summary>Qual pressão o meu chuveiro precisa?</summary>
+    <p>Está no manual do chuveiro ou da ducha, em mca ou em kPa (divida kPa por 10 para ter mca, aproximadamente). Duchas e chuveiros com misturador costumam pedir bem mais que 1 mca. Digite esse valor em "Pressão pedida pela peça": a calculadora usa o maior entre ele e o mínimo de 1 mca da norma.</p>
+  </details>
+  <details><summary>A pressão deu baixa. O que fazer?</summary>
+    <p>As saídas mais comuns: aumentar o diâmetro do trecho (veja a tabela com todos os diâmetros no resultado), diminuir conexões e registros no caminho, elevar a caixa d'água ou instalar um pressurizador. Em casa térrea, o chuveiro costuma ser o ponto mais crítico, por ficar mais perto da altura da caixa.</p>
+  </details>
+  <details><summary>Serve para cobre, PEX e PPR?</summary>
+    <p>A fórmula de Fair-Whipple-Hsiao é para tubo liso de plástico e cobre. Para cobre, digite o diâmetro interno do fabricante. Os comprimentos equivalentes da tabela são de conexões de PVC, então para outro material o resultado é aproximado. PEX e PPR têm tabelas de perda de carga próprias, do fabricante: use-as quando houver.</p>
+  </details>
+  <details><summary>O hidrômetro e a válvula de descarga entram?</summary>
+    <p>Não. O hidrômetro tem perda própria, informada pela concessionária ou pelo fabricante; se o trecho passa por ele, some essa perda à mão. A válvula de descarga pede vazão e pressão bem maiores que as outras peças: use a pressão do manual em "Pressão pedida pela peça" e a vazão de 1,7 L/s.</p>
+  </details>
+  <details><summary>Por que a velocidade não aparece como erro?</summary>
+    <p>A NBR 5626:2020 não tem mais um limite fixo de velocidade: ela pede que a velocidade não cause ruído nem golpe de aríete prejudicial. A calculadora avisa quando passa do limite contra ruído (14 × √D) e dos 3 m/s citados na nota da norma, para você avaliar.</p>
+  </details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5626:2020 (itens 6.8 e 6.9), fórmula de Fair-Whipple-Hsiao da NBR 5626:1998 e tabela de perdas localizadas da Tigre para PVC. Validada com TCC da UFPB (2024) e aula do Prof. Suzuki.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Ferramenta de apoio para estudo e conferência. Não substitui o projeto hidráulico feito por profissional habilitado. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var sel = document.getElementById('dn');
+  Calc.TUBOS_PVC.forEach(function (t) {
+    var o = document.createElement('option');
+    o.value = t.dn; o.textContent = 'DN ' + t.dn + ' (' + t.pol + ') – Ø interno ' + UI.fmt(t.di, 1) + ' mm';
+    sel.appendChild(o);
+  });
+  sel.value = '20';
+
+  var inicial = { entrada_normal: 1, registro_gaveta: 1, joelho90: 3, te_lado: 1, registro_globo: 1 };
+  var corpo = document.getElementById('conexoes');
+  Calc.CONEXOES.forEach(function (c) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="largo">' + c.nome + '</td><td class="num" data-rotulo="m de tubo cada" data-leq="' + c.chave + '"></td>' +
+      '<td data-rotulo="Quantidade"><input type="text" autocomplete="off" id="c_' + c.chave + '" value="' + (inicial[c.chave] || 0) + '" min="0" max="1000" step="1" inputmode="numeric" aria-label="Quantidade de ' + c.nome + '"></td>';
+    corpo.appendChild(tr);
+  });
+
+  function mca(v) { return UI.fmt(v, 2) + ' mca'; }
+
+  function calcular() {
+    var dn = Number(sel.value);
+    // Comprimento equivalente de cada peça no diâmetro escolhido
+    Calc.CONEXOES.forEach(function (c, k) { corpo.querySelector('[data-leq="' + c.chave + '"]').textContent = UI.fmt(Calc.COMPR_EQUIV[dn][k], 1); });
+    document.getElementById('titulo-leq').textContent = 'm de tubo cada (DN ' + dn + ')';
+    var conexoes = {};
+    Calc.CONEXOES.forEach(function (c) { conexoes[c.chave] = UI.num('c_' + c.chave); });
+    var d = UI.num('desnivel');
+    var r = Calc.perdaDeCarga({
+      vazao: UI.num('vazao'), dn: dn, di: UI.num('di'), comprimento: UI.num('comprimento'), conexoes: conexoes,
+      desnivel: UI.val('posicao') === 'acima' ? -d : d, pressaoMontante: UI.num('montante'), pressaoPeca: UI.num('peca')
+    });
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+
+    var situacao = r.semPressao
+      ? UI.selo('erro', 'A água não chega') + ' Com esta vazão, a perda de carga é maior que o desnível: a água não chega ao ponto. Aumente o diâmetro, eleve a caixa ou use pressurizador.'
+      : r.atende
+        ? UI.selo('ok', 'Atende') + ' A pressão no ponto fica acima de ' + mca(r.pressaoMinima) + (r.pressaoMinima > Calc.PRESSAO_MIN_PONTO ? ' (pedido da peça).' : ' (mínimo da NBR 5626:2020, 10 kPa).')
+        : UI.selo('erro', 'Pressão baixa') + ' Fica abaixo de ' + mca(r.pressaoMinima) + (r.pressaoMinima > Calc.PRESSAO_MIN_PONTO ? ' (pedido da peça).' : ' (mínimo da NBR 5626:2020, 10 kPa).') + ' Veja na tabela abaixo se um diâmetro maior resolve.';
+    var avisos = [];
+    if (r.pecaAbaixoDaNorma) avisos.push(UI.selo('alerta', 'Mínimo da norma') + ' A peça pede menos de 1 mca, mas a NBR 5626:2020 exige pelo menos 1 mca (10 kPa) em qualquer ponto de utilização: a calculadora usou 1 mca.');
+    if (!r.semPressao && !r.atendeRede) avisos.push(UI.selo('alerta', 'Abaixo de 0,5 mca') + ' Em qualquer ponto da rede a pressão dinâmica não pode ficar abaixo de 5 kPa (0,5 mca), exceto nos trechos que descem da caixa para o barrilete (NBR 5626:2020, 6.9.3).');
+    if (r.estaticaAlta) avisos.push(UI.selo('alerta', 'Pressão estática alta') + ' Sem água correndo, a pressão seria de ' + mca(r.pressaoEstatica) + ': acima dos 40 mca (400 kPa) permitidos nos pontos de utilização (6.9.5). Use válvula redutora de pressão.');
+    if (r.velocidade > 3) avisos.push(UI.selo('alerta', 'Acima de 3 m/s') + ' A nota do item 6.8.3 cita 3 m/s como limite que reduz os picos do golpe de aríete. Avalie um diâmetro maior.');
+    else if (r.velocidade > r.limiteRuido) avisos.push(UI.selo('alerta', 'Pode fazer ruído') + ' A velocidade passa do limite contra ruído da bibliografia (14 × √D = ' + UI.fmt(r.limiteRuido, 2) + ' m/s). A NBR 5626:2020 pede velocidade que não gere ruído acima da NBR 10152.');
+    if (r.di !== Calc.TUBOS_PVC.filter(function (t) { return t.dn === r.dn; })[0].di) avisos.push(UI.selo('alerta', 'Outro tubo') + ' Diâmetro interno digitado: ' + UI.fmt(r.di, 1) + ' mm. Os comprimentos equivalentes continuam os das conexões de PVC DN ' + r.dn + ': o resultado é aproximado.');
+
+    var tabelaConex = r.conexoes.length ? '<div class="rolar"><table><thead><tr><th>Peça</th><th class="num">Qtd.</th><th class="num">m cada</th><th class="num">Total (m)</th></tr></thead><tbody>' +
+      r.conexoes.map(function (c) { return '<tr><td>' + c.nome + '</td><td class="num">' + c.quantidade + '</td><td class="num">' + UI.fmt(c.unitario, 1) + '</td><td class="num">' + UI.fmt(c.total, 1) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' : '';
+
+    var tabelaDn = r.porDiametro ? '<p><strong>O mesmo trecho em cada diâmetro de PVC soldável:</strong></p><div class="rolar"><table><thead><tr><th>Tubo</th><th class="num">Velocidade (m/s)</th><th class="num">J (m/m)</th><th class="num">Perda (mca)</th><th class="num">Pressão no ponto (mca)</th><th></th></tr></thead><tbody>' +
+      r.porDiametro.map(function (t) {
+        return '<tr' + (t.dn === r.dn ? ' class="escolhido"' : '') + '><td>DN ' + t.dn + ' (' + t.pol + ')</td><td class="num">' + UI.fmt(t.velocidade, 2) + '</td><td class="num">' + UI.fmt(t.j, 4) + '</td><td class="num">' + UI.fmt(t.perda, 2) + '</td><td class="num">' + UI.fmt(t.pressaoDinamica, 2) + '</td><td>' + (t.atende ? UI.selo('ok', 'atende') : UI.selo('erro', 'baixa')) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '';
+
+    UI.mostrar('<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Pressão no ponto', mca(r.pressaoDinamica) + ' <small>≈ ' + UI.fmt(r.pressaoDinamica * Calc.KPA_POR_MCA, 1) + ' kPa</small>', true) +
+      UI.numero('Perda de carga total', mca(r.perda), true) +
+      UI.numero('Perda por metro (J)', UI.fmt(r.j, 4) + ' m/m') +
+      UI.numero('Velocidade', UI.fmt(r.velocidade, 2) + ' m/s') +
+      '</div><p>' + situacao + '</p>' +
+      avisos.map(function (a) { return '<p>' + a + '</p>'; }).join('') +
+      '<p><strong>Como chegamos nesse valor:</strong></p><ul class="passos">' +
+      '<li>J = 8,69 × 10⁵ × ' + UI.fmt(r.vazao, 3) + '^1,75 × ' + UI.fmt(r.di, 1) + '^-4,75 = ' + UI.fmt(r.j, 4) + ' m por metro de tubo;</li>' +
+      '<li>Comprimento total = ' + UI.fmt(r.comprimento, 2) + ' m de tubo + ' + UI.fmt(r.leq, 1) + ' m das conexões = ' + UI.fmt(r.lt, 2) + ' m;</li>' +
+      '<li>Perda de carga = ' + UI.fmt(r.j, 4) + ' × ' + UI.fmt(r.lt, 2) + ' = ' + mca(r.perda) + ';</li>' +
+      '<li>Pressão no ponto = ' + (r.pressaoMontante ? mca(r.pressaoMontante) + ' no começo ' + (r.desnivel >= 0 ? '+ ' : '− ') : (r.desnivel >= 0 ? '' : '− ')) + UI.fmt(Math.abs(r.desnivel), 2) + ' m de desnível − ' + mca(r.perda) + ' = ' + mca(r.pressaoDinamica) + '.</li>' +
+      '</ul>' + tabelaConex + tabelaDn +
+      '<p><small>Pressão estática (sem água correndo): ' + mca(r.pressaoEstatica) + '. A conta não inclui hidrômetro nem perdas de equipamentos (filtros, aquecedores).</small></p>');
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>
