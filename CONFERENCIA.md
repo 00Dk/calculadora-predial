@@ -171,6 +171,52 @@ Validação (cada exemplo virou teste em `testes/index.html`; 24 testes de consu
 
 Rever os valores das bandeiras quando a ANEEL mudar (a página da ANEEL mostra a data da última modificação).
 
+## Eletroduto pela taxa de ocupação – 06/12/2026
+
+Fontes desta seção (consultadas em 06/12/2026):
+
+- [UD26] UDESC, Fergütz, *Instalações Elétricas – Projeto Residencial, Módulo III* (agosto/2026): https://www.udesc.br/arquivos/udesc/id_cpmenu/9731/projeto_residencial_3_v8_26_SPR1_17854414825896_9731.pdf
+- [CB] Cobrecom, catálogo de produtos (PDF de 29/04/2026): https://www.cobrecom.com.br/pca/arquivos/f0e472943eda0b5d776de6242599dc36.pdf
+- [SX] Prysmian, folheto *Cabo Sintenax Flex 0,6/1kV* (LV_006, rodapé LV_006_01): https://br.prysmian.com/sites/br.prysmian.com/files/media/documents/LV_006_02_PT_Sintenax_1kV.pdf
+- [TR] Tigre, ficha técnica *Eletroduto de PVC Rígido Roscável* (outubro/2013): https://tigresite.s3.amazonaws.com/fichastecnica/default/files/produtos/ficha-tecnica/ft_pt_eletroduto-roscavel_7.PDF
+- [TF] Tigre, ficha técnica *Tigreflex* (julho/2025): https://tigresite.s3.amazonaws.com/2025/08/FT_Tigreflex-Amarelo-2025-1-1.pdf
+- [TFR] Tigre, ficha técnica *Tigreflex Reforçado* (2025, rev. 5): https://tigresite.s3.amazonaws.com/2025/10/FT_Tigreflex-Reforcado-2025_Rev-5.pdf
+- [AM] Amanco Wavin, ficha técnica *Eletroduto Rígido* (FTC000033, rev. dez/2024): https://mediahub.wavin.com/m/2159cf9811cfe732/original/-FT-Eletroduto-Soldavel-e-Roscavel.pdf
+- [N15] Target, ABNT NBR 15465 (edição 06/2020, Emenda 1 de 2025): https://normas.com.br/visualizar/abnt-nbr-nm/26420/abnt-nbr15465-sistemas-de-eletrodutos-plasticos-para-instalacoes-eletricas-de-baixa-tensao-requisitos-de-desempenho
+- [E] Manual Elektro/Pirelli, parte 2, p. 103 (tabela de tamanho de eletroduto), já listado acima.
+
+| Item | Resultado | Fonte |
+|---|---|---|
+| Taxa de ocupação máxima: 53 % com um condutor, 31 % com dois, 40 % com três ou mais; área pelo diâmetro externo do cabo e área útil pelo diâmetro interno do eletroduto (NBR 5410:2004, 6.2.11.1.6) | Fonte secundária, confere; a apostila cita o número do item | [UD26] p. 28 |
+| Trecho contínuo sem caixa: 15 m dentro e 30 m fora da edificação, menos 3 m por curva de 90° | Fonte secundária, confere. A apostila põe a regra no item 6.2.11.1, sem o número do subitem; o site cita "item 6.2.11.1" | [UD26] p. 30 |
+| Área inacessível: um tamanho acima para cada 6 m, ou fração, a mais | Fonte secundária, confere; exemplo de 23 m (25 → 40 mm) virou teste | [UD26] p. 31 |
+| No máximo 3 curvas de 90° (até 270°) entre caixas, caixa e ponta ou duas pontas; curva por dobramento sem reduzir o diâmetro interno | Fonte secundária, confere. O site não sugere eletroduto maior quando há mais de 3 curvas | [UD26] p. 31 |
+| Só produtos vendidos como eletroduto, não propagantes de chama; só condutor isolado ou cabo dentro; nu só o de aterramento | Fonte secundária, confere (texto na página) | [UD26] p. 30 |
+| NBR 15465 (eletrodutos plásticos) | Edição de 2020 com Emenda 1 de 2025; as fichas da Tigre e da Amanco citam a NBR 15465 | [N15], [TR], [AM] p. 2 |
+| Diâmetro externo, 750 V flexível: 1,5 = 2,8; 2,5 = 3,45; 4 = 3,9; 6 = 4,55; 10 = 5,9; 16 = 6,8; 25 = 8,9; 35 = 10,0; 50 = 12,3; 70 = 14,0; 95 = 16,0; 120 = 17,8; 150 = 19,8; 185 = 22,0; 240 = 24,4 mm | Copiado do catálogo (Flexicom 450/750 V) | [CB] p. 16 |
+| Diâmetro externo, 750 V rígido: fio Plasticom 1,5 = 2,8; 2,5 = 3,3; 4 = 3,7 mm; cabo Plasticom classe 2 de 6 a 240 mm² (6 = 4,7 … 240 = 24,0 mm) | Copiado do catálogo. Em 6 e 10 mm² o fio é mais fino (4,3 e 5,4 mm): o site usa o cabo, do lado seguro | [CB] p. 15 |
+| Diâmetro externo, 0,6/1 kV flexível (Sintenax Flex unipolar, PVC): 1,5 = 5,0 … 240 = 29,1 mm | Copiado do folheto | [SX] p. 4 |
+| Diâmetro externo, 0,6/1 kV rígido (Gteprom Rígido HEPR, classe 2): 6 = 6,4 … 240 = 26,4 mm | Copiado do catálogo; não há rígido de 0,6/1 kV abaixo de 6 mm² nele, e o site pede o diâmetro do cabo nesse caso | [CB] p. 17 |
+| Diâmetro interno do roscável: ½" 16,4; ¾" 21,3; 1" 27,5; 1¼" 36,1; 1½" 41,4; 2" 52,8; 2½" 67,1; 3" 79,6; 4" 103,1 mm | Copiado da ficha. A Amanco dá diâmetro externo médio e parede: a conta dá 16,4 / 21,6 / 27,5 / 35,9 / 41,4 / 52,7 / 67,3 / 79,6 / 103,9 mm, diferença de até 0,8 mm | [TR] p. 1, [AM] p. 9 |
+| Diâmetro interno do corrugado: amarelo 15,0 / 19,5 / 25,7 mm; reforçado 14,6 / 18,6 / 25,4 mm (DN 20, 25 e 32) | Copiado das fichas | [TF] p. 3, [TFR] p. 3 |
+| DN × rosca do roscável (½" = 20 … 3" = 85; 4" = 110) | Confere com a tabela da apostila (até 3") | [UD26] p. 29 |
+| Folga para cabos futuros (multiplicar a área por 1,3 a 1,4) | Não é norma: boa prática da apostila; o site deixa opcional e avisa | [UD26] p. 29 |
+
+Validação (cada exemplo virou teste em `testes/index.html`; 36 testes de eletroduto, 170 no total, todos passando):
+
+| Exemplo usado | Resultado |
+|---|---|
+| Tabela de área útil de eletrodutos da apostila (9 eletrodutos × total, 53 %, 31 % e 40 %) [UD26] p. 29 | Iguais (36 valores, diferença até 0,1 mm² do arredondamento) |
+| Exemplo resolvido: 3 × 1,5 + 2 × 2,5 + 3 × 4 mm², 76,8 mm² → 20 mm; com folga de 30 %, 99,84 mm² → 25 mm [UD26] p. 29 | Iguais, com as áreas da apostila e também com o catálogo Cobrecom (73,0 mm², ½", 34,6 %) |
+| Trecho de 23 m em área inacessível: 25 mm → 40 mm [UD26] p. 31 | Igual |
+| Manual Elektro: 6 condutores de 4 mm² → 20 mm [E] p. 103 | Igual |
+| Tabela do Manual Elektro, 106 casos com 3 a 10 condutores [E] p. 103 | Igual em 79, maior em 25 (o livro é de cabos de outra época) e menor em 2: 7 × 4 mm² e 9 × 2,5 mm² dão ½" no site e 25 mm no livro. Conta: 7 × π × 3,7² ÷ 4 = 75,3 mm², abaixo dos 84,5 mm² (40 % do ½" Tigre): o site está certo com os cabos e o eletroduto atuais. A coluna de 2 condutores ficou de fora: o livro usa 40 % e a norma pede 31 % |
+| Contas à mão: 2 cabos de 6,5 mm (66,4 mm²) passam de 31 % do ½" e vão para ¾"; 1 cabo de 240 mm² 0,6/1 kV vai para 1½" (49,4 %); 6 × 4 mm² pede DN 25 no corrugado; 6 × 25 mm² não cabe em corrugado | Iguais |
+| Tentativas de quebrar: quantidade negativa, quebrada, acima de 1.000 ou texto; diâmetro zero, negativo, acima de 100 mm ou infinito; seção fora do catálogo; folga, curvas e comprimento inválidos; 1.000 cabos de 240 mm²; "2,8" e "1.000" | Erro com a linha do cabo, ou leitura certa do número, ou "nenhum eletroduto serve" |
+| Link alterado com código no tipo de cabo, no diâmetro e no tipo de eletroduto (o teste abre a página de verdade) | O código não roda; os selects voltam ao padrão e os campos errados ficam vermelhos |
+
+Limites que a página avisa: diâmetros mudam de uma marca para outra (o 0,6/1 kV de 4 mm² tem 6,5 mm na Prysmian, com PVC, e 5,7 mm na Cobrecom, com HEPR), por isso há a coluna para digitar o diâmetro; não confere eletroduto metálico, PEAD, eletrocalha nem perfilado.
+
 ## O que ainda depende do texto oficial
 
 - Comparar com o texto oficial das normas (empresas e bibliotecas de universidades costumam ter a coleção ABNT): itens marcados como "fonte secundária".

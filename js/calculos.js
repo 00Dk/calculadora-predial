@@ -540,6 +540,133 @@
     };
   }
 
+  // ---------------------------------------------------------------
+  // Elétrica: eletroduto pela taxa de ocupação (NBR 5410:2004, 6.2.11.1)
+  // ---------------------------------------------------------------
+  // Taxa máxima = soma das áreas externas dos cabos ÷ área útil (interna) do
+  // eletroduto: 53 % com um cabo, 31 % com dois, 40 % com três ou mais (6.2.11.1.6).
+  function taxaOcupacaoMaxima(n) { return n === 1 ? 53 : n === 2 ? 31 : 40; }
+
+  function areaCirculo(diametro) { return Math.PI * diametro * diametro / 4; }
+
+  // Diâmetro externo nominal (mm) de cabos unipolares de cobre, por seção (mm²),
+  // tirado de catálogo de fabricante (conferido em 06/12/2026; ver CONFERENCIA.md).
+  var CABOS_ELETRODUTO = {
+    '750flex': {
+      nome: 'Isolado 750 V flexível', curto: '750 V flexível',
+      fonte: 'Cobrecom, cabo Flexicom 450/750 V (catálogo de 2026, p. 16)',
+      d: { 1.5: 2.8, 2.5: 3.45, 4: 3.9, 6: 4.55, 10: 5.9, 16: 6.8, 25: 8.9, 35: 10.0, 50: 12.3, 70: 14.0, 95: 16.0, 120: 17.8, 150: 19.8, 185: 22.0, 240: 24.4 }
+    },
+    // Fio (classe 1) até 4 mm²; de 6 mm² em diante, cabo classe 2, que é o mais grosso dos dois
+    '750rigido': {
+      nome: 'Isolado 750 V rígido (fio ou cabo)', curto: '750 V rígido',
+      fonte: 'Cobrecom, fio Plasticom (1,5 a 4 mm²) e cabo Plasticom 450/750 V (6 mm² em diante) (catálogo de 2026, p. 15)',
+      d: { 1.5: 2.8, 2.5: 3.3, 4: 3.7, 6: 4.7, 10: 6.1, 16: 6.9, 25: 8.7, 35: 9.8, 50: 11.6, 70: 13.3, 95: 15.3, 120: 17.0, 150: 19.4, 185: 21.0, 240: 24.0 }
+    },
+    '1kvflex': {
+      nome: 'Cabo 0,6/1 kV flexível (unipolar)', curto: '0,6/1 kV flexível',
+      fonte: 'Prysmian, Sintenax Flex 0,6/1 kV unipolar (folheto LV_006, p. 4)',
+      d: { 1.5: 5.0, 2.5: 5.4, 4: 6.5, 6: 7.1, 10: 8.0, 16: 9.6, 25: 11.0, 35: 13.1, 50: 14.7, 70: 16.4, 95: 18.7, 120: 21.1, 150: 22.7, 185: 24.8, 240: 29.1 }
+    },
+    // O catálogo só tem o rígido de 0,6/1 kV a partir de 6 mm²
+    '1kvrigido': {
+      nome: 'Cabo 0,6/1 kV rígido (unipolar)', curto: '0,6/1 kV rígido',
+      fonte: 'Cobrecom, Gteprom Rígido HEPR 0,6/1 kV (catálogo de 2026, p. 17)',
+      d: { 6: 6.4, 10: 7.2, 16: 8.4, 25: 10.4, 35: 11.6, 50: 13.2, 70: 15.0, 95: 17.2, 120: 19.1, 150: 21.2, 185: 23.3, 240: 26.4 }
+    }
+  };
+  var SECOES_ELETRODUTO = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240];
+
+  // Eletrodutos de PVC (NBR 15465): diâmetro nominal (DN), referência de rosca
+  // e diâmetro interno (mm) da ficha técnica do fabricante.
+  var ELETRODUTOS = {
+    roscavel: {
+      nome: 'PVC rígido roscável', fonte: 'Tigre, ficha técnica do eletroduto de PVC rígido roscável (out/2013), p. 1',
+      lista: [{ dn: 20, pol: '½"', di: 16.4 }, { dn: 25, pol: '¾"', di: 21.3 }, { dn: 32, pol: '1"', di: 27.5 }, { dn: 40, pol: '1¼"', di: 36.1 },
+        { dn: 50, pol: '1½"', di: 41.4 }, { dn: 60, pol: '2"', di: 52.8 }, { dn: 75, pol: '2½"', di: 67.1 }, { dn: 85, pol: '3"', di: 79.6 }, { dn: 110, pol: '4"', di: 103.1 }]
+    },
+    corrugado: {
+      nome: 'Corrugado flexível amarelo (Tigreflex)', fonte: 'Tigre, ficha técnica Tigreflex (jul/2025), p. 3',
+      lista: [{ dn: 20, pol: '½"', di: 15.0 }, { dn: 25, pol: '¾"', di: 19.5 }, { dn: 32, pol: '1"', di: 25.7 }]
+    },
+    reforcado: {
+      nome: 'Corrugado flexível reforçado laranja (Tigreflex Reforçado)', fonte: 'Tigre, ficha técnica Tigreflex Reforçado (2025, rev. 5), p. 3',
+      lista: [{ dn: 20, pol: '½"', di: 14.6 }, { dn: 25, pol: '¾"', di: 18.6 }, { dn: 32, pol: '1"', di: 25.4 }]
+    }
+  };
+
+  // Item 6.2.11.1: trecho contínuo sem caixa até 15 m (dentro da edificação) ou
+  // 30 m (fora), menos 3 m por curva de 90°; no máximo 3 curvas de 90° entre caixas.
+  // Área inacessível (nota da norma): um tamanho de eletroduto acima para cada 6 m, ou fração, a mais.
+  var TRECHO_MAX = { interno: 15, externo: 30 };
+  var CURVAS_MAX = 3;
+  var DIAMETRO_CABO_MAX = 100; // mm: nenhum cabo de baixa tensão chega perto disso
+
+  // cabos: [{ quantidade, tipo, secao, diametro (opcional: o diâmetro externo do catálogo do seu cabo, em mm) }]
+  // opcoes: { eletroduto: 'roscavel' | 'corrugado' | 'reforcado', folga (% de área a mais para cabos futuros),
+  //           comprimento (m, trecho entre caixas; vazio = não confere), curvas (de 90°), local: 'interno' | 'externo' }
+  function eletroduto(cabos, opcoes) {
+    var o = opcoes || {};
+    var tipoEl = ELETRODUTOS[o.eletroduto] ? o.eletroduto : 'roscavel';
+    if (!cabos || !cabos.length) return { erro: 'Adicione pelo menos um cabo.' };
+    var folga = vazio(o.folga) ? 0 : o.folga;
+    if (!naoNegativo(folga) || folga > 100) return { erro: 'A folga para cabos futuros vai de 0 a 100 %.' };
+
+    var linhas = [], n = 0, soma = 0;
+    for (var i = 0; i < cabos.length; i++) {
+      var c = cabos[i], nome = 'da linha ' + (i + 1);
+      var qtd = vazio(c.quantidade) ? 1 : c.quantidade;
+      if (!naoNegativo(qtd) || qtd % 1 || qtd > 1000) return { erro: 'Confira a quantidade de cabos ' + nome + ': número inteiro de 0 a 1.000.' };
+      var cat = CABOS_ELETRODUTO[c.tipo];
+      if (!cat) return { erro: 'Confira o tipo de cabo ' + nome + '.' };
+      var dCat = cat.d[c.secao], d;
+      if (!vazio(c.diametro)) {
+        if (!positivo(c.diametro) || c.diametro > DIAMETRO_CABO_MAX) return { erro: 'Confira o diâmetro externo ' + nome + ': maior que zero e até ' + DIAMETRO_CABO_MAX + ' mm (ou deixe vazio para usar o do catálogo).' };
+        d = c.diametro;
+      } else {
+        if (dCat == null) return { erro: 'O catálogo usado não tem ' + cat.curto + ' de ' + String(c.secao).replace('.', ',') + ' mm² (linha ' + (i + 1) + '). Escolha outra seção ou digite o diâmetro externo do seu cabo.' };
+        d = dCat;
+      }
+      if (qtd === 0) continue;
+      var a = areaCirculo(d);
+      n += qtd; soma += qtd * a;
+      linhas.push({ quantidade: qtd, tipo: c.tipo, secao: c.secao, diametro: d, informado: !vazio(c.diametro), area: a, areaTotal: qtd * a });
+    }
+    if (n === 0) return { erro: 'Informe pelo menos um cabo (quantidade maior que zero).' };
+
+    var taxa = taxaOcupacaoMaxima(n);
+    var exigida = soma * (1 + folga / 100);
+    var tubos = ELETRODUTOS[tipoEl].lista.map(function (t) {
+      var util = areaCirculo(t.di);
+      return { dn: t.dn, pol: t.pol, di: t.di, area: util, ocupacao: soma / util * 100, ocupacaoComFolga: exigida / util * 100, atende: exigida <= util * taxa / 100 };
+    });
+    var idx = -1;
+    for (var k = 0; k < tubos.length; k++) if (tubos[k].atende) { idx = k; break; }
+
+    var r = {
+      eletroduto: tipoEl, cabos: linhas, quantidade: n, taxaMaxima: taxa, areaCabos: soma, folga: folga, areaExigida: exigida,
+      tubos: tubos, tubo: idx >= 0 ? tubos[idx] : null, trecho: null
+    };
+
+    // Trecho entre caixas (só confere se o comprimento for informado)
+    var local = o.local === 'externo' ? 'externo' : 'interno';
+    var curvas = vazio(o.curvas) ? 0 : o.curvas;
+    if (!naoNegativo(curvas) || curvas % 1 || curvas > 20) return { erro: 'Confira o número de curvas de 90°: número inteiro de 0 a 20.' };
+    var temComp = !vazio(o.comprimento);
+    if (temComp && (!naoNegativo(o.comprimento) || o.comprimento > 10000)) return { erro: 'Confira o comprimento do trecho: de 0 a 10.000 m.' };
+    var limite = Math.max(0, TRECHO_MAX[local] - 3 * curvas);
+    var excesso = temComp ? Math.max(0, o.comprimento - limite) : 0;
+    var passos = excesso > 0 ? Math.ceil(excesso / 6 - 1e-9) : 0;
+    r.trecho = {
+      local: local, curvas: curvas, curvasDemais: curvas > CURVAS_MAX, limite: limite,
+      comprimento: temComp ? o.comprimento : null, conferido: temComp, excede: excesso > 0, excesso: excesso,
+      tamanhosAcima: passos,
+      // A saída da área inacessível vale só para o comprimento; o limite de curvas não tem exceção
+      tuboAreaInacessivel: idx >= 0 && passos > 0 && curvas <= CURVAS_MAX ? (tubos[idx + passos] || null) : null
+    };
+    return r;
+  }
+
   var api = {
     SECOES: SECOES, TABELA_36: TABELA_36, METODOS: METODOS, FCT_AMBIENTE: FCT_AMBIENTE, FCT_SOLO: FCT_SOLO,
     DISJUNTORES: DISJUNTORES, APARELHOS_AC: APARELHOS_AC, CAIXAS: CAIXAS, PESOS: PESOS, TUBOS_PVC: TUBOS_PVC,
@@ -549,7 +676,9 @@
     fatorAgrupamento: fatorAgrupamento, fatorTemperatura: fatorTemperatura, disjuntorPara: disjuntorPara,
     dimensionar: dimensionar, iluminacaoVA: iluminacaoVA, pontosTUG: pontosTUG, previsaoCargas: previsaoCargas,
     quadroCargas: quadroCargas, btu: btu, reservatorio: reservatorio, velocidade: velocidade,
-    limiteVelocidade: limiteVelocidade, aguaFria: aguaFria, consumoEnergia: consumoEnergia, TARIFA_MAX: TARIFA_MAX
+    limiteVelocidade: limiteVelocidade, aguaFria: aguaFria, consumoEnergia: consumoEnergia, TARIFA_MAX: TARIFA_MAX,
+    taxaOcupacaoMaxima: taxaOcupacaoMaxima, areaCirculo: areaCirculo, CABOS_ELETRODUTO: CABOS_ELETRODUTO,
+    SECOES_ELETRODUTO: SECOES_ELETRODUTO, ELETRODUTOS: ELETRODUTOS, TRECHO_MAX: TRECHO_MAX, CURVAS_MAX: CURVAS_MAX, eletroduto: eletroduto
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
