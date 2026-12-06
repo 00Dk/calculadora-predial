@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Consumo de Energia (kWh) e Custo na Conta de Luz | Calculadora Predial</title>
+<meta name="description" content="Calcule quantos kWh cada aparelho gasta por mês e quanto isso pesa na conta de luz: chuveiro, ar-condicionado, TV, ferro. Use a tarifa da sua conta.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/consumo-de-energia.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de Consumo de Energia (kWh) e Custo na Conta de Luz | Calculadora Predial">
+<meta property="og:description" content="Calcule quantos kWh cada aparelho gasta por mês e quanto isso pesa na conta de luz: chuveiro, ar-condicionado, TV, ferro. Use a tarifa da sua conta.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/consumo-de-energia.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Consumo de energia e custo na conta de luz</h1>
+<p class="intro">Liste os aparelhos com a potência e o tempo de uso. A calculadora mostra quantos kWh cada um gasta por mês e, com a tarifa da sua conta, quanto isso custa.</p>
+
+<form class="calculadora" id="form">
+  <div class="rolar">
+    <table class="entrada">
+      <thead><tr><th>Aparelho</th><th class="num">Qtd.</th><th class="num">Potência (W)</th><th class="num">Horas por dia</th><th class="num">Dias no mês</th><th></th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </div>
+  <p><button type="button" id="adicionar">+ Adicionar aparelho</button></p>
+  <div class="campos">
+    <div class="campo">
+      <label for="tarifa">Tarifa (R$ por kWh)</label>
+      <input type="text" autocomplete="off" id="tarifa" value="" placeholder="ex.: 0,85" min="0" step="any" inputmode="decimal">
+      <small>Está na sua conta de luz (veja abaixo onde achar). Vazio: mostra só o consumo.</small>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como o cálculo é feito</h2>
+  <p>A conta de luz cobra a energia em <strong>quilowatt-hora (kWh)</strong>: 1 kWh é um aparelho de 1.000 W ligado por 1 hora. Para cada aparelho:</p>
+  <ul>
+    <li><strong>Consumo (kWh/mês)</strong> = quantidade × potência (W) × horas por dia × dias no mês ÷ 1.000;</li>
+    <li><strong>Custo (R$/mês)</strong> = consumo (kWh) × tarifa (R$/kWh).</li>
+  </ul>
+  <p>Depois, a calculadora soma todos os aparelhos e mostra quanto cada um pesa no total.</p>
+  <h3>Exemplo</h3>
+  <p>Casa com tarifa de R$ 0,85 por kWh (valor só de exemplo; use o da sua conta):</p>
+  <ul>
+    <li>Chuveiro de 5.500 W, 30 minutos por dia: 5.500 × 0,5 × 30 ÷ 1.000 = <strong>82,5 kWh</strong>;</li>
+    <li>6 lâmpadas LED de 9 W, 5 horas por dia: 6 × 9 × 5 × 30 ÷ 1.000 = <strong>8,1 kWh</strong>;</li>
+    <li>TV de 100 W, 5 horas por dia: 100 × 5 × 30 ÷ 1.000 = <strong>15 kWh</strong>;</li>
+    <li>Ferro de passar de 1.000 W, 1 hora em 8 dias do mês: 1.000 × 1 × 8 ÷ 1.000 = <strong>8 kWh</strong>;</li>
+    <li>Micro-ondas de 1.200 W, 15 minutos por dia: 1.200 × 0,25 × 30 ÷ 1.000 = <strong>9 kWh</strong>.</li>
+  </ul>
+  <p>Total: 122,6 kWh por mês. Custo: 122,6 × 0,85 = <strong>R$ 104,21 por mês</strong>. O chuveiro sozinho é 67 % do consumo. Abra a calculadora com esses aparelhos e digite 0,85 na tarifa para conferir.</p>
+  <h3>Onde achar a potência do aparelho</h3>
+  <p>Na etiqueta ou placa do aparelho, no manual ou na caixa, em watts (W). Se só tiver a corrente (A), multiplique pela tensão: um aparelho de 10 A em 220 V tem cerca de 2.200 W. Em chuveiro com chave inverno/verão, use a potência da posição que você mais usa.</p>
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Onde acho a tarifa na conta de luz?</summary>
+    <p>Na parte que detalha o que foi cobrado, a linha do consumo de energia mostra a quantidade em kWh e o preço por kWh (às vezes chamado de "preço unitário" ou "tarifa"). Algumas distribuidoras separam a energia em duas linhas, uma de <strong>TUSD</strong> (uso do sistema de distribuição) e outra de <strong>TE</strong> (energia): nesse caso, some os preços das duas.</p>
+    <p>O jeito mais simples, que já inclui tributos e bandeira: divida o total a pagar pelo consumo do mês em kWh. Como esse total também tem a iluminação pública e outros itens, o preço médio sai um pouco acima da tarifa, e a estimativa fica do lado seguro.</p>
+  </details>
+  <details><summary>O que são as bandeiras tarifárias?</summary>
+    <p>Desde 2015, as bandeiras avisam o custo da geração de energia no mês. A cor é definida pela ANEEL todo mês e vale para os consumidores das distribuidoras, menos os dos sistemas isolados. Valores na página da ANEEL (atualizada em 12/11/2026):</p>
+    <ul>
+      <li><strong>Verde:</strong> sem acréscimo;</li>
+      <li><strong>Amarela:</strong> + R$ 0,01885 por kWh;</li>
+      <li><strong>Vermelha patamar 1:</strong> + R$ 0,04463 por kWh;</li>
+      <li><strong>Vermelha patamar 2:</strong> + R$ 0,07877 por kWh.</li>
+    </ul>
+    <p>Para simular um mês de bandeira, some o acréscimo à tarifa. Exemplo: 0,85 + 0,04463 ≈ 0,89 na vermelha patamar 1. Os valores mudam de tempos em tempos: confira na <a href="https://www.gov.br/aneel/pt-br/assuntos/tarifas/bandeiras-tarifarias" rel="noopener">página de bandeiras tarifárias da ANEEL</a>.</p>
+  </details>
+  <details><summary>Quais impostos mudam o valor final?</summary>
+    <p>Além da tarifa, a conta traz tributos cobrados pelos três governos, segundo a <a href="https://www.gov.br/aneel/pt-br/assuntos/tarifas/entenda-a-tarifa/custo-da-energia-que-chega-aos-consumidores" rel="noopener">ANEEL</a>:</p>
+    <ul>
+      <li><strong>PIS/COFINS</strong>, do governo federal;</li>
+      <li><strong>ICMS</strong>, do estado (a alíquota muda de um estado para outro);</li>
+      <li><strong>Contribuição para Iluminação Pública (CIP ou COSIP)</strong>, do município.</li>
+    </ul>
+    <p>Se a tarifa que você digitou não tiver os tributos, a conta real sai maior que a calculada. Para incluir tudo, use o preço médio (total a pagar ÷ kWh do mês).</p>
+  </details>
+  <details><summary>Como lanço a geladeira e o ar-condicionado?</summary>
+    <p>Nos dois, o compressor liga e desliga sozinho, então potência vezes horas ligado exagera o consumo.</p>
+    <p><strong>Geladeira e freezer:</strong> use o consumo em kWh por mês da etiqueta do Inmetro (Etiqueta Nacional de Conservação de Energia, a ENCE) e lance assim: potência 1.000 W, dias 30 e horas por dia = consumo mensal ÷ 30. Uma geladeira de 30 kWh/mês fica com 1 hora por dia.</p>
+    <p><strong>Ar-condicionado:</strong> potência × horas ligado dá uma estimativa pelo alto. O consumo real depende do calor do dia, da temperatura escolhida e de o aparelho ser inverter ou não.</p>
+  </details>
+  <details><summary>Por que a minha conta não bate com a calculadora?</summary>
+    <p>A conta usa a leitura do medidor, que pega todos os aparelhos e o tempo real de uso. Também entram tributos, bandeira e outros itens cobrados pela distribuidora. Aparelhos esquecidos (bomba, portão, aparelhos em modo de espera) e tempos de uso chutados são as diferenças mais comuns.</p>
+  </details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: ANEEL, páginas "Bandeiras Tarifárias" (atualizada em 12/11/2026) e "Custo da energia que chega aos consumidores".</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Estimativa do consumo pelos aparelhos informados. O valor da conta depende da leitura do medidor, dos tributos, da bandeira do mês e de outros itens cobrados pela distribuidora. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var corpo = document.getElementById('linhas');
+
+  function adicionar(nome, qtd, pot, horas, dias) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="largo" data-rotulo="Aparelho"><input type="text" class="nome" value="' + UI.escapar(nome) + '" aria-label="Nome do aparelho"></td>' +
+      '<td data-rotulo="Qtd."><input type="text" autocomplete="off" class="qtd" value="' + UI.escapar(qtd) + '" min="0" step="1" inputmode="numeric" aria-label="Quantidade"></td>' +
+      '<td data-rotulo="Potência (W)"><input type="text" autocomplete="off" class="pot" value="' + UI.escapar(pot) + '" min="0" step="any" inputmode="decimal" aria-label="Potência (W)"></td>' +
+      '<td data-rotulo="Horas por dia"><input type="text" autocomplete="off" class="horas" value="' + UI.escapar(horas) + '" min="0" max="24" step="any" inputmode="decimal" aria-label="Horas por dia"></td>' +
+      '<td data-rotulo="Dias no mês"><input type="text" autocomplete="off" class="dias" value="' + UI.escapar(dias) + '" min="0" max="31" step="1" inputmode="numeric" aria-label="Dias no mês"></td>' +
+      '<td><button type="button" class="remover" aria-label="Remover aparelho">✕</button></td>';
+    corpo.appendChild(tr);
+  }
+  corpo.addEventListener('click', function (e) {
+    if (e.target.classList.contains('remover')) { e.target.closest('tr').remove(); calcular(); }
+  });
+  document.getElementById('adicionar').addEventListener('click', function () { adicionar('Aparelho ' + (corpo.rows.length + 1), '1', '100', '1', '30'); calcular(); });
+
+  [['Chuveiro elétrico', '1', '5.500', '0,5', '30'], ['Lâmpadas LED', '6', '9', '5', '30'], ['TV', '1', '100', '5', '30'], ['Ferro de passar', '1', '1.000', '1', '8'], ['Micro-ondas', '1', '1.200', '0,25', '30']]
+    .forEach(function (a) { adicionar.apply(null, a); });
+
+  function reais(v) { return 'R$ ' + UI.fmt(v, 2); }
+
+  function calcular() {
+    var aparelhos = Array.prototype.map.call(corpo.rows, function (tr) {
+      return { nome: tr.querySelector('.nome').value, quantidade: UI.num(tr.querySelector('.qtd')), potencia: UI.num(tr.querySelector('.pot')), horas: UI.num(tr.querySelector('.horas')), dias: UI.num(tr.querySelector('.dias')) };
+    });
+    var r = Calc.consumoEnergia(aparelhos, UI.num('tarifa'));
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+    var comTarifa = r.custo !== null;
+    var linhas = r.aparelhos.map(function (a) {
+      return '<tr><td>' + UI.escapar(a.nome) + '</td><td class="num">' + UI.fmt(a.kwh, 1) + '</td><td class="num">' + UI.fmt(a.parcela, 0) + ' %</td>' +
+        (comTarifa ? '<td class="num">' + reais(a.custo) + '</td>' : '') + '</tr>';
+    }).join('');
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Consumo no mês', UI.fmt(r.kwh, 1) + ' kWh', true) +
+      (comTarifa
+        ? UI.numero('Custo no mês', reais(r.custo), true) + UI.numero('Em 12 meses', reais(r.custoAno)) + UI.numero('Média por dia', UI.fmt(r.kwh / 30, 2) + ' kWh')
+        : UI.numero('Custo no mês', 'Digite a tarifa', true) + UI.numero('Média por dia', UI.fmt(r.kwh / 30, 2) + ' kWh')) +
+      '</div><div class="rolar"><table><thead><tr><th>Aparelho</th><th class="num">kWh/mês</th><th class="num">Parte do total</th>' + (comTarifa ? '<th class="num">R$/mês</th>' : '') + '</tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+      '<p>Conta: soma de (quantidade × W × horas × dias) ÷ 1.000 = ' + UI.fmt(r.kwh, 1) + ' kWh' +
+      (comTarifa ? '; ' + UI.fmt(r.kwh, 1) + ' kWh × R$ ' + Number(r.tarifa).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 5 }) + ' = ' + reais(r.custo) + '.' : '. Digite a tarifa da sua conta para ver o custo.') + '</p>' +
+      '<p><small>Média por dia: consumo do mês ÷ 30. Tributos, bandeira e iluminação pública só entram se estiverem na tarifa digitada.</small></p>';
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular, { linhas: { corpo: corpo, adicionar: adicionar } });
+})();
+</script>
+</body>
+</html>

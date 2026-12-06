@@ -502,6 +502,43 @@
     return { somaPesos: soma, pecas: pecas, pecaUnica: pecas === 1, vazao: q, tubos: tubos, tubo: soma > 0 ? escolhido : null };
   }
 
+  // ---------------------------------------------------------------
+  // Elétrica: consumo de energia e custo na conta de luz
+  // ---------------------------------------------------------------
+  // aparelhos: [{ nome, quantidade, potencia (W), horas (h por dia), dias (no mês) }]
+  // kWh/mês = quantidade × potência × horas × dias ÷ 1000; custo = kWh × tarifa.
+  // tarifa (R$/kWh) é digitada por quem usa; vazia = só o consumo.
+  var TARIFA_MAX = 5; // R$/kWh: acima disso, quase certo que foi digitado em centavos
+
+  function vazio(x) { return x == null || x === '' || (typeof x === 'number' && isNaN(x)); }
+
+  function consumoEnergia(aparelhos, tarifa) {
+    if (!aparelhos || !aparelhos.length) return { erro: 'Adicione pelo menos um aparelho.' };
+    var semTarifa = vazio(tarifa);
+    if (!semTarifa && !positivo(tarifa)) return { erro: 'A tarifa precisa ser um número maior que zero, em reais por kWh (por exemplo, 0,85).' };
+    if (!semTarifa && tarifa > TARIFA_MAX) return { erro: 'Tarifa acima de R$ 5 por kWh: confira se digitou em reais (0,85) e não em centavos (85).' };
+    var linhas = [], total = 0;
+    for (var i = 0; i < aparelhos.length; i++) {
+      var a = aparelhos[i], nome = '"' + (a.nome || (i + 1)) + '"';
+      var qtd = vazio(a.quantidade) ? 1 : a.quantidade;
+      if (!naoNegativo(qtd) || qtd % 1) return { erro: 'Confira a quantidade do aparelho ' + nome + ': precisa ser um número inteiro (1, 2, 3…).' };
+      if (!positivo(a.potencia)) return { erro: 'Confira a potência do aparelho ' + nome + ': precisa ser maior que zero, em watts.' };
+      if (!naoNegativo(a.horas) || a.horas > 24) return { erro: 'Confira as horas por dia do aparelho ' + nome + ': de 0 a 24.' };
+      if (!naoNegativo(a.dias) || a.dias > 31) return { erro: 'Confira os dias de uso no mês do aparelho ' + nome + ': de 0 a 31.' };
+      var kwh = qtd * a.potencia * a.horas * a.dias / 1000;
+      total += kwh;
+      linhas.push({ nome: a.nome, quantidade: qtd, potencia: a.potencia, horas: a.horas, dias: a.dias, kwh: kwh, custo: semTarifa ? null : kwh * tarifa });
+    }
+    linhas.forEach(function (l) { l.parcela = total > 0 ? l.kwh / total * 100 : 0; });
+    return {
+      aparelhos: linhas,
+      kwh: total,
+      tarifa: semTarifa ? null : tarifa,
+      custo: semTarifa ? null : total * tarifa,
+      custoAno: semTarifa ? null : total * tarifa * 12
+    };
+  }
+
   var api = {
     SECOES: SECOES, TABELA_36: TABELA_36, METODOS: METODOS, FCT_AMBIENTE: FCT_AMBIENTE, FCT_SOLO: FCT_SOLO,
     DISJUNTORES: DISJUNTORES, APARELHOS_AC: APARELHOS_AC, CAIXAS: CAIXAS, PESOS: PESOS, TUBOS_PVC: TUBOS_PVC,
@@ -511,7 +548,7 @@
     fatorAgrupamento: fatorAgrupamento, fatorTemperatura: fatorTemperatura, disjuntorPara: disjuntorPara,
     dimensionar: dimensionar, iluminacaoVA: iluminacaoVA, pontosTUG: pontosTUG, previsaoCargas: previsaoCargas,
     quadroCargas: quadroCargas, btu: btu, reservatorio: reservatorio, velocidade: velocidade,
-    limiteVelocidade: limiteVelocidade, aguaFria: aguaFria
+    limiteVelocidade: limiteVelocidade, aguaFria: aguaFria, consumoEnergia: consumoEnergia, TARIFA_MAX: TARIFA_MAX
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

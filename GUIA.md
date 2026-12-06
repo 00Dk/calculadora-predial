@@ -12,6 +12,7 @@ Objetivo: renda extra com anúncios, sem aparecer e com pouco tempo de manutenç
 | Queda de tensão | `eletrica/queda-de-tensao.html` |
 | Previsão de cargas por cômodo | `eletrica/previsao-de-cargas.html` |
 | Quadro de cargas e balanceamento | `eletrica/quadro-de-cargas.html` |
+| Consumo de energia e custo na conta de luz | `eletrica/consumo-de-energia.html` |
 | BTU de ar-condicionado | `climatizacao/btu-ar-condicionado.html` |
 | Caixa d'água e reservatório | `hidraulica/reservatorio.html` |
 | Diâmetro de água fria (método dos pesos) | `hidraulica/diametro-agua-fria.html` |
@@ -38,7 +39,7 @@ Objetivo: renda extra com anúncios, sem aparecer e com pouco tempo de manutenç
 
 ## Conferência com as normas
 
-Feita em 05 e 06/12/2026: veja `CONFERENCIA.md` (o que confere, o que foi corrigido, o que foi acrescentado e o que só tem fonte secundária). As calculadoras também foram validadas com exercícios resolvidos (IFSC, UDESC, Manual Elektro/Pirelli, Guia Schneider, aula da USP), tabelas de fabricante (Prysmian), o manual de instalação de um chuveiro (Lorenzetti), uma questão de prova (EAGS 2015) e um projeto publicado (REEC). Cada exemplo virou um teste automático (110 no total), e um teste sorteia 3.000 circuitos para conferir a norma em todos.
+Feita em 05 e 06/12/2026: veja `CONFERENCIA.md` (o que confere, o que foi corrigido, o que foi acrescentado e o que só tem fonte secundária). As calculadoras também foram validadas com exercícios resolvidos (IFSC, UDESC, Manual Elektro/Pirelli, Guia Schneider, aula da USP), tabelas de fabricante (Prysmian), o manual de instalação de um chuveiro (Lorenzetti), uma questão de prova (EAGS 2015) e um projeto publicado (REEC). Cada exemplo virou um teste automático (123 no total, com os da calculadora de consumo), e um teste sorteia 3.000 circuitos para conferir a norma em todos.
 
 Antes de publicar, vale conferir cada calculadora com um caso conhecido da obra. Pontos que merecem atenção:
 
@@ -47,6 +48,7 @@ Antes de publicar, vale conferir cada calculadora com um caso conhecido da obra.
 3. BTU: regra prática de 600 BTU/m² (800 com sol da tarde) mais 600 por pessoa extra e por aparelho.
 4. Reservatório: consumos de 200 / 150 / 120 / 50 L por pessoa por dia.
 5. Água fria: pesos e diâmetros internos do PVC soldável.
+6. Consumo de energia: valores das bandeiras tarifárias citados na página (a ANEEL muda de tempos em tempos).
 
 Se achar algo errado, peça a correção ao Claude: ele ajusta a conta e o teste junto.
 
@@ -104,7 +106,7 @@ Recomendação: `.com` na Cloudflare já na publicação, para não aparecer e n
 Meta: chegar a 15 páginas úteis e às primeiras visitas vindas do Google.
 
 1. Uma ou duas calculadoras novas por mês, as mais buscadas primeiro:
-   1. Consumo de energia e custo na conta de luz (kWh × tarifa): buscas em alta [9].
+   1. ~~Consumo de energia e custo na conta de luz (kWh × tarifa): buscas em alta [9].~~ Feita em 06/12/2026: `eletrica/consumo-de-energia.html`, sem tarifa embutida (quem usa digita a da conta).
    2. Cabo e disjuntor para chuveiro: tabela pronta de 4.500 a 7.500 W em 127 e 220 V, feita com a calculadora que já existe.
    3. Eletroduto: taxa de ocupação (NBR 5410, 6.2.11.1.6: 53 % com um cabo, 31 % com dois, 40 % com três ou mais).
    4. Conversor AWG ↔ mm² e corrente de motor (tabela WEG).

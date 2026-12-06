@@ -286,6 +286,34 @@
   teste('Comprimento máximo bate com a própria queda: no limite, a queda dá exatamente 4 %',
     perto(C.quedaTensao({ sistema: 'bi', tensao: 220, corrente: nBi.corrente, comprimento: nBi.comprimentoMaximo, secao: nBi.secao, classe: 5 }).percentual, 4, 1e-9));
 
+  // Consumo de energia e custo na conta de luz: kWh = qtd × W × h × dias ÷ 1000; custo = kWh × tarifa
+  var ce = function (lista, tarifa) { return C.consumoEnergia(lista, tarifa); };
+  var chuv = { nome: 'Chuveiro', quantidade: 1, potencia: 5500, horas: 0.5, dias: 30 };
+  var ce1 = ce([chuv], 0.85);
+  teste('Consumo: chuveiro 5.500 W, 0,5 h por dia, 30 dias = 82,5 kWh; a R$ 0,85/kWh = R$ 70,13', perto(ce1.kwh, 82.5, 1e-9) && perto(ce1.custo, 70.125, 1e-9), JSON.stringify(ce1));
+  teste('Consumo: 6 lâmpadas LED de 9 W, 5 h por dia, 30 dias = 8,1 kWh', perto(ce([{ nome: 'LED', quantidade: 6, potencia: 9, horas: 5, dias: 30 }]).kwh, 8.1, 1e-9));
+  var ceEx = ce([chuv, { nome: 'Lâmpadas LED', quantidade: 6, potencia: 9, horas: 5, dias: 30 }, { nome: 'TV', quantidade: 1, potencia: 100, horas: 5, dias: 30 },
+    { nome: 'Ferro de passar', quantidade: 1, potencia: 1000, horas: 1, dias: 8 }, { nome: 'Micro-ondas', quantidade: 1, potencia: 1200, horas: 0.25, dias: 30 }], 0.85);
+  teste('Consumo: exemplo da página (5 aparelhos) = 122,6 kWh, R$ 104,21 por mês e R$ 1.250,52 por ano', perto(ceEx.kwh, 122.6, 1e-9) && perto(ceEx.custo, 104.21, 1e-9) && perto(ceEx.custoAno, 1250.52, 1e-9), JSON.stringify(ceEx));
+  teste('Consumo: o chuveiro é 67,3 % do exemplo e as parcelas somam 100 %', perto(ceEx.aparelhos[0].parcela, 67.29, 0.01) && perto(ceEx.aparelhos.reduce(function (s, a) { return s + a.parcela; }, 0), 100, 1e-9));
+  teste('Consumo: ferro de 1.000 W, 1 h, só 8 dias no mês = 8 kWh', perto(ce([{ nome: 'Ferro', potencia: 1000, horas: 1, dias: 8 }]).kwh, 8, 1e-9));
+  teste('Consumo: dica da etiqueta (geladeira de 30 kWh/mês = 1.000 W, 1 h por dia, 30 dias) dá 30 kWh', perto(ce([{ nome: 'Geladeira', potencia: 1000, horas: 1, dias: 30 }]).kwh, 30, 1e-9));
+  var ceSem = ce([chuv], NaN);
+  teste('Consumo: sem tarifa mostra só os kWh (custo vazio)', ceSem.custo === null && ceSem.custoAno === null && perto(ceSem.kwh, 82.5, 1e-9) && ce([chuv]).custo === null && ce([chuv], '').custo === null);
+  teste('Consumo: quantidade vazia conta como 1 aparelho', perto(ce([{ nome: 'x', quantidade: NaN, potencia: 5500, horas: 0.5, dias: 30 }]).kwh, 82.5, 1e-9));
+  teste('Consumo: lê "4.400" W e "0,85" R$/kWh do jeito brasileiro: 4.400 W × 1 h × 30 dias = 132 kWh = R$ 112,20',
+    (function () { var r = ce([{ nome: 'Chuveiro', potencia: UI.lerNumero('4.400'), horas: UI.lerNumero('1'), dias: UI.lerNumero('30') }], UI.lerNumero('0,85')); return perto(r.kwh, 132, 1e-9) && perto(r.custo, 112.2, 1e-9); })());
+  teste('Consumo: potência negativa, zero, texto ou vazia dá erro com o nome do aparelho',
+    /Chuveiro/.test(ce([{ nome: 'Chuveiro', potencia: -5500, horas: 1, dias: 30 }]).erro || '') && !!ce([{ nome: 'a', potencia: 0, horas: 1, dias: 30 }]).erro &&
+    !!ce([{ nome: 'a', potencia: UI.lerNumero('abc'), horas: 1, dias: 30 }]).erro && !!ce([{ nome: 'a', potencia: UI.lerNumero(''), horas: 1, dias: 30 }]).erro && !!ce([{ nome: 'a', potencia: '5500', horas: 1, dias: 30 }]).erro);
+  teste('Consumo: horas negativas, vazias ou acima de 24 e dias negativos, vazios ou acima de 31 dão erro',
+    !!ce([{ nome: 'a', potencia: 100, horas: -1, dias: 30 }]).erro && !!ce([{ nome: 'a', potencia: 100, horas: NaN, dias: 30 }]).erro && !!ce([{ nome: 'a', potencia: 100, horas: 25, dias: 30 }]).erro &&
+    !!ce([{ nome: 'a', potencia: 100, horas: 1, dias: -2 }]).erro && !!ce([{ nome: 'a', potencia: 100, horas: 1, dias: NaN }]).erro && !!ce([{ nome: 'a', potencia: 100, horas: 1, dias: 32 }]).erro &&
+    !ce([{ nome: 'a', potencia: 100, horas: 24, dias: 31 }]).erro);
+  teste('Consumo: quantidade quebrada (1,5) ou negativa dá erro', !!ce([{ nome: 'a', quantidade: 1.5, potencia: 100, horas: 1, dias: 30 }]).erro && !!ce([{ nome: 'a', quantidade: -1, potencia: 100, horas: 1, dias: 30 }]).erro);
+  teste('Consumo: tarifa negativa, zero, infinita, texto ou em centavos (85) dá erro; lista vazia dá erro',
+    !!ce([chuv], -0.85).erro && !!ce([chuv], 0).erro && !!ce([chuv], Infinity).erro && !!ce([chuv], 'abc').erro && /centavos/.test(ce([chuv], 85).erro || '') && !!ce([], 0.85).erro && !!ce(null, 0.85).erro);
+
   var falhas = resultados.filter(function (r) { return !r.ok; }).length;
   document.getElementById('resumo').innerHTML = falhas === 0
     ? '<span class="ok">Todos os ' + resultados.length + ' testes passaram.</span>'

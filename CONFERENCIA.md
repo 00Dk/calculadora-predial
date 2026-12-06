@@ -16,6 +16,8 @@ Legenda: **Confere** = igual à fonte · **Corrigido** = estava errado ou imprec
 - [Si] Siemens, catálogo de minidisjuntores 5SL/5SY/5SP, jan/2022: https://assets.new.siemens.com/siemens/assets/api/uuid:5e2a000b-6c1f-43be-853e-1799db7956e2/catalogo-minidisjuntores-janeiro-2022-net.pdf
 - [Ti] Tigre, ficha técnica Linha Soldável, jul/2025 (NBR 5648): https://tigresite.s3.amazonaws.com/2025/08/FT_Linha-Soldavel.pdf
 - [OS] O Setor Elétrico, *A divisão da instalação em circuitos conforme a ABNT NBR 5410:2004*: https://www.osetoreletrico.com.br/a-divisao-da-instalacao-em-circuitos-conforme-a-abnt-nbr-54102004/
+- [AN1] ANEEL, *Bandeiras Tarifárias* (página modificada em 12/11/2026, consultada em 06/12/2026): https://www.gov.br/aneel/pt-br/assuntos/tarifas/bandeiras-tarifarias
+- [AN2] ANEEL, *Custo da energia que chega aos consumidores* (consultada em 06/12/2026): https://www.gov.br/aneel/pt-br/assuntos/tarifas/entenda-a-tarifa/custo-da-energia-que-chega-aos-consumidores
 
 ## Elétrica – NBR 5410:2004 (vigente; o 2º projeto de revisão esteve em consulta nacional até 15/10/2026 [C])
 
@@ -91,7 +93,7 @@ Normas e regulamentos que andam junto com as NBR usadas no site e nas planilhas.
 
 ## Validação com exemplos reais e questões de prova – 05/12/2026
 
-Cada exemplo virou um teste automático em `testes/index.html` (110 testes, todos passando).
+Cada exemplo virou um teste automático em `testes/index.html` (110 testes na época; 123 desde 06/12/2026, com a calculadora de consumo, todos passando).
 
 | Ferramenta | Exemplo usado | Resultado |
 |---|---|---|
@@ -132,6 +134,18 @@ Fontes da validação:
 | Link com opção que não existe (sistema=xyz) | Ficava sem opção | Mantém a opção padrão |
 
 Além disso, um teste sorteia 3.000 circuitos (sistemas, potências, métodos, temperaturas, agrupamentos, comprimentos) e confere em todos: Ib ≤ In ≤ Iz, queda dentro do limite e que nenhuma seção menor serviria.
+
+## Consumo de energia e conta de luz – 06/12/2026
+
+| Item | Resultado | Fonte |
+|---|---|---|
+| kWh/mês = quantidade × W × horas por dia × dias ÷ 1.000; custo = kWh × tarifa | Definição de kWh, sem norma; 13 testes com contas feitas à mão, entradas inválidas e leitura de "4.400" e "0,85" | – |
+| Tarifa | Não vem embutida: quem usa digita a da própria conta. Acima de R$ 5/kWh o site avisa que pode ter sido digitada em centavos | – |
+| Bandeiras: verde sem acréscimo; amarela R$ 0,01885/kWh; vermelha 1 R$ 0,04463/kWh; vermelha 2 R$ 0,07877/kWh; cor definida todo mês; desde 2015; não vale nos sistemas isolados | Confere com a página oficial. A página não diz se os valores incluem tributos, e o site não afirma isso | [AN1] |
+| Tributos na conta: PIS/COFINS (federal), ICMS (estadual), Contribuição para Iluminação Pública (municipal) | Confere | [AN2] |
+| TUSD e TE em linhas separadas na conta, preço médio = total ÷ kWh, etiqueta ENCE com kWh/mês da geladeira | Explicação prática, sem fonte oficial citada; o site só pede para somar as duas linhas quando aparecem separadas | – |
+
+Rever os valores das bandeiras quando a ANEEL mudar (a página da ANEEL mostra a data da última modificação).
 
 ## O que ainda depende do texto oficial
 
