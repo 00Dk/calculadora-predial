@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Testes dos cálculos</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; }
+  .ok { color: #1a7f37; } .falha { color: #c62828; font-weight: bold; }
+  #resumo { font-size: 1.4rem; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<h1>Testes dos cálculos</h1>
+<p>Abra esta página no navegador: cada linha confere um resultado calculado à mão.</p>
+<div id="resumo"></div>
+<ul id="lista"></ul>
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var C = window.Calc, resultados = [];
+  function perto(a, b, tol) { return Math.abs(a - b) <= (tol == null ? 0.01 : tol); }
+  function teste(nome, condicao, detalhe) { resultados.push({ nome: nome, ok: !!condicao, detalhe: detalhe }); }
+
+  // Corrente
+  teste('Corrente monofásica 4400 W / 220 V / fp 1 = 20 A', perto(C.corrente('mono', 4400, 220, 1), 20));
+  teste('Corrente trifásica 10 kW / 380 V / fp 0,92 = 16,52 A', perto(C.corrente('tri', 10000, 380, 0.92), 16.515));
+  teste('Corrente com fp inválido dá NaN', isNaN(C.corrente('mono', 1000, 220, 1.5)));
+
+  // Resistividade e queda de tensão
+  teste('Resistividade do cobre a 70 °C = 0,02058', perto(C.resistividade('cobre', 70), 0.020580, 0.000001));
+  // Queda pelo método completo: R da NBR NM 280 a 70 °C, reatância e fp
+  var q = C.quedaTensao({ sistema: 'mono', tensao: 220, corrente: 20, comprimento: 30, secao: 4, temperatura: 70 });
+  teste('Queda mono 20 A, 30 m, 4 mm² flexível, fp 1 = 7,11 V', perto(q.volts, 7.107), JSON.stringify(q));
+  teste('Queda mono 20 A, 30 m, 4 mm² flexível, fp 1 = 3,23 %', perto(q.percentual, 3.231));
+  teste('Mesmo circuito com cabo rígido = 6,62 V', perto(C.quedaTensao({ sistema: 'mono', tensao: 220, corrente: 20, comprimento: 30, secao: 4, classe: 2 }).volts, 6.619));
+  var qt = C.quedaTensao({ sistema: 'tri', tensao: 380, corrente: 30, comprimento: 50, secao: 10, temperatura: 70 });
+  teste('Queda trifásica 30 A, 50 m, 10 mm² flexível = 5,94 V', perto(qt.volts, 5.937), JSON.stringify(qt));
+  teste('Alumínio abaixo de 16 mm² dá erro', !!C.quedaTensao({ sistema: 'mono', tensao: 220, corrente: 10, comprimento: 10, secao: 10, material: 'aluminio' }).erro);
+  // Tabela 19 do Guia Prysmian (Superastic, cabo rígido), V/A·km, erro até 2,5 %
+  var prysMono = { 1.5: [23.34, 27.62], 2.5: [14.33, 16.93], 4: [8.96, 10.56], 6: [6.03, 7.07], 10: [3.63, 4.23], 16: [2.33, 2.68], 25: [1.51, 1.71], 35: [1.12, 1.25], 50: [0.85, 0.94], 70: [0.62, 0.67], 95: [0.48, 0.50], 120: [0.40, 0.41] };
+  var prysTri = { 1.5: [20.19, 23.89], 2.5: [12.40, 14.64], 4: [7.75, 9.13], 6: [5.21, 6.12], 10: [3.14, 3.66], 16: [2.01, 2.32], 25: [1.30, 1.48], 35: [0.97, 1.08], 50: [0.74, 0.81], 70: [0.54, 0.58], 95: [0.42, 0.43], 120: [0.35, 0.35] };
+  function confereTabela(sistema, tabela) {
+    var piores = [];
+    Object.keys(tabela).forEach(function (s) {
+      [0.8, 0.95].forEach(function (fp, j) {
+        var u = C.quedaTensao({ sistema: sistema, tensao: 220, corrente: 1, comprimento: 1000, secao: Number(s), fp: fp, classe: 2 }).volts;
+        var erro = Math.abs(u / tabela[s][j] - 1);
+        if (erro > 0.025) piores.push(s + ' mm² fp ' + fp + ': ' + u.toFixed(3) + ' × ' + tabela[s][j]);
+      });
+    });
+    return piores;
+  }
+  var pm = confereTabela('mono', prysMono), pt = confereTabela('tri', prysTri);
+  teste('Queda unitária monofásica igual à Tabela 19 Prysmian (24 valores)', pm.length === 0, pm.join('; '));
+  teste('Queda unitária trifásica igual à Tabela 19 Prysmian (24 valores)', pt.length === 0, pt.join('; '));
+  // Exercícios resolvidos do IFSC (Dimensionamento de condutores, 2024), queda máx. 4 %, cabo rígido
+  function porQueda(i, l, fp) { return C.secaoPorQueda({ sistema: 'mono', tensao: 220, corrente: i, comprimento: l, fp: fp, classe: 2, quedaMaxima: 4 }); }
+  teste('IFSC 5b: 12,5 A, fp 0,8, 90 m → 6 mm²', porQueda(12.5, 90, 0.8) === 6);
+  teste('IFSC 5a: 12,5 A, fp 0,8, 45 m → 2,5 mm² (o gabarito usou 25 m por engano)', porQueda(12.5, 45, 0.8) === 2.5);
+  teste('IFSC 6a: 23,64 A, 30 m → 4 mm²', porQueda(23.64, 30, 1) === 4);
+  teste('IFSC 6b: 23,64 A, 80 m → 10 mm²', porQueda(23.64, 80, 1) === 10);
+
+  // Fatores
+  teste('Agrupamento: 1 circuito = 1,00', C.fatorAgrupamento(1) === 1);
+  teste('Agrupamento: 3 circuitos = 0,70', C.fatorAgrupamento(3) === 0.7);
+  teste('Agrupamento: 10 circuitos = 0,50', C.fatorAgrupamento(10) === 0.5);
+  teste('Agrupamento: 25 circuitos = 0,38', C.fatorAgrupamento(25) === 0.38);
+  teste('Temperatura 40 °C (ar) = 0,87', C.fatorTemperatura('B1', 40) === 0.87);
+  teste('Temperatura 30 °C (solo, método D) = 0,89', C.fatorTemperatura('D', 30) === 0.89);
+  teste('Disjuntor para 25 A = 25 A', C.disjuntorPara(25) === 25);
+  teste('Disjuntor para 25,1 A = 32 A', C.disjuntorPara(25.1) === 32);
+
+  // Dimensionamento
+  var d1 = C.dimensionar({ sistema: 'mono', potencia: 5500, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 15, tipo: 'forca', quedaMaxima: 4 });
+  teste('Chuveiro 5500 W/220 V, B1, sozinho: 4 mm²', d1.secao === 4, JSON.stringify(d1));
+  teste('Chuveiro 5500 W/220 V, B1, sozinho: disjuntor 25 A', d1.disjuntor === 25);
+  var d2 = C.dimensionar({ sistema: 'mono', potencia: 5500, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 3, comprimento: 15, tipo: 'forca', quedaMaxima: 4 });
+  teste('Chuveiro com 3 circuitos no eletroduto: 6 mm²', d2.secao === 6, JSON.stringify(d2));
+  var d3 = C.dimensionar({ sistema: 'mono', potencia: 600, tensao: 127, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 10, tipo: 'iluminacao', quedaMaxima: 4 });
+  teste('Iluminação 600 W/127 V: 1,5 mm² e 6 A', d3.secao === 1.5 && d3.disjuntor === 6, JSON.stringify(d3));
+  var d4 = C.dimensionar({ sistema: 'mono', potencia: 2000, tensao: 127, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 30, tipo: 'forca', quedaMaxima: 4 });
+  // Com a resistência real do cabo flexível, 4 mm² dá 4,4 % e não atende
+  teste('TUG 2000 W/127 V a 30 m: queda manda (6 mm²)', d4.secao === 6 && d4.secaoQueda === 6 && d4.secaoProtecao === 1.5, JSON.stringify(d4));
+  var d5 = C.dimensionar({ sistema: 'tri', potencia: 15000, tensao: 380, fp: 0.85, metodo: 'C', temperatura: 30, circuitos: 1, comprimento: 30, tipo: 'forca', quedaMaxima: 4 });
+  teste('Motor 15 kW/380 V fp 0,85, método C: 4 mm² e 32 A', d5.secao === 4 && d5.disjuntor === 32, JSON.stringify(d5));
+  var d6 = C.dimensionar({ sistema: 'mono', potencia: 40000, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 10, tipo: 'forca', quedaMaxima: 4 });
+  teste('Corrente acima de 125 A devolve erro', !!d6.erro);
+  // Exercícios resolvidos do IFSC (método B1, cobre/PVC, 220 V)
+  function dim(P, fp, temp, circ, tipo, L) { return C.dimensionar({ sistema: 'mono', potencia: P, tensao: 220, fp: fp, metodo: 'B1', temperatura: temp, circuitos: circ, comprimento: L || 0, tipo: tipo, quedaMaxima: 4, classe: 2 }); }
+  var e1 = dim(2200, 0.8, 30, 3, 'forca'), e2 = dim(5000, 1, 35, 1, 'forca'), e3 = dim(1100, 1, 35, 2, 'iluminacao'), e4 = dim(5200, 1, 35, 2, 'forca'), e7 = dim(6000, 1, 30, 2, 'forca', 30);
+  teste('IFSC 1: TUG 2200 W fp 0,8, 3 circuitos → 12,5 A, 2,5 mm², 16 A', perto(e1.corrente, 12.5) && e1.secao === 2.5 && e1.disjuntor === 16, JSON.stringify(e1));
+  teste('IFSC 2: chuveiro 5000 W, 35 °C → 4 mm², 25 A (Iz 30,08 A)', e2.secao === 4 && e2.disjuntor === 25 && perto(e2.iz, 30.08), JSON.stringify(e2));
+  teste('IFSC 3: iluminação 1100 VA, 35 °C, 2 circuitos → 1,5 mm² (Iz 13,16 A)', e3.secao === 1.5 && perto(e3.iz, 13.16), JSON.stringify(e3));
+  teste('IFSC 4: forno 5200 W, 35 °C, 2 circuitos → 6 mm², 25 A', e4.secao === 6 && e4.disjuntor === 25, JSON.stringify(e4));
+  teste('IFSC 7: resistências 6 kW a 30 m, 2 circuitos → 6 mm², 32 A', e7.secao === 6 && e7.disjuntor === 32, JSON.stringify(e7));
+  // Manual Elektro/Pirelli (Instalações elétricas residenciais), projeto exemplo
+  var el3 = C.dimensionar({ sistema: 'mono', potencia: 900, tensao: 127, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 3, comprimento: 0, tipo: 'forca', quedaMaxima: 4 });
+  var el11 = C.dimensionar({ sistema: 'bi', potencia: 5600, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 0, tipo: 'forca', quedaMaxima: 4 });
+  var el12 = C.dimensionar({ sistema: 'bi', potencia: 5000, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 3, comprimento: 0, tipo: 'forca', quedaMaxima: 4 });
+  var elD = C.dimensionar({ sistema: 'bi', potencia: 12459, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 0, tipo: 'forca', quedaMaxima: 4 });
+  teste('Elektro circuito 3: TUG 900 VA/127 V, 3 agrupados → 7,1 A, 2,5 mm², 10 A', perto(el3.corrente, 7.09) && el3.secao === 2.5 && el3.disjuntor === 10, JSON.stringify(el3));
+  teste('Elektro circuito 11: chuveiro 5600 W/220 V → 25,5 A, 4 mm² (livro: 30 A, hoje 32 A)', perto(el11.corrente, 25.45) && el11.secao === 4 && el11.disjuntor === 32, JSON.stringify(el11));
+  teste('Elektro circuito 12: torneira 5000 W, 3 agrupados → 6 mm², 25 A', el12.secao === 6 && el12.disjuntor === 25, JSON.stringify(el12));
+  teste('Elektro distribuição: 12.459 VA/220 V → 56,6 A, 16 mm² (livro: 70 A, hoje 63 A)', perto(elD.corrente, 56.63) && elD.secao === 16 && elD.disjuntor === 63, JSON.stringify(elD));
+
+  // Previsão de cargas
+  teste('Iluminação 6 m² = 100 VA', C.iluminacaoVA(6) === 100);
+  teste('Iluminação 14 m² = 220 VA', C.iluminacaoVA(14) === 220);
+  teste('Iluminação 9,9 m² = 100 VA', C.iluminacaoVA(9.9) === 100);
+  teste('Iluminação 10 m² = 160 VA', C.iluminacaoVA(10) === 160);
+  var p = C.previsaoCargas([
+    { nome: 'Sala', tipo: 'sala', largura: 4, comprimento: 3.5 },
+    { nome: 'Cozinha', tipo: 'cozinha', largura: 3, comprimento: 3 },
+    { nome: 'Banheiro', tipo: 'banheiro', largura: 2, comprimento: 1.5 }
+  ]);
+  teste('Sala 4 × 3,5: 3 tomadas, 300 VA', p.comodos[0].pontos === 3 && p.comodos[0].tug === 300);
+  teste('Cozinha 3 × 3: 4 tomadas, 1900 VA', p.comodos[1].pontos === 4 && p.comodos[1].tug === 1900, JSON.stringify(p.comodos[1]));
+  teste('Banheiro: 1 tomada, 600 VA', p.comodos[2].pontos === 1 && p.comodos[2].tug === 600);
+  teste('Total iluminação 420 VA e TUG 2800 VA', p.iluminacao === 420 && p.tug === 2800, JSON.stringify(p));
+  var p2 = C.previsaoCargas([
+    { nome: 'Cozinha', tipo: 'cozinha', largura: 4, comprimento: 3 },
+    { nome: 'Área', tipo: 'cozinha', largura: 2, comprimento: 1.5 },
+    { nome: 'Banheiro', tipo: 'banheiro', largura: 2, comprimento: 1.5 }
+  ]);
+  teste('Mais de 6 tomadas em áreas molhadas: por padrão, 600 VA nas 3 primeiras', p2.limite600 === 3 && p2.comodos[0].tug === 3 * 600 + 1 * 100, JSON.stringify(p2));
+  var p2r = C.previsaoCargas([
+    { nome: 'Cozinha', tipo: 'cozinha', largura: 4, comprimento: 3 },
+    { nome: 'Área', tipo: 'cozinha', largura: 2, comprimento: 1.5 },
+    { nome: 'Banheiro', tipo: 'banheiro', largura: 2, comprimento: 1.5 }
+  ], { reduzir: true });
+  teste('Com a regra opcional: 600 VA só nas 2 primeiras', p2r.limite600 === 2 && p2r.comodos[0].tug === 2 * 600 + 2 * 100, JSON.stringify(p2r));
+  // Guia Schneider Electric (via UFV, aula 6): casa de 1 dormitório
+  var sch = C.previsaoCargas([
+    { nome: 'Sala', tipo: 'sala', largura: 4, comprimento: 4 },
+    { nome: 'Dormitório', tipo: 'sala', largura: 4, comprimento: 4 },
+    { nome: 'Cozinha', tipo: 'cozinha', largura: 3, comprimento: 4.25 },
+    { nome: 'Área de serviço', tipo: 'cozinha', largura: 4, comprimento: 2 },
+    { nome: 'Banheiro', tipo: 'banheiro', largura: 2, comprimento: 3 },
+    { nome: 'Corredor', tipo: 'outro', largura: 4.25, comprimento: 2 }
+  ]);
+  var schIlum = sch.comodos.slice(0, 5).map(function (c) { return c.iluminacao; }).join(',');
+  var schTug = sch.comodos.map(function (c) { return c.pontos + 'x' + c.tug; }).join(',');
+  teste('Schneider: iluminação 220, 220, 160, 100, 100 VA', schIlum === '220,220,160,100,100', schIlum);
+  teste('Schneider: tomadas 4/400, 4/400, 5/2000, 4/1900, 1/600, 3/300 e total 5.600 VA', schTug === '4x400,4x400,5x2000,4x1900,1x600,3x300' && sch.tug === 5600, schTug);
+
+  teste('Corredor 1 × 2 (≤ 2,25 m²): 1 tomada', C.pontosTUG('outro', 2, 6) === 1);
+  teste('Hall 3 × 3 (> 6 m²): 3 tomadas', C.pontosTUG('outro', 9, 12) === 3);
+
+  // Quadro de cargas
+  var qc = C.quadroCargas([
+    { nome: 'C1', potencia: 1000, tipo: 'FN' }, { nome: 'C2', potencia: 800, tipo: 'FN' },
+    { nome: 'C3', potencia: 600, tipo: 'FN' }, { nome: 'C4', potencia: 500, tipo: 'FN' }
+  ], 3, 127);
+  teste('Balanceamento: A 1000, B 800, C 1100', qc.cargaPorFase.A === 1000 && qc.cargaPorFase.B === 800 && qc.cargaPorFase.C === 1100, JSON.stringify(qc.cargaPorFase));
+  teste('Desequilíbrio 27,3 %', perto(qc.desequilibrio, 27.27));
+  var qc2 = C.quadroCargas([
+    { nome: 'Chuveiro', potencia: 6000, tipo: 'FF' }, { nome: 'Motor', potencia: 3000, tipo: 'FFF' }, { nome: 'TUG', potencia: 1500, tipo: 'FN' }
+  ], 3, 127);
+  teste('Trifásico divide igual; bifásico vai no par mais leve', qc2.circuitos[1].fases === 'ABC' && qc2.circuitos[0].fases === 'AB' && qc2.circuitos[2].fases === 'C', JSON.stringify(qc2));
+  var qc3 = C.quadroCargas([{ nome: 'Motor', potencia: 3000, tipo: 'FFF' }], 2, 127);
+  teste('Trifásico em quadro bifásico dá erro', !!qc3.circuitos[0].erro);
+  // Manual Elektro: 10 circuitos de 127 V e 2 de 220 V, carga instalada 20.080 VA
+  var elq = C.quadroCargas([620, 460, 900, 1000, 1200, 700, 1200, 1200, 1200, 1000].map(function (w, i) { return { nome: 'C' + (i + 1), potencia: w, tipo: 'FN' }; })
+    .concat([{ nome: 'Chuveiro', potencia: 5600, tipo: 'FF' }, { nome: 'Torneira', potencia: 5000, tipo: 'FF' }]), 2, 127);
+  teste('Elektro: total 20.080 VA e desequilíbrio entre A e B abaixo de 1 %', elq.total === 20080 && elq.desequilibrio < 1, JSON.stringify(elq.cargaPorFase));
+
+  // BTU
+  var b = C.btu({ area: 12, pessoas: 2, eletronicos: 1, solTarde: false });
+  teste('12 m², 2 pessoas, 1 TV: 8400 BTU/h → 9000', b.btu === 8400 && b.sugerido === 9000);
+  var b2 = C.btu({ area: 20, pessoas: 1, eletronicos: 0, solTarde: true });
+  teste('20 m² com sol da tarde: 16000 BTU/h → 18000', b2.btu === 16000 && b2.sugerido === 18000);
+  teste('12000 BTU/h = 3,52 kW', perto(C.btu({ area: 20, pessoas: 1, eletronicos: 0 }).kw, 3.517));
+  var bz = C.btu({ area: 12, pessoas: 2, eletronicos: 1, solTarde: true });
+  teste('Zoom: 12 m², sol da tarde, 2 pessoas, 1 TV = 10.800 BTU/h → 12.000', bz.btu === 10800 && bz.sugerido === 12000);
+
+  // Reservatório
+  var r = C.reservatorio({ pessoas: 4, consumo: 200, dias: 2 });
+  teste('4 pessoas × 200 L × 2 dias = 1600 L, caixa de 2000 L', r.total === 1600 && r.caixaUnica === 2000);
+  teste('Divisão 60 % inferior / 40 % superior', perto(r.inferior, 960) && perto(r.superior, 640));
+  var ru = C.reservatorio({ pessoas: 200, consumo: 200, dias: 2, incendio: 20000 });
+  teste('USP (moradia): 80.000 L; inferior 48.000; superior 52.000 com incêndio', ru.total === 80000 && perto(ru.inferior, 48000) && perto(ru.superior, 52000));
+  var re = C.reservatorio({ pessoas: 42, consumo: 200, dias: 2, incendio: 3360 });
+  teste('EAGS 2015: total com 20 % de incêndio = 20.160 L', perto(re.totalComIncendio, 20160) && perto(re.inferior + re.superior, 20160));
+
+  // Água fria
+  var a = C.aguaFria({ bacia_caixa: 1, chuveiro_eletrico: 1, lavatorio: 1, pia: 1 }, 3);
+  teste('Banheiro + pia: soma dos pesos 1,4', perto(a.somaPesos, 1.4));
+  teste('Vazão 0,355 L/s', perto(a.vazao, 0.355, 0.001));
+  teste('Velocidade em DN 20 = 1,56 m/s', perto(a.tubos[0].velocidade, 1.564));
+  teste('Tubo DN 20 atende com 3 m/s', a.tubo.dn === 20);
+  teste('Com limite 1,5 m/s pede DN 25', C.aguaFria({ bacia_caixa: 1, chuveiro_eletrico: 1, lavatorio: 1, pia: 1 }, 1.5).tubo.dn === 25);
+  teste('Uma válvula de descarga sozinha: vazão de projeto 1,7 L/s', C.aguaFria({ bacia_valvula: 1 }, 3).vazao === 1.7);
+  teste('Uma válvula de descarga pede DN 32 (3 m/s)', C.aguaFria({ bacia_valvula: 1 }, 3).tubo.dn === 32);
+  teste('Uma válvula de descarga pede DN 40 (limite de ruído 14√D)', C.aguaFria({ bacia_valvula: 1 }, 'ruido').tubo.dn === 40);
+  teste('Limite de ruído no DN 20 (Ø 17 mm) = 1,83 m/s', perto(C.limiteVelocidade('ruido', 17), 1.825));
+  teste('Limite de ruído nunca passa de 3 m/s (DN 60)', C.limiteVelocidade('ruido', 53.4) === 3);
+  teste('Banheiro + pia com limite de ruído: DN 20', C.aguaFria({ bacia_caixa: 1, chuveiro_eletrico: 1, lavatorio: 1, pia: 1 }, 'ruido').tubo.dn === 20);
+  teste('Exemplo UFPB: ΣP = 4,6 dá 0,64 L/s', perto(C.aguaFria({ chuveiro: 2, bacia_caixa: 2, bide: 2, lavatorio: 2, pia: 1, lava_roupa: 1, tanque: 1 }, 3).vazao, 0.643, 0.005));
+  // Pesos do Anexo A da NBR 5626:1998
+  var pesosNorma = { bacia_caixa: 0.3, bacia_valvula: 32, banheira: 1, bebedouro: 0.1, bide: 0.1, chuveiro: 0.4, chuveiro_eletrico: 0.1, lava_louca: 1, lava_roupa: 1, lavatorio: 0.3, mictorio_valvula: 2.8, mictorio_caixa: 0.3, pia: 0.7, pia_eletrica: 0.1, tanque: 0.7, torneira_jardim: 0.4 };
+  teste('Pesos iguais aos do Anexo A da NBR 5626:1998', Object.keys(pesosNorma).every(function (k) { return C.PESOS[k] && C.PESOS[k].peso === pesosNorma[k]; }) && Object.keys(C.PESOS).length === Object.keys(pesosNorma).length);
+  teste('Sem peças, sem tubo', C.aguaFria({}, 3).tubo === null);
+  // Revista REEC (2022), cenário 1: vazões pelo método dos pesos
+  teste('REEC trecho G-H (máquina, pia, tanque): ΣP 2,4 → 0,46 L/s', perto(C.aguaFria({ lava_roupa: 1, pia: 1, tanque: 1 }, 3).vazao, 0.465, 0.005));
+  teste('REEC trecho A-B (2 bacias, 2 duchas, 2 lavatórios): ΣP 2,0 → 0,42 L/s', perto(C.aguaFria({ bacia_caixa: 2, chuveiro: 2, lavatorio: 2 }, 3).vazao, 0.424, 0.005));
+  teste('REEC trecho B-C (bacia, ducha, lavatório): ΣP 1,0 → 0,30 L/s', perto(C.aguaFria({ bacia_caixa: 1, chuveiro: 1, lavatorio: 1 }, 3).vazao, 0.30, 0.005));
+  // Apostila de Instalações Elétricas da UDESC (Prof. Fergütz)
+  var u1 = C.quedaTensao({ sistema: 'tri', tensao: 220, corrente: 237, comprimento: 20, secao: 120, classe: 2, fp: 0.89 });
+  teste('UDESC: CCM 237 A, 20 m, 120 mm², fp 0,89 → 0,76 % (apostila 0,77 %)', perto(u1.percentual, 0.76, 0.01), JSON.stringify(u1));
+  teste('UDESC: 20 A, 27 m, queda máx. 2 % (8,15 V/A·km) → 6 mm²', C.secaoPorQueda({ sistema: 'mono', tensao: 220, corrente: 20, comprimento: 27, quedaMaxima: 2 }) === 6);
+  var u3 = dim(6400, 1, 35, 3, 'forca');
+  teste('UDESC: chuveiro 6400 W, 35 °C, 3 circuitos → 10 mm², 32 A', u3.secao === 10 && u3.disjuntor === 32, JSON.stringify(u3));
+  var u4 = dim(4400, 1, 30, 1, 'forca'), u5 = dim(4400, 1, 30, 2, 'forca');
+  teste('UDESC: chuveiro 4400 W sozinho → 2,5 mm² (Iz 24 A), 20 A', u4.secao === 2.5 && u4.disjuntor === 20 && perto(u4.iz, 24), JSON.stringify(u4));
+  teste('UDESC: o mesmo chuveiro dividindo eletroduto com outro circuito → 4 mm²', u5.secao === 4, JSON.stringify(u5));
+
+  // ---- Tentativas de quebrar a calculadora ----
+  // Leitura de números como o brasileiro digita
+  var L = UI.lerNumero, casos = [['4.400', 4400], ['2,5', 2.5], ['4.400,5', 4400.5], ['4400,5', 4400.5], ['0.875', 0.875], ['2.5', 2.5], ['1.000.000', 1e6], ['12', 12], [' 3,0 ', 3], ['-3', -3]];
+  var ruinsNum = casos.filter(function (c) { return L(c[0]) !== c[1]; }).map(function (c) { return c[0] + '→' + L(c[0]); });
+  teste('Lê "4.400" como 4400, "2,5" como 2,5 e os outros formatos usados no Brasil', ruinsNum.length === 0, ruinsNum.join('; '));
+  var lixo = ['abc', '1e5', '1,2,3', '', '.', '2..5', 'Infinity', '0x10', '5 kW'].filter(function (t) { return !isNaN(L(t)); });
+  teste('Texto que não é número vira inválido (letras, 1e5, 1,2,3, 0x10…)', lixo.length === 0, lixo.join('; '));
+  // Entradas absurdas devolvem erro, nunca um número
+  var qd = function (o) { var b = { sistema: 'mono', tensao: 220, corrente: 10, comprimento: 30, secao: 4 }; for (var k in o) b[k] = o[k]; return C.quedaTensao(b); };
+  teste('Queda: corrente negativa, comprimento zero, tensão zero ou acima de 1.000 V dão erro',
+    !!qd({ corrente: -10 }).erro && !!qd({ comprimento: 0 }).erro && !!qd({ tensao: 0 }).erro && !!qd({ tensao: 5000 }).erro && !!qd({ corrente: Infinity }).erro && !!qd({ corrente: NaN }).erro);
+  teste('Queda maior que a própria tensão é marcada como impossível (100 A, 1 km, 1,5 mm²)', qd({ corrente: 100, comprimento: 1000, secao: 1.5 }).impossivel === true && qd({}).impossivel === false);
+  var dm = function (o) { var b = { sistema: 'mono', potencia: 4400, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 10, tipo: 'forca', quedaMaxima: 4 }; for (var k in o) b[k] = o[k]; return C.dimensionar(b); };
+  teste('Cabo: queda máxima acima de 7 %, comprimento negativo e tensão acima de 1.000 V dão erro', !!dm({ quedaMaxima: 10 }).erro && !!dm({ comprimento: -5 }).erro && !!dm({ tensao: 13800 }).erro && !!dm({ potencia: -100 }).erro && !!dm({ fp: 0 }).erro);
+  teste('Cabo sem comprimento avisa que a queda não foi conferida', dm({ comprimento: NaN }).quedaVerificada === false && dm({}).quedaVerificada === true);
+  teste('Cabo: "circuitos" com texto ou zero conta como 1 circuito', dm({ circuitos: 'abc' }).fca === 1 && dm({ circuitos: 0 }).fca === 1);
+  teste('BTU: área negativa ou zero e pessoas negativas dão erro', !!C.btu({ area: -10 }).erro && !!C.btu({ area: 0 }).erro && !!C.btu({ area: 12, pessoas: -2 }).erro && !!C.btu({ area: Infinity }).erro);
+  teste('Reservatório: incêndio negativo ou infinito dá erro', !!C.reservatorio({ pessoas: 4, consumo: 150, dias: 2, incendio: -100 }).erro && !!C.reservatorio({ pessoas: 4, consumo: 150, dias: 2, incendio: Infinity }).erro);
+  teste('Previsão: cômodo com medida negativa, zero ou vazia dá erro com o nome do cômodo', /Sala/.test(C.previsaoCargas([{ nome: 'Sala', tipo: 'sala', largura: -3, comprimento: 4 }]).erro || '') && !!C.previsaoCargas([{ nome: 'Coz', tipo: 'cozinha', largura: NaN, comprimento: 3 }]).erro);
+  teste('Quadro: potência negativa dá erro', !!C.quadroCargas([{ nome: 'a', potencia: -10, tipo: 'FN' }], 3, 127).erro);
+  teste('Água fria: quantidade quebrada (1,5 peça) ou negativa dá erro', !!C.aguaFria({ pia: 1.5 }, 3).erro && !!C.aguaFria({ pia: -1 }, 3).erro);
+  teste('Capacidade máxima do cabo (melhor método): 1,5 mm² = 22 A; 2,5 mm² = 29 A; 120 mm² = 299 A', C.capacidadeMaxima(1.5) === 22 && C.capacidadeMaxima(2.5) === 29 && C.capacidadeMaxima(120) === 299);
+  // Correntes do quadro pela soma vetorial
+  var qv1 = C.quadroCargas([{ nome: 'Chuveiro', potencia: 5500, tipo: 'FF' }], 3, 127);
+  teste('Quadro: chuveiro 5.500 W em 220 V puxa 25 A nas duas fases e nada no neutro', perto(qv1.correntePorFase.A, 25, 0.01) && perto(qv1.correntePorFase.B, 25, 0.01) && perto(qv1.correntePorFase.C, 0) && perto(qv1.correnteNeutro, 0), JSON.stringify(qv1.correntePorFase));
+  var qv2 = C.quadroCargas([{ nome: 'Chuveiro', potencia: 5500, tipo: 'FF' }, { nome: 'TUG', potencia: 1000, tipo: 'FN' }], 2, 127);
+  teste('Quadro: chuveiro 5.500 W (A-B) + tomadas 1.000 W (A) → fase A 32,1 A, B 25 A, neutro 7,9 A', perto(qv2.correntePorFase.A, 32.06, 0.02) && perto(qv2.correntePorFase.B, 25, 0.01) && perto(qv2.correnteNeutro, 7.87, 0.01), JSON.stringify(qv2.correntePorFase));
+  var qv3 = C.quadroCargas([1, 2, 3].map(function (i) { return { nome: 'L' + i, potencia: 1270, tipo: 'FN' }; }).concat([{ nome: 'Motor', potencia: 3000, tipo: 'FFF' }]), 3, 127);
+  teste('Quadro: fases equilibradas → 10 A + motor em cada fase e neutro zero', perto(qv3.correntePorFase.A, 10 + 3000 / (3 * 127), 0.01) && perto(qv3.correnteNeutro, 0), JSON.stringify(qv3));
+  // Sorteio de 3.000 circuitos: as regras da norma valem em todos
+  var semente = 12345;
+  function sorteio(lista) { semente = (semente * 1103515245 + 12345) % 2147483648; return lista[semente % lista.length]; }
+  var violacoes = [], rodados = 0;
+  for (var z = 0; z < 3000; z++) {
+    var pz = { sistema: sorteio(['mono', 'bi', 'tri']), potencia: sorteio([100, 600, 1500, 2200, 4400, 5500, 7500, 9000, 12000, 18000, 25000, 40000]), tensao: sorteio([127, 220, 380]),
+      fp: sorteio([1, 0.92, 0.85, 0.8, 0.5]), metodo: sorteio(['A1', 'A2', 'B1', 'B2', 'C', 'D']), circuitos: sorteio([1, 2, 3, 5, 9, 20]), comprimento: sorteio([0, 10, 30, 80, 200]),
+      tipo: sorteio(['iluminacao', 'forca']), quedaMaxima: sorteio([2, 4, 7]), classe: sorteio([2, 5]) };
+    pz.temperatura = pz.metodo === 'D' ? sorteio([10, 20, 30, 40]) : sorteio([20, 30, 35, 40, 50]);
+    var rz = C.dimensionar(pz);
+    if (rz.erro) continue;
+    rodados++;
+    var tz = C.TABELA_36[pz.metodo], cz = rz.condutoresCarregados - 2, iz = function (s) { return tz[s][cz] * rz.fct * rz.fca; };
+    var falhou = [];
+    if (!(rz.corrente <= rz.disjuntor && rz.disjuntor <= rz.iz + 1e-9)) falhou.push('Ib ≤ In ≤ Iz');
+    if (pz.comprimento > 0 && !(rz.queda.percentual <= pz.quedaMaxima + 1e-9)) falhou.push('queda');
+    var iz2 = C.SECOES.indexOf(rz.secao), menor = C.SECOES[iz2 - 1], minimo = pz.tipo === 'iluminacao' ? 1.5 : 2.5;
+    if (menor >= minimo && iz(menor) >= rz.disjuntor && (!(pz.comprimento > 0) || C.quedaTensao({ sistema: pz.sistema, tensao: pz.tensao, corrente: rz.corrente, comprimento: pz.comprimento, secao: menor, fp: pz.fp, classe: pz.classe }).percentual <= pz.quedaMaxima)) falhou.push('seção maior que a necessária');
+    if (falhou.length) violacoes.push(JSON.stringify(pz) + ': ' + falhou.join(', '));
+  }
+  teste('Sorteio de 3.000 circuitos: sempre Ib ≤ In ≤ Iz, queda dentro do limite e a menor seção possível (' + rodados + ' com resultado)', violacoes.length === 0 && rodados > 1500, violacoes.slice(0, 3).join(' | '));
+
+  // Manual da ducha Lorenzetti Advanced (tabela de características técnicas):
+  // potência, tensão, cabo, disjuntor do manual e comprimento máximo (m). Cabo rígido, B1, um circuito.
+  var lorenzetti = [[5500, 127, 10, 50, 26.8], [6400, 220, 4, 30, 27.6], [7500, 220, 6, 40, 35.5], [3500, 127, 4, 32, 16.5], [4500, 220, 4, 32, 40.0], [6000, 220, 4, 32, 29.6]];
+  var difLz = [];
+  lorenzetti.forEach(function (m) {
+    var rl = C.dimensionar({ sistema: m[1] === 127 ? 'mono' : 'bi', potencia: m[0], tensao: m[1], fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 0, tipo: 'forca', quedaMaxima: 4, classe: 2 });
+    var dispOk = m[3] === 30 ? rl.disjuntor === 32 : (rl.disjuntor <= m[3] && m[3] <= rl.disjuntorMaximo);
+    if (rl.secao !== m[2] || !dispOk || Math.abs(rl.comprimentoMaximo - m[4]) / m[4] > 0.03) difLz.push(m[0] + ' W/' + m[1] + ' V: ' + rl.secao + ' mm², ' + rl.disjuntor + '–' + rl.disjuntorMaximo + ' A, ' + rl.comprimentoMaximo.toFixed(1) + ' m');
+  });
+  teste('Lorenzetti Advanced (6 modelos): mesmo cabo, disjuntor do manual dentro da faixa aceita e comprimento máximo a até 3 % do manual', difLz.length === 0, difLz.join('; '));
+  teste('Terra (PE), Tabela 58: 2,5→2,5; 16→16; 25→16; 35→16; 50→25; 70→35; 95→50; 120→70',
+    [[2.5, 2.5], [16, 16], [25, 16], [35, 16], [50, 25], [70, 35], [95, 50], [120, 70]].every(function (c) { return C.secaoPE(c[0]) === c[1]; }));
+  var nTri = C.dimensionar({ sistema: 'tri', potencia: 60000, tensao: 380, fp: 0.92, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 0, tipo: 'forca', quedaMaxima: 4 });
+  teste('Neutro: igual à fase; trifásico acima de 25 mm² mostra o neutro reduzido admitido (35 mm² → 25 mm²)', nTri.secao === 35 && nTri.neutro === 35 && nTri.neutroReduzido === 25, JSON.stringify({ s: nTri.secao, n: nTri.neutro, nr: nTri.neutroReduzido, pe: nTri.pe }));
+  var nBi = C.dimensionar({ sistema: 'bi', potencia: 5500, tensao: 220, fp: 1, metodo: 'B1', temperatura: 30, circuitos: 1, comprimento: 0, tipo: 'forca', quedaMaxima: 4 });
+  teste('Chuveiro fase-fase: sem neutro, terra 4 mm², disjuntor 25 A e cabo aceita até 32 A', nBi.neutro === null && nBi.pe === 4 && nBi.disjuntor === 25 && nBi.disjuntorMaximo === 32);
+  teste('Comprimento máximo bate com a própria queda: no limite, a queda dá exatamente 4 %',
+    perto(C.quedaTensao({ sistema: 'bi', tensao: 220, corrente: nBi.corrente, comprimento: nBi.comprimentoMaximo, secao: nBi.secao, classe: 5 }).percentual, 4, 1e-9));
+
+  var falhas = resultados.filter(function (r) { return !r.ok; }).length;
+  document.getElementById('resumo').innerHTML = falhas === 0
+    ? '<span class="ok">Todos os ' + resultados.length + ' testes passaram.</span>'
+    : '<span class="falha">' + falhas + ' de ' + resultados.length + ' testes falharam.</span>';
+  document.getElementById('lista').innerHTML = resultados.map(function (r) {
+    return '<li class="' + (r.ok ? 'ok' : 'falha') + '">' + (r.ok ? '✔ ' : '✘ ') + r.nome + (r.ok || !r.detalhe ? '' : '<br><small>' + r.detalhe + '</small>') + '</li>';
+  }).join('');
+  window.RESULTADO_TESTES = { total: resultados.length, falhas: falhas, lista: resultados };
+})();
+</script>
+</body>
+</html>

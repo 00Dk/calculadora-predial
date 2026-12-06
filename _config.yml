@@ -1,0 +1,4 @@
+# GitHub Pages: documentos internos ficam no repositório, mas não viram páginas do site.
+exclude:
+  - GUIA.md
+  - CONFERENCIA.md

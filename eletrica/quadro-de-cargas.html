@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadro de Cargas e Balanceamento de Fases | Calculadora Predial</title>
+<meta name="description" content="Monte o quadro de cargas e distribua os circuitos entre as fases automaticamente. Veja a carga e a corrente de cada fase e o desequilíbrio.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/quadro-de-cargas.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Quadro de Cargas e Balanceamento de Fases | Calculadora Predial">
+<meta property="og:description" content="Monte o quadro de cargas e distribua os circuitos entre as fases automaticamente. Veja a carga e a corrente de cada fase e o desequilíbrio.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/quadro-de-cargas.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Quadro de cargas e balanceamento de fases</h1>
+<p class="intro">Liste os circuitos do quadro. A calculadora distribui cada um na fase mais leve e mostra a carga, a corrente e o desequilíbrio entre fases.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="fases">Alimentação do quadro</label>
+      <select id="fases">
+        <option value="3">Trifásica (fases A, B e C)</option>
+        <option value="2">Bifásica (fases A e B)</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="tensao">Tensão fase-neutro (V)</label>
+      <select id="tensao">
+        <option value="127">127 V (rede 127/220 V)</option>
+        <option value="220">220 V (rede 220/380 V)</option>
+      </select>
+    </div>
+  </div>
+  <div class="rolar" style="margin-top:1rem">
+    <table class="entrada">
+      <thead><tr><th>Circuito</th><th class="num">Potência (VA)</th><th>Ligação</th><th></th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </div>
+  <p><button type="button" id="adicionar">+ Adicionar circuito</button></p>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Por que balancear as fases</h2>
+  <p>Quando uma fase fica muito mais carregada que as outras, o disjuntor geral dessa fase pode desarmar antes do esperado, o neutro passa a conduzir mais corrente e a tensão fica diferente entre as tomadas. Distribuir bem os circuitos evita esses problemas.</p>
+  <h3>Como a distribuição é feita</h3>
+  <ol>
+    <li>Os circuitos trifásicos entram primeiro e dividem a potência igualmente entre A, B e C;</li>
+    <li>Depois os circuitos fase-fase (como chuveiros em 220 V), cada um no par de fases mais leve, com metade da potência em cada fase;</li>
+    <li>Por último os circuitos fase-neutro, do maior para o menor, sempre na fase mais leve no momento.</li>
+  </ol>
+  <p class="formula">Desequilíbrio = (fase mais carregada − fase menos carregada) ÷ fase mais carregada × 100</p>
+  <p>A NBR 5410 não fixa um percentual único: o objetivo é deixar as fases o mais próximas possível. A calculadora marca como bem equilibrado até 10 %, moderado até 20 % e alto acima disso, como referência prática.</p>
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Como a corrente de cada fase é calculada?</summary><p>Pela soma vetorial das correntes dos circuitos, considerando fator de potência 1: o circuito fase-neutro soma P ÷ tensão fase-neutro; o fase-fase soma P ÷ tensão entre fases (por exemplo, um chuveiro de 5.500 W em 220 V puxa 25 A nas duas fases); o trifásico divide igual. O neutro leva só a soma vetorial dos circuitos fase-neutro: com as fases equilibradas, ele fica perto de zero.</p></details>
+  <details><summary>A corrente por fase é a corrente do disjuntor geral?</summary><p>Não diretamente. É a carga instalada, sem fator de demanda. Para o disjuntor geral, aplique os fatores de demanda da norma da sua concessionária.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5410:2004. Validada com o projeto exemplo do Manual Elektro/Pirelli.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Ferramenta de apoio para estudo e conferência. Não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var LIGACAO = { FN: 'Fase + neutro', FF: 'Fase + fase', FFF: 'Trifásico' };
+  var corpo = document.getElementById('linhas');
+  function adicionar(nome, pot, tipo) {
+    var tr = document.createElement('tr');
+    var opcoes = Object.keys(LIGACAO).map(function (k) { return '<option value="' + k + '"' + (k === tipo ? ' selected' : '') + '>' + LIGACAO[k] + '</option>'; }).join('');
+    tr.innerHTML = '<td class="largo" data-rotulo="Circuito"><input type="text" class="nome" value="' + UI.escapar(nome) + '" aria-label="Nome do circuito"></td>' +
+      '<td data-rotulo="Potência (VA)"><input type="text" autocomplete="off" class="pot" value="' + UI.escapar(pot) + '" min="0" step="any" inputmode="decimal" aria-label="Potência"></td>' +
+      '<td data-rotulo="Ligação"><select class="tipo" aria-label="Ligação">' + opcoes + '</select></td>' +
+      '<td><button type="button" class="remover" aria-label="Remover circuito">✕</button></td>';
+    corpo.appendChild(tr);
+  }
+  corpo.addEventListener('click', function (e) {
+    if (e.target.classList.contains('remover')) { e.target.closest('tr').remove(); calcular(); }
+  });
+  document.getElementById('adicionar').addEventListener('click', function () { adicionar('Circuito ' + (corpo.rows.length + 1), 1000, 'FN'); calcular(); });
+
+  [['Iluminação social', 600, 'FN'], ['Iluminação íntima', 500, 'FN'], ['Tomadas sala/quartos', 1200, 'FN'], ['Tomadas cozinha', 1900, 'FN'],
+   ['Tomadas área de serviço', 1300, 'FN'], ['Chuveiro', 5500, 'FF'], ['Ar-condicionado', 1500, 'FF']]
+    .forEach(function (c) { adicionar(c[0], c[1], c[2]); });
+
+  function calcular() {
+    var fases = Number(UI.val('fases'));
+    var circuitos = Array.prototype.map.call(corpo.rows, function (tr) {
+      return { nome: tr.querySelector('.nome').value, potencia: UI.num(tr.querySelector('.pot')) || 0, tipo: tr.querySelector('.tipo').value };
+    }).filter(function (c) { return c.potencia > 0; });
+    if (!circuitos.length) { UI.mostrar('<p>Adicione pelo menos um circuito com potência.</p>', true); return; }
+    var r = Calc.quadroCargas(circuitos, fases, Number(UI.val('tensao')));
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+    var nomes = Object.keys(r.cargaPorFase);
+    var numeros = nomes.map(function (f) {
+      return UI.numero('Fase ' + f, UI.fmt(r.cargaPorFase[f], 0) + ' VA<br><small>' + UI.fmt(r.correntePorFase[f], 1) + ' A</small>');
+    }).join('');
+    var sel = r.desequilibrio <= 10 ? UI.selo('ok', 'Bem equilibrado') : r.desequilibrio <= 20 ? UI.selo('alerta', 'Desequilíbrio moderado') : UI.selo('erro', 'Desequilíbrio alto');
+    var linhas = r.circuitos.map(function (c) {
+      return '<tr><td>' + UI.escapar(c.nome) + '</td><td class="num">' + UI.fmt(c.potencia, 0) + '</td><td>' + (c.erro ? '<span class="selo erro">' + c.erro + '</span>' : c.fases) + '</td></tr>';
+    }).join('');
+    UI.mostrar('<h2>Resultado</h2><div class="numeros">' + numeros + UI.numero('Total', UI.fmt(r.total, 0) + ' VA') + UI.numero('Corrente no neutro', UI.fmt(r.correnteNeutro, 1) + ' A') + '</div>' +
+      '<p>Desequilíbrio: <strong>' + UI.fmt(r.desequilibrio, 1) + ' %</strong> ' + sel + '</p>' +
+      '<div class="rolar"><table><thead><tr><th>Circuito</th><th class="num">Potência (VA)</th><th>Fases</th></tr></thead><tbody>' + linhas + '</tbody></table></div>');
+  }
+  UI.aoMudar('form', calcular, { linhas: { corpo: corpo, adicionar: adicionar } });
+})();
+</script>
+</body>
+</html>

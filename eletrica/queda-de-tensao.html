@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Queda de Tensão (NBR 5410) | Calculadora Predial</title>
+<meta name="description" content="Calcule a queda de tensão em circuitos monofásicos, bifásicos e trifásicos e veja se está dentro do limite da NBR 5410. Grátis, direto no celular.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/queda-de-tensao.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de Queda de Tensão (NBR 5410) | Calculadora Predial">
+<meta property="og:description" content="Calcule a queda de tensão em circuitos monofásicos, bifásicos e trifásicos e veja se está dentro do limite da NBR 5410. Grátis, direto no celular.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/queda-de-tensao.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Calculadora de queda de tensão</h1>
+<p class="intro">Informe o circuito e veja quantos volts se perdem no cabo e se a queda fica dentro do limite da NBR 5410.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="sistema">Sistema</label>
+      <select id="sistema">
+        <option value="mono">Monofásico (fase + neutro)</option>
+        <option value="bi">Bifásico (fase + fase)</option>
+        <option value="tri">Trifásico (3 fases)</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="tensao">Tensão (V)</label>
+      <input type="text" autocomplete="off" id="tensao" value="220" min="1" max="1000" step="any" inputmode="decimal">
+      <small>Em trifásico, a tensão entre fases (ex.: 380 V).</small>
+    </div>
+    <div class="campo">
+      <label for="corrente">Corrente (A)</label>
+      <input type="text" autocomplete="off" id="corrente" value="20" min="0" step="any" inputmode="decimal">
+    </div>
+    <div class="campo">
+      <label for="comprimento">Comprimento do circuito (m)</label>
+      <input type="text" autocomplete="off" id="comprimento" value="30" min="0" step="any" inputmode="decimal">
+      <small>Distância de ida, do quadro até a carga.</small>
+    </div>
+    <div class="campo">
+      <label for="secao">Seção do cabo (mm²)</label>
+      <select id="secao"></select>
+    </div>
+    <div class="campo">
+      <label for="fp">Fator de potência</label>
+      <input type="text" autocomplete="off" id="fp" value="1" min="0.1" max="1" step="0.01" inputmode="decimal">
+      <small>1 para chuveiro e resistências; cerca de 0,8 a 0,85 para motores.</small>
+    </div>
+    <div class="campo">
+      <label for="classe">Tipo de cabo</label>
+      <select id="classe">
+        <option value="5">Flexível (classe 5)</option>
+        <option value="2">Rígido (fio ou cabo classe 2)</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="material">Material</label>
+      <select id="material">
+        <option value="cobre">Cobre</option>
+        <option value="aluminio">Alumínio</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="limite">Limite de queda (%)</label>
+      <select id="limite">
+        <option value="4">4 % – circuito terminal</option>
+        <option value="5">5 % – total, a partir do ponto de entrega em baixa tensão</option>
+        <option value="7">7 % – total, a partir do transformador ou gerador</option>
+      </select>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como a queda de tensão é calculada</h2>
+  <p>Todo cabo tem resistência. Quando a corrente passa, parte da tensão fica no caminho e chega menos tensão na carga. Em cabos longos ou finos essa perda aumenta: o chuveiro esquenta menos, o motor perde força e a lâmpada pisca.</p>
+  <p>A calculadora usa o método completo dos fabricantes de cabos, com a resistência real do condutor, a reatância e o fator de potência:</p>
+  <p class="formula">ΔV = k × I × L × (R × cos φ + X × sen φ)<br>ΔV% = ΔV ÷ V × 100</p>
+  <ul>
+    <li><strong>k</strong> = 2 no monofásico e bifásico (ida e volta) e √3 ≈ 1,732 no trifásico;</li>
+    <li><strong>R</strong> = resistência do condutor a 70 °C (temperatura de trabalho do cabo com isolação PVC), em Ω/km: a resistência máxima a 20 °C da NBR NM 280 corrigida para 70 °C. O cabo flexível (classe 5) tem resistência um pouco maior que o rígido (classe 2);</li>
+    <li><strong>X</strong> = reatância indutiva, cerca de 0,09 a 0,12 Ω/km para condutores encostados no mesmo eletroduto;</li>
+    <li><strong>cos φ</strong> = fator de potência da carga; <strong>L</strong> = comprimento do circuito (km); <strong>I</strong> = corrente (A).</li>
+  </ul>
+  <p>O valor k × (R cos φ + X sen φ) é a queda unitária em V/A·km, a mesma das tabelas dos catálogos. Os resultados batem com a Tabela 19 do Guia de Dimensionamento Prysmian.</p>
+
+  <h3>Exemplo</h3>
+  <p>Circuito monofásico 220 V, 20 A, 30 m de distância, cabo flexível de 4 mm², carga resistiva (fp = 1): R = 4,95 × (1 + 0,00393 × 50) ≈ 5,92 Ω/km. ΔV = 2 × 20 × 0,030 × 5,92 ≈ 7,1 V, ou 3,2 %. Está abaixo de 4 %, então atende.</p>
+  <h3>Exercício resolvido (IFSC)</h3>
+  <p>Tomadas de 2.200 W, fp 0,8, 220 V (12,5 A), a 90 m do quadro, queda máxima de 4 % (8,8 V). A queda unitária máxima é 8,8 ÷ (12,5 × 0,090) = 7,82 V/A·km. O cabo de 6 mm² tem 6,03 V/A·km com fp 0,8 e atende. A calculadora, com cabo rígido, também indica 6 mm².</p>
+
+  <h3>Limites da NBR 5410:2004 (item 6.2.7)</h3>
+  <ul>
+    <li>A partir do ponto de entrega, quando o fornecimento é em baixa tensão (o caso de casas e da maioria dos prédios): até <strong>5 %</strong>;</li>
+    <li>A partir dos terminais do transformador próprio, do transformador da concessionária quando o ponto de entrega fica nele, ou do gerador próprio: até <strong>7 %</strong>;</li>
+    <li>Em nenhum caso os circuitos terminais podem passar de <strong>4 %</strong>.</li>
+  </ul>
+  <p>Os percentuais são sobre a tensão nominal da instalação.</p>
+  <p>A tensão que chega da distribuidora também varia: a ANEEL define as faixas de tensão adequada, precária e crítica no PRODIST, Módulo 8. Os limites da NBR 5410 valem para a queda dentro da instalação, a partir do ponto de entrega, e não incluem essa variação.</p>
+
+  <h3>Perguntas frequentes</h3>
+  <details><summary>O comprimento é de ida ou de ida e volta?</summary><p>Só de ida, a distância do quadro até a carga. O fator k já considera o caminho de volta.</p></details>
+  <details><summary>O que fazer se a queda passar do limite?</summary><p>Aumente a seção do cabo, encurte o trajeto ou divida a carga em mais circuitos. A calculadora de <a href="cabo-e-disjuntor.html">cabo e disjuntor</a> já escolhe a seção que atende à queda.</p></details>
+  <details><summary>Posso usar cabo de alumínio?</summary><p>Só fora de residências. A NBR 5410 (6.2.3.8) proíbe alumínio em instalações residenciais e em locais de alta densidade de ocupação (BD4). Em estabelecimentos comerciais, só a partir de 50 mm², em locais BD1 e com instalação e manutenção feitas por pessoas qualificadas. Em indústrias, a partir de 16 mm², com alimentação por subestação, transformador ou fonte própria, também com pessoas qualificadas.</p></details>
+  <details><summary>Serve para cabos grossos?</summary><p>Sim, até 240 mm², para condutores encostados (no mesmo eletroduto, em trifólio ou cabo multipolar). Cabos afastados entre si ou dentro de eletroduto de aço têm reatância maior: use a tabela do fabricante.</p></details>
+  <details><summary>Por que o resultado mudou em relação a contas com ρ = 1/56 ou 1/58?</summary><p>Essas contas usam o cobre puro a 20 °C. O cabo trabalha mais quente (até 70 °C) e a norma de cabos (NBR NM 280) admite resistência um pouco maior que a do cobre puro. Por isso a queda real é maior, sobretudo com cabo flexível.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5410:2004 (item 6.2.7), NBR NM 280 e Guia de Dimensionamento Prysmian (Tabela 19). Validada com exercícios do IFSC e da UDESC.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Ferramenta de apoio para estudo e conferência. Não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var sel = document.getElementById('secao');
+  [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240].forEach(function (s) {
+    var o = document.createElement('option'); o.value = s; o.textContent = UI.fmt(s, s % 1 ? 1 : 0) + ' mm²';
+    if (s === 4) o.selected = true; sel.appendChild(o);
+  });
+  function calcular() {
+    var p = {
+      sistema: UI.val('sistema'), tensao: UI.num('tensao'), corrente: UI.num('corrente'),
+      comprimento: UI.num('comprimento'), secao: UI.num('secao'), material: UI.val('material'), temperatura: 70,
+      fp: (UI.num('fp') >= 0.1 && UI.num('fp') <= 1) ? UI.num('fp') : 1, classe: Number(UI.val('classe'))
+    };
+    var limite = UI.num('limite');
+    if (!(p.tensao > 0 && p.corrente > 0 && p.comprimento > 0)) { UI.mostrar('<p>Preencha tensão, corrente e comprimento.</p>', true); return; }
+    var fpDigitado = UI.num('fp');
+    if (!isNaN(fpDigitado) && !(fpDigitado >= 0.1 && fpDigitado <= 1)) { UI.mostrar('<p>O fator de potência fica entre 0,1 e 1.</p>', true); return; }
+    var q = Calc.quedaTensao(p);
+    if (q.erro) { UI.mostrar('<p>' + q.erro + '</p>', true); return; }
+    if (!(limite > 0)) { UI.mostrar('<p>Escolha o limite de queda de tensão.</p>', true); return; }
+    var lim = UI.fmt(limite, limite % 1 ? 1 : 0);
+    if (q.impossivel) {
+      UI.mostrar('<p>Com ' + UI.fmt(p.corrente, 1) + ' A em ' + UI.fmt(p.comprimento, 0) + ' m, a queda calculada (' + UI.fmt(q.volts, 0) + ' V) passa da própria tensão de ' + UI.fmt(p.tensao, 0) + ' V. Esse cabo não serve: confira os valores digitados ou aumente a seção.</p>', true);
+      return;
+    }
+    var ok = q.percentual <= limite;
+    var capMax = p.material === 'cobre' ? Calc.capacidadeMaxima(p.secao) : null;
+    var aquece = capMax != null && p.corrente > capMax;
+    var minima = Calc.secaoPorQueda({ sistema: p.sistema, tensao: p.tensao, corrente: p.corrente, comprimento: p.comprimento, quedaMaxima: limite, material: p.material, fp: p.fp, classe: p.classe, temperatura: 70 });
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Queda de tensão', UI.fmt(q.volts) + ' V', true) +
+      UI.numero('Queda unitária', UI.fmt(q.unitaria) + ' V/A·km') +
+      UI.numero('Queda percentual', UI.fmt(q.percentual) + ' %', true) +
+      UI.numero('Tensão na carga', UI.fmt(p.tensao - q.volts, 1) + ' V') +
+      '</div><p>' + (ok ? UI.selo('ok', 'Atende ao limite de ' + lim + ' %') : UI.selo('erro', 'Passa do limite de ' + lim + ' %')) + '</p>' +
+      (p.material === 'aluminio' ? '<p>' + UI.selo('alerta', 'Alumínio tem restrições') + ' A NBR 5410 (6.2.3.8) não permite alumínio em residências; em comércio, só a partir de 50 mm², em locais BD1 e com instalação e manutenção por pessoas qualificadas; na indústria, a partir de 16 mm², com subestação ou fonte própria e pessoas qualificadas.</p>' : '') +
+      (aquece ? '<p>' + UI.selo('erro', 'Cabo fino demais para essa corrente') + ' ' + UI.fmt(p.corrente, 1) + ' A passa da capacidade do cabo de ' + UI.fmt(p.secao, p.secao % 1 ? 1 : 0) + ' mm² até na instalação mais favorável da NBR 5410 (' + UI.fmt(capMax, 1) + ' A). A queda pode até atender, mas o cabo esquenta: dimensione na <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a>.</p>' : '') +
+      '<p>Menor seção que atende a ' + lim + ' %: <strong>' + (minima ? UI.fmt(minima, minima % 1 ? 1 : 0) + ' mm²' : 'acima de 240 mm²') + '</strong>.</p>' +
+      '<p><strong>Como chegamos nesse valor:</strong></p><ul class="passos">' +
+      '<li>R a 70 °C = ' + UI.fmt(Calc.R20[p.material][p.material === 'aluminio' ? 2 : p.classe][p.secao], 3) + ' × (1 + ' + (p.material === 'aluminio' ? '0,00403' : '0,00393') + ' × 50) = ' + UI.fmt(q.r, 3) + ' Ω/km; X = ' + UI.fmt(q.x, 2) + ' Ω/km</li>' +
+      '<li>cos φ = ' + UI.fmt(p.fp, 2) + '; sen φ = ' + UI.fmt(Math.sqrt(1 - p.fp * p.fp), 3) + '</li>' +
+      '<li>Queda unitária = ' + (p.sistema === 'tri' ? '√3' : '2') + ' × (' + UI.fmt(q.r, 3) + ' × ' + UI.fmt(p.fp, 2) + ' + ' + UI.fmt(q.x, 2) + ' × ' + UI.fmt(Math.sqrt(1 - p.fp * p.fp), 3) + ') = ' + UI.fmt(q.unitaria, 2) + ' V/A·km</li>' +
+      '<li>ΔV = ' + UI.fmt(q.unitaria, 2) + ' × ' + UI.fmt(p.corrente, 1) + ' A × ' + UI.fmt(p.comprimento / 1000, 3) + ' km = ' + UI.fmt(q.volts) + ' V = ' + UI.fmt(q.percentual) + ' % de ' + UI.fmt(p.tensao, 0) + ' V</li></ul>';
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de BTU para Ar-Condicionado | Calculadora Predial</title>
+<meta name="description" content="Descubra quantos BTUs o ar-condicionado precisa ter para o seu ambiente: área, pessoas, aparelhos e sol da tarde. Veja o modelo comercial indicado.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/climatizacao/btu-ar-condicionado.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de BTU para Ar-Condicionado | Calculadora Predial">
+<meta property="og:description" content="Descubra quantos BTUs o ar-condicionado precisa ter para o seu ambiente: área, pessoas, aparelhos e sol da tarde. Veja o modelo comercial indicado.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/climatizacao/btu-ar-condicionado.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Climatização</nav>
+<h1>Calculadora de BTU para ar-condicionado</h1>
+<p class="intro">Estimativa rápida da capacidade do aparelho para quartos, salas e escritórios.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="area">Área do ambiente (m²)</label>
+      <input type="text" autocomplete="off" id="area" value="12" min="0" step="any" inputmode="decimal">
+    </div>
+    <div class="campo">
+      <label for="pessoas">Pessoas no ambiente</label>
+      <input type="text" autocomplete="off" id="pessoas" value="2" min="1" step="1" inputmode="numeric">
+    </div>
+    <div class="campo">
+      <label for="eletronicos">Aparelhos que esquentam</label>
+      <input type="text" autocomplete="off" id="eletronicos" value="1" min="0" step="1" inputmode="numeric">
+      <small>TV, computador, geladeira, forno…</small>
+    </div>
+    <div class="campo marcar">
+      <input type="checkbox" id="sol">
+      <label for="sol">Recebe sol da tarde</label>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como o cálculo é feito</h2>
+  <p>Não existe norma ABNT para essa estimativa rápida. A calculadora usa a regra prática mais usada no mercado brasileiro para ambientes residenciais e pequenos escritórios:</p>
+  <ul>
+    <li><strong>600 BTU/h por m²</strong> de área (800 BTU/h por m² se o ambiente recebe sol da tarde);</li>
+    <li><strong>+ 600 BTU/h</strong> para cada pessoa além da primeira;</li>
+    <li><strong>+ 600 BTU/h</strong> para cada aparelho que gera calor.</li>
+  </ul>
+  <p>Depois, escolhe o menor aparelho comercial que cobre o resultado.</p>
+  <h3>Exemplo</h3>
+  <p>Quarto de 12 m², 2 pessoas e uma TV, sem sol da tarde: 12 × 600 + 600 + 600 = 8.400 BTU/h. Aparelho indicado: 9.000 BTU/h.</p>
+  <h3>Conferência com outro exemplo publicado</h3>
+  <p>O site Zoom calcula um quarto de 12 m² com sol da tarde, 2 pessoas e uma TV: 12 × 800 + 600 + 600 = 10.800 BTU/h. A calculadora dá o mesmo valor e indica o aparelho de 12.000 BTU/h. A Electrolux e a Midea usam a mesma regra de 600 e 800 BTU/h por m².</p>
+  <h3>Conversões úteis</h3>
+  <ul>
+    <li>1 TR (tonelada de refrigeração) = 12.000 BTU/h;</li>
+    <li>1.000 BTU/h ≈ 0,293 kW.</li>
+  </ul>
+  <h3>Quando a estimativa não basta</h3>
+  <p>Ambientes com pé-direito alto, muito vidro, cozinhas comerciais, lojas, salas de servidores ou com muita gente precisam do cálculo de carga térmica completo da NBR 16401-1 (edição de 2024), com as partes 2 e 3 da mesma norma para conforto e qualidade do ar, que considera paredes, janelas, orientação, ocupação e renovação de ar.</p>
+  <details><summary>Aparelho maior é melhor?</summary><p>Não. Um aparelho grande demais liga e desliga toda hora, gasta mais e tira pouca umidade do ar. O ideal é ficar perto do valor calculado.</p></details>
+  <details><summary>Inverter muda a conta?</summary><p>Não muda a capacidade necessária. O inverter ajusta a rotação do compressor e costuma gastar menos energia.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: regra prática dos fabricantes (Midea, Electrolux, LG); para o cálculo completo, NBR 16401-1:2024.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Estimativa prática para escolha de aparelho. Não substitui o cálculo de carga térmica feito por profissional habilitado. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  function calcular() {
+    var area = UI.num('area'), sol = document.getElementById('sol').checked;
+    var r = Calc.btu({ area: area, pessoas: UI.num('pessoas'), eletronicos: UI.num('eletronicos'), solTarde: sol });
+    if (r.erro) { UI.mostrar('<p>' + r.erro + '</p>', true); return; }
+    var pessoas = Math.max(1, Math.floor(UI.num('pessoas') || 1)), aparelhos = Math.floor(UI.num('eletronicos') || 0);
+    UI.mostrar('<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Capacidade necessária', UI.fmt(r.btu, 0) + ' BTU/h') +
+      UI.numero('Aparelho indicado', r.sugerido ? UI.fmt(r.sugerido, 0) + ' BTU/h' : 'Mais de um aparelho') +
+      UI.numero('Em kW', UI.fmt(r.kw, 2) + ' kW') +
+      UI.numero('Em TR', UI.fmt(r.tr, 2) + ' TR') +
+      '</div><p>Conta: ' + UI.fmt(area, area % 1 ? 1 : 0) + ' m² × ' + (sol ? 800 : 600) + ' + ' + (pessoas - 1) + ' pessoa(s) extra × 600 + ' + aparelhos + ' aparelho(s) × 600 = ' + UI.fmt(r.btu, 0) + ' BTU/h.</p>' +
+      (r.sugerido ? '' : '<p>Acima de 60.000 BTU/h: divida em mais de um aparelho ou use sistema central, com projeto.</p>'));
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>

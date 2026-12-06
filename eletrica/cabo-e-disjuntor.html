@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Bitola de Cabo e Disjuntor (NBR 5410) | Calculadora Predial</title>
+<meta name="description" content="Descubra a bitola do cabo e o disjuntor de um circuito pela NBR 5410: capacidade de condução, agrupamento, temperatura e queda de tensão. Grátis.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/cabo-e-disjuntor.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de Bitola de Cabo e Disjuntor (NBR 5410) | Calculadora Predial">
+<meta property="og:description" content="Descubra a bitola do cabo e o disjuntor de um circuito pela NBR 5410: capacidade de condução, agrupamento, temperatura e queda de tensão. Grátis.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/cabo-e-disjuntor.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Calculadora de bitola de cabo e disjuntor</h1>
+<p class="intro">Informe a carga e como o cabo vai instalado. A calculadora aplica os critérios da NBR 5410 e indica a seção do cabo e o disjuntor.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="potencia">Potência da carga (W)</label>
+      <input type="text" autocomplete="off" id="potencia" value="5500" min="0" step="any" inputmode="decimal">
+    </div>
+    <div class="campo">
+      <label for="sistema">Sistema</label>
+      <select id="sistema">
+        <option value="mono">Monofásico (fase + neutro)</option>
+        <option value="bi" selected>Bifásico (fase + fase)</option>
+        <option value="tri">Trifásico (3 fases)</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="tensao">Tensão (V)</label>
+      <input type="text" autocomplete="off" id="tensao" value="220" min="1" max="1000" step="any" inputmode="decimal">
+      <small>Em bifásico e trifásico, a tensão entre fases.</small>
+    </div>
+    <div class="campo">
+      <label for="fp">Fator de potência</label>
+      <input type="text" autocomplete="off" id="fp" value="1" min="0.1" max="1" step="0.01" inputmode="decimal">
+      <small>1 para chuveiro e resistências; cerca de 0,85 para motores.</small>
+    </div>
+    <div class="campo">
+      <label for="tipo">Tipo de circuito</label>
+      <select id="tipo">
+        <option value="forca">Tomadas ou força (mínimo 2,5 mm²)</option>
+        <option value="iluminacao">Iluminação (mínimo 1,5 mm²)</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="metodo">Método de instalação</label>
+      <select id="metodo"></select>
+    </div>
+    <div class="campo">
+      <label for="temperatura">Temperatura ambiente (°C)</label>
+      <select id="temperatura"></select>
+      <small>No método D, a temperatura do solo.</small>
+    </div>
+    <div class="campo">
+      <label for="circuitos">Circuitos no mesmo eletroduto</label>
+      <input type="text" autocomplete="off" id="circuitos" value="1" min="1" step="1" inputmode="numeric">
+      <small>Conte este circuito e os outros que passam juntos.</small>
+    </div>
+    <div class="campo">
+      <label for="comprimento">Comprimento (m)</label>
+      <input type="text" autocomplete="off" id="comprimento" value="15" min="0" step="any" inputmode="decimal">
+      <small>Do quadro até a carga, só ida.</small>
+    </div>
+    <div class="campo">
+      <label for="classe">Tipo de cabo</label>
+      <select id="classe">
+        <option value="5">Flexível (classe 5)</option>
+        <option value="2">Rígido (fio ou cabo classe 2)</option>
+      </select>
+      <small>Muda só a queda de tensão: o flexível tem resistência um pouco maior.</small>
+    </div>
+    <div class="campo">
+      <label for="queda">Queda de tensão máxima (%)</label>
+      <input type="text" autocomplete="off" id="queda" value="4" min="0.5" max="7" step="0.5" inputmode="decimal">
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como o cabo e o disjuntor são escolhidos</h2>
+  <p>A calculadora segue os passos de dimensionamento da NBR 5410:2004 para condutores de cobre com isolação PVC (70 °C):</p>
+  <ol>
+    <li><strong>Corrente de projeto (Ib):</strong> Ib = P ÷ (V × fp) no monofásico e bifásico; Ib = P ÷ (√3 × V × fp) no trifásico.</li>
+    <li><strong>Seção mínima:</strong> 1,5 mm² para iluminação e 2,5 mm² para tomadas e força (Tabela 47).</li>
+    <li><strong>Capacidade de condução corrigida (Iz):</strong> valor da Tabela 36 para o método de instalação, multiplicado pelo fator de temperatura (Tabela 40) e pelo fator de agrupamento (Tabela 42).</li>
+    <li><strong>Proteção contra sobrecarga (item 5.3.4.1):</strong> o disjuntor (In) precisa cumprir Ib ≤ In ≤ Iz. Com disjuntores conforme a NBR NM 60898 (os de trilho DIN residenciais), a segunda condição da norma, I2 ≤ 1,45 × Iz, fica atendida automaticamente. Escolhe-se o menor disjuntor comercial acima de Ib e um cabo que aguente esse disjuntor.</li>
+    <li><strong>Queda de tensão:</strong> a seção também precisa manter a queda abaixo do limite (4 % em circuitos terminais). A conta usa a resistência real do cabo a 70 °C, a reatância e o fator de potência, como na <a href="queda-de-tensao.html">calculadora de queda de tensão</a>.</li>
+  </ol>
+  <p>O cabo indicado é a maior seção entre esses critérios.</p>
+
+  <h3>Exemplo: chuveiro de 5500 W em 220 V</h3>
+  <p>Ib = 5500 ÷ 220 = 25 A. Disjuntor de 25 A (o cabo de 4 mm² aceita até 32 A, valor que muitos manuais de chuveiro indicam). No método B1 (eletroduto na parede), com o circuito sozinho, o cabo de 2,5 mm² conduz 24 A e não serve; o de 4 mm² conduz 32 A e atende. Se o eletroduto levar mais dois circuitos, o fator de agrupamento cai para 0,70 e o cabo de 4 mm² passa a conduzir só 22,4 A: aí é preciso 6 mm².</p>
+
+  <h3>Exercícios resolvidos que a calculadora reproduz</h3>
+  <ul>
+    <li><strong>IFSC, exercício 4:</strong> forno de 5.200 W em 220 V (23,6 A), método B1, 35 °C, 2 circuitos no eletroduto. O cabo de 4 mm² conduz 32 × 0,94 × 0,80 = 24,1 A, menos que o disjuntor de 25 A. Resposta: 6 mm² e disjuntor de 25 A;</li>
+    <li><strong>IFSC, exercício 7:</strong> resistências de 6 kW em 220 V (27,3 A), a 30 m, 2 circuitos no eletroduto. Resposta: 6 mm² e disjuntor de 32 A;</li>
+    <li><strong>Manual Elektro, circuito 12:</strong> torneira elétrica de 5.000 W em 220 V (22,7 A), 3 circuitos no eletroduto. Resposta: 6 mm² e disjuntor de 25 A.</li>
+  </ul>
+  <p>Em livros antigos aparecem disjuntores de 15 A e 30 A, que não estão na série atual da NBR NM 60898 (10, 16, 20, 25, 32 A…). Por isso o disjuntor indicado aqui pode ser diferente, com o mesmo cabo.</p>
+
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Por que o agrupamento muda tanto o cabo?</summary><p>Cabos juntos no mesmo eletroduto se aquecem uns aos outros e dissipam menos calor. Por isso a norma reduz a corrente que cada um pode conduzir.</p></details>
+  <details><summary>Posso usar um disjuntor maior que o indicado?</summary><p>Só até a capacidade do cabo. A norma pede Ib ≤ In ≤ Iz: qualquer disjuntor entre a corrente de projeto e a capacidade do cabo atende, e o resultado mostra esse limite ("este cabo aceita até … A"). Acima disso, não: o disjuntor deixa de proteger o cabo, que pode superaquecer sem o disjuntor desarmar.</p></details>
+  <details><summary>O manual do chuveiro pede outro disjuntor. Quem está certo?</summary><p>Os dois, quando o disjuntor fica entre a corrente do aparelho e a capacidade do cabo. Conferimos com a tabela do manual da ducha Lorenzetti Advanced (método B1, um circuito no eletroduto, cabo rígido):</p>
+    <ul>
+      <li>7.500 W em 220 V: manual 6 mm², 40 A, até 35,5 m; calculadora 6 mm², 40 A, até 35,0 m;</li>
+      <li>6.400 W em 220 V: manual 4 mm², 30 A, até 27,6 m; calculadora 4 mm², 32 A (o de 30 A saiu da série atual), até 27,4 m;</li>
+      <li>5.500 W em 127 V: manual 10 mm², 50 A, até 26,8 m; calculadora 10 mm², 50 A, até 26,7 m;</li>
+      <li>4.500 W em 220 V (versão blindada): manual 4 mm², 32 A, até 40 m; calculadora 4 mm² e 25 A, com o cabo aceitando até 32 A, até 39,0 m.</li>
+    </ul>
+    <p>Quando o manual pede cabo ou disjuntor diferente, use o que atende aos dois: o cabo maior e um disjuntor que o cabo aguente. Nunca passe da capacidade do cabo.</p></details>
+  <details><summary>E o neutro e o terra?</summary><p>O neutro tem a mesma seção da fase (em circuitos trifásicos equilibrados acima de 25 mm² a norma admite neutro menor, com condições). O condutor de proteção (terra) segue a Tabela 58: igual à fase até 16 mm²; 16 mm² para fases de 25 e 35 mm²; metade da fase acima disso. Se o terra não passar no mesmo eletroduto (ou no mesmo cabo) das fases, a seção mínima é 2,5 mm² com proteção mecânica e 4 mm² sem proteção.</p></details>
+  <details><summary>E no eletroduto enterrado (método D)?</summary><p>A Tabela 36 considera o eletroduto a 0,7 m de profundidade, em solo com resistividade térmica de 2,5 K·m/W (valor conservador), e a temperatura usada é a do solo. Vários circuitos dentro do mesmo eletroduto enterrado usam a Tabela 42, como nos outros métodos. Dois cuidados que a calculadora não resolve sozinha:</p><ul><li>Só cabo com cobertura (unipolar ou multipolar, como os de 0,6/1 kV) pode ir em eletroduto enterrado. Fio ou cabo isolado comum de 750 V, não (Tabela 33);</li><li>Eletrodutos enterrados lado a lado, cada um com o seu circuito, também se aquecem: a Tabela 45 reduz a capacidade conforme o número de eletrodutos e a distância entre eles. Encostados, o fator é 0,80 a 0,85 com dois eletrodutos e 0,70 a 0,75 com três.</li></ul></details>
+  <details><summary>Quais outras normas entram junto?</summary><ul><li><strong>NBR NM 60898</strong>: disjuntores de trilho DIN (curva B dispara de 3 a 5 × In; curva C, de 5 a 10 × In). Os catálogos de fabricantes trazem correntes de 2 a 125 A;</li><li><strong>NBR 14136</strong>: padrão de plugues e tomadas (10 A e 20 A);</li><li><strong>NBR 5419:2026</strong>: proteção contra descargas atmosféricas, inclusive DPS coordenados entre a entrada e os quadros;</li><li><strong>Norma da distribuidora</strong> (Enel, Cemig, Light, Copel e outras): padrão de entrada, disjuntor geral e cálculo de demanda;</li><li><strong>NBR 13570</strong> (locais de afluência de público) e <strong>NBR 13534</strong> (estabelecimentos de saúde): exigências a mais que a NBR 5410;</li><li><strong>NR-10</strong>: segurança de quem trabalha com eletricidade. A nova redação (Portaria MTE 737/2026) entra em vigor em 1º/06/2027.</li></ul></details>
+  <details><summary>Preciso de DR?</summary><p>A NBR 5410 exige DR de alta sensibilidade (30 mA) nos circuitos que atendem: pontos em locais com banheira ou chuveiro; tomadas em cozinhas, copas-cozinhas, lavanderias, áreas de serviço, garagens e demais áreas internas molhadas; tomadas em áreas externas; e tomadas internas que possam alimentar equipamentos usados do lado de fora. A calculadora não dimensiona o DR.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5410:2004 (Tabelas 33, 36, 40, 42, 45, 47 e 58; itens 5.1.3.2.2, 5.3.4.1 e 6.2.6.2), NBR NM 60898 e NBR NM 280. Validada com os exercícios resolvidos do IFSC, o Manual Elektro/Pirelli, a apostila de projeto residencial da UDESC e o manual da ducha Lorenzetti Advanced.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Considera só condutores de cobre com isolação PVC, até 120 mm², e disjuntores termomagnéticos conforme a NBR NM 60898. Para cabos lado a lado em bandeja ou leito (fatores de agrupamento diferentes), consulte as Tabelas 42 a 45 da norma. Dos seis critérios de seção do item 6.2.6.1.2, não confere o curto-circuito (5.3.5) nem a proteção contra choques por seccionamento automático (5.1.2.2.4), que dependem da impedância da rede: em circuitos longos, confira com quem faz o projeto. Ferramenta de apoio para estudo e conferência: não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var met = document.getElementById('metodo');
+  Object.keys(Calc.METODOS).forEach(function (k) {
+    var o = document.createElement('option'); o.value = k; o.textContent = Calc.METODOS[k];
+    if (k === 'B1') o.selected = true; met.appendChild(o);
+  });
+  var temp = document.getElementById('temperatura');
+  function preencherTemperaturas() {
+    var atual = temp.value;
+    var tabela = met.value === 'D' ? Calc.FCT_SOLO : Calc.FCT_AMBIENTE;
+    var padrao = met.value === 'D' ? '20' : '30';
+    temp.innerHTML = '';
+    Object.keys(tabela).forEach(function (t) {
+      var o = document.createElement('option'); o.value = t; o.textContent = t + ' °C';
+      temp.appendChild(o);
+    });
+    temp.value = tabela[atual] != null ? atual : padrao;
+  }
+  met.addEventListener('change', preencherTemperaturas);
+  preencherTemperaturas();
+
+  function mm(s) { return UI.fmt(s, s % 1 ? 1 : 0) + ' mm²'; }
+
+  function calcular() {
+    var r = Calc.dimensionar({
+      sistema: UI.val('sistema'), potencia: UI.num('potencia'), tensao: UI.num('tensao'), fp: UI.num('fp'),
+      metodo: UI.val('metodo'), temperatura: Number(UI.val('temperatura')), circuitos: UI.num('circuitos'),
+      comprimento: UI.num('comprimento'), tipo: UI.val('tipo'), quedaMaxima: UI.num('queda'), classe: Number(UI.val('classe'))
+    });
+    if (r.erro) {
+      UI.mostrar('<p>' + r.erro + (r.corrente ? ' Corrente calculada: ' + UI.fmt(r.corrente, 1) + ' A.' : '') + '</p>', true);
+      return;
+    }
+    var lim = UI.num('queda');
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Cabo (fase)', mm(r.secao), true) +
+      UI.numero('Disjuntor', r.disjuntor + ' A' + (r.disjuntorMaximo > r.disjuntor ? '<br><small>este cabo aceita até ' + r.disjuntorMaximo + ' A</small>' : ''), true) +
+      UI.numero('Neutro', r.neutro ? mm(r.neutro) + (UI.val('sistema') === 'tri' ? '<br><small>se o circuito tiver neutro</small>' : '') : 'Não tem' + '<br><small>circuito fase-fase</small>') +
+      UI.numero('Terra (PE)', mm(r.pe)) +
+      UI.numero('Corrente de projeto', UI.fmt(r.corrente, 1) + ' A') +
+      UI.numero('Capacidade do cabo (Iz)', UI.fmt(r.iz, 1) + ' A') +
+      '</div>' +
+      (r.neutroReduzido ? '<p><small>Neutro: a NBR 5410 admite ' + mm(r.neutroReduzido) + ' se o circuito trifásico for equilibrado, o neutro for protegido contra sobrecorrente e as harmônicas não passarem de 15 %. Na dúvida, use igual à fase.</small></p>' : '') +
+      (r.comprimentoMaximo ? '<p>Com ' + mm(r.secao) + ', o circuito pode ter até <strong>' + UI.fmt(Math.floor(r.comprimentoMaximo * 10) / 10, 1) + ' m</strong> do quadro até a carga sem passar de ' + UI.fmt(lim, lim % 1 ? 1 : 0) + ' % de queda.</p>' : '') +
+      (r.queda ? '<p>Queda de tensão com ' + mm(r.secao) + ': <strong>' + UI.fmt(r.queda.percentual) + ' %</strong> (' + UI.fmt(r.queda.volts) + ' V).</p>'
+        : '<p>' + UI.selo('alerta', 'Queda de tensão não conferida') + ' Informe o comprimento do circuito para a calculadora conferir a queda de tensão.</p>') +
+      '<p><strong>Por que essa seção:</strong></p><ul class="passos">' +
+      '<li>Corrente de projeto: ' + UI.fmt(UI.num('potencia'), 0) + ' W ÷ (' + (UI.val('sistema') === 'tri' ? '√3 × ' : '') + UI.fmt(UI.num('tensao'), 0) + ' V × ' + UI.fmt(UI.num('fp') || 1, 2) + ') = ' + UI.fmt(r.corrente, 1) + ' A</li>' +
+      '<li>Seção mínima para o tipo de circuito: ' + mm(r.secaoMinima) + '</li>' +
+      '<li>Fatores de correção: temperatura ' + UI.fmt(r.fct) + ' × agrupamento ' + UI.fmt(r.fca) + ' (' + r.condutoresCarregados + ' condutores carregados)</li>' +
+      '<li>Capacidade para a corrente de projeto: ' + mm(r.secaoCapacidade) + '</li>' +
+      '<li>Capacidade para o disjuntor de ' + r.disjuntor + ' A (Ib ≤ In ≤ Iz): ' + mm(r.secaoProtecao) + '</li>' +
+      '<li>Queda de tensão até ' + UI.fmt(UI.num('queda'), 1) + ' %: ' + (r.quedaVerificada ? mm(r.secaoQueda) : 'não conferida (sem comprimento)') + '</li>' +
+      '<li>Terra (PE) pela Tabela 58: ' + mm(r.pe) + (r.pe < 4 ? ' no mesmo eletroduto das fases (se passar separado: mínimo 2,5 mm² com proteção mecânica e 4 mm² sem)' : '') + (r.neutro ? '; neutro igual à fase (item 6.2.6.2)' : '') + '</li>' +
+      '</ul>' +
+      '<p><small>Circuito de banheiro com chuveiro, cozinha, copa, área de serviço, lavanderia, garagem, área molhada ou tomada externa também precisa de DR de 30 mA (NBR 5410, 5.1.3.2.2). Para chuveiro e torneira elétrica, confira também o manual do aparelho e use o maior cabo entre os dois.</small></p>' +
+      (UI.val('metodo') === 'D' ? '<p>' + UI.selo('alerta', 'Eletroduto enterrado') + ' Use cabo com cobertura (unipolar ou multipolar, como os de 0,6/1 kV): fio ou cabo isolado comum de 750 V não pode ir em eletroduto enterrado (NBR 5410, Tabela 33). Se houver outros eletrodutos enterrados perto deste, a capacidade cai mais (Tabela 45), e a calculadora não considera isso: com dois eletrodutos encostados, cada um com um circuito, o fator é 0,80 a 0,85.</p>' : '');
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>

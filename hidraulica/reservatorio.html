@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Caixa d'Água e Reservatório | Calculadora Predial</title>
+<meta name="description" content="Calcule o consumo diário de água e o volume da caixa d'água ou dos reservatórios superior e inferior para casas, prédios e escritórios.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/hidraulica/reservatorio.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de Caixa d'Água e Reservatório | Calculadora Predial">
+<meta property="og:description" content="Calcule o consumo diário de água e o volume da caixa d'água ou dos reservatórios superior e inferior para casas, prédios e escritórios.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/hidraulica/reservatorio.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Hidráulica</nav>
+<h1>Calculadora de caixa d'água e reservatório</h1>
+<p class="intro">Descubra o consumo diário e o volume de reservação para o imóvel.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="uso">Tipo de imóvel</label>
+      <select id="uso">
+        <option value="200">Apartamento (200 L/pessoa/dia)</option>
+        <option value="150" selected>Casa (150 L/pessoa/dia)</option>
+        <option value="120">Casa popular (120 L/pessoa/dia)</option>
+        <option value="50">Escritório (50 L/pessoa/dia)</option>
+        <option value="50">Escola, externato (50 L/aluno/dia)</option>
+        <option value="0">Outro: informar o consumo</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="consumo">Consumo por pessoa (L/dia)</label>
+      <input type="text" autocomplete="off" id="consumo" value="150" min="0" step="any" inputmode="decimal">
+    </div>
+    <div class="campo">
+      <label for="pessoas">Número de pessoas</label>
+      <input type="text" autocomplete="off" id="pessoas" value="4" min="1" step="1" inputmode="numeric">
+      <small>Em prédios, costuma-se usar 2 pessoas por quarto.</small>
+    </div>
+    <div class="campo">
+      <label for="dias">Dias de reserva</label>
+      <select id="dias">
+        <option value="1">1 dia</option>
+        <option value="2" selected>2 dias</option>
+        <option value="3">3 dias</option>
+      </select>
+      <small>A NBR 5626:2020 pede reserva para pelo menos 24 h de consumo.</small>
+    </div>
+    <div class="campo">
+      <label for="incendio">Reserva de incêndio (L)</label>
+      <input type="text" autocomplete="off" id="incendio" value="0" min="0" step="any" inputmode="decimal">
+      <small>Só em prédios que exigem hidrantes; o volume vem da norma do Corpo de Bombeiros do estado.</small>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como calcular o volume do reservatório</h2>
+  <p class="formula">Consumo diário = pessoas × consumo por pessoa<br>Reserva = consumo diário × dias de reserva</p>
+  <p>Em casas, a reserva costuma ficar numa caixa d'água só. Em prédios com bomba de recalque, é comum dividir em <strong>60 % no reservatório inferior</strong> e <strong>40 % no superior</strong>. A reserva técnica de incêndio fica normalmente no superior e soma-se a esse volume.</p>
+  <h3>Consumo por pessoa</h3>
+  <p>A NBR 5626:2020 não traz tabela de consumo por pessoa. Os valores da lista são os típicos da bibliografia de instalações hidráulicas (como Macintyre e Creder) e variam com o padrão do imóvel e a região. Se a concessionária local ou o projeto indicarem outro valor, use-o no campo de consumo.</p>
+  <h3>Exemplo</h3>
+  <p>Casa com 4 pessoas, 150 L por pessoa e 2 dias de reserva: 4 × 150 = 600 L por dia; 600 × 2 = 1.200 L. Caixa indicada: 1.500 L.</p>
+  <h3>Questões de prova</h3>
+  <ul>
+    <li><strong>Material de aula da USP (moradia estudantil):</strong> 200 pessoas × 200 L × 2 dias = 80.000 L; inferior 48.000 L (60 %); superior 32.000 L + 20.000 L de incêndio = 52.000 L. A calculadora dá os mesmos valores com reserva de incêndio de 20.000 L;</li>
+    <li><strong>EAGS 2015 (Obras):</strong> 6 apartamentos com 7 pessoas, 200 L por pessoa, 2 dias e reserva de incêndio de 20 %: 16.800 L + 3.360 L = 20.160 L. A questão divide o total, já com o incêndio, em 2/5 no superior (8.064 L) e 3/5 no inferior (12.096 L). Na calculadora, informe 3.360 L de incêndio: o total é o mesmo, mas a reserva de incêndio vai inteira para o superior (10.080 L em cada um), que é a recomendação usual. Confira sempre qual divisão o enunciado ou o projeto pede.</li>
+  </ul>
+  <details><summary>Por que não guardar água para muitos dias?</summary><p>Água parada por muito tempo perde o cloro e pode ter a qualidade comprometida. A NBR 5626:2020 pede reserva para no mínimo 24 h de consumo e, para preservar a potabilidade, recomenda não passar de 3 dias de consumo quando não for possível calcular o volume máximo. Por isso a calculadora vai de 1 a 3 dias.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5626:2020. Validada com exercício da USP e questão da EAGS 2015.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Ferramenta de apoio para estudo e conferência. Não substitui o projeto hidráulico feito por profissional habilitado. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var uso = document.getElementById('uso');
+  uso.addEventListener('change', function () { if (uso.value !== '0') document.getElementById('consumo').value = uso.value; });
+  function calcular() {
+    var p = { pessoas: UI.num('pessoas'), consumo: UI.num('consumo'), dias: Number(UI.val('dias')), incendio: UI.num('incendio') || 0 };
+    if (!(p.pessoas > 0 && p.consumo > 0)) { UI.mostrar('<p>Informe pessoas e consumo.</p>', true); return; }
+    var r = Calc.reservatorio(p);
+    if (r.erro) { UI.mostrar('<p>' + r.erro + '</p>', true); return; }
+    UI.mostrar('<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Consumo diário', UI.fmt(r.diario, 0) + ' L') +
+      UI.numero('Reserva total', UI.fmt(r.totalComIncendio, 0) + ' L', true) +
+      UI.numero('Caixa única indicada', r.caixaUnica ? UI.fmt(r.caixaUnica, 0) + ' L' : 'Reservatório sob medida', true) +
+      '</div><p>Conta: ' + UI.fmt(p.pessoas, 0) + ' pessoa(s) × ' + UI.fmt(p.consumo, 0) + ' L por dia × ' + p.dias + ' dia(s)' + (p.incendio > 0 ? ' + ' + UI.fmt(p.incendio, 0) + ' L de incêndio' : '') + ' = ' + UI.fmt(r.totalComIncendio, 0) + ' L.</p>' +
+      '<p>Se dividir em dois reservatórios: <strong>inferior ' + UI.fmt(r.inferior, 0) + ' L</strong> e <strong>superior ' + UI.fmt(r.superior, 0) + ' L</strong>' +
+      (p.incendio > 0 ? ' (o superior já inclui ' + UI.fmt(p.incendio, 0) + ' L de incêndio)' : '') + '.</p>');
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>

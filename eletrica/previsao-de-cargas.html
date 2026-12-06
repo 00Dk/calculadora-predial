@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Previsão de Cargas Residencial: Tomadas e Iluminação (NBR 5410) | Calculadora Predial</title>
+<meta name="description" content="Calcule a quantidade mínima de tomadas e a potência de iluminação de cada cômodo pela NBR 5410. Some a carga instalada da casa ou apartamento.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/previsao-de-cargas.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Previsão de Cargas Residencial: Tomadas e Iluminação (NBR 5410) | Calculadora Predial">
+<meta property="og:description" content="Calcule a quantidade mínima de tomadas e a potência de iluminação de cada cômodo pela NBR 5410. Some a carga instalada da casa ou apartamento.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/previsao-de-cargas.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Previsão de cargas: tomadas e iluminação por cômodo</h1>
+<p class="intro">Liste os cômodos com as medidas. A calculadora aplica os mínimos da NBR 5410 para pontos de tomada (TUG) e potência de iluminação.</p>
+
+<form class="calculadora" id="form">
+  <div class="rolar">
+    <table class="entrada">
+      <thead><tr><th>Cômodo</th><th>Tipo</th><th class="num">Largura (m)</th><th class="num">Comprimento (m)</th><th></th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </div>
+  <p><button type="button" id="adicionar">+ Adicionar cômodo</button></p>
+  <div class="campo marcar">
+    <input type="checkbox" id="reduzir">
+    <label for="reduzir">Usar a regra opcional: com mais de 6 tomadas nas áreas molhadas, 600 VA só em 2 por cômodo</label>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Regras da NBR 5410:2004 usadas no cálculo (item 9.5.2)</h2>
+  <h3>Iluminação</h3>
+  <ul>
+    <li>Pelo menos um ponto de luz no teto de cada cômodo;</li>
+    <li>Área até 6 m²: no mínimo <strong>100 VA</strong>;</li>
+    <li>Área acima de 6 m²: <strong>100 VA</strong> para os primeiros 6 m² e mais <strong>60 VA</strong> para cada 4 m² inteiros a mais.</li>
+  </ul>
+  <h3>Quantidade de tomadas de uso geral (TUG)</h3>
+  <ul>
+    <li><strong>Banheiro:</strong> pelo menos 1 tomada perto do lavatório;</li>
+    <li><strong>Cozinha, copa, área de serviço e lavanderia:</strong> 1 tomada para cada 3,5 m de perímetro (ou fração); acima da bancada da pia, pelo menos 2 tomadas;</li>
+    <li><strong>Sala e dormitório:</strong> 1 tomada para cada 5 m de perímetro (ou fração), bem distribuídas;</li>
+    <li><strong>Varanda:</strong> pelo menos 1 tomada (pode ficar perto do acesso, se a varanda for pequena);</li>
+    <li><strong>Outros cômodos (hall, corredor, garagem…):</strong> 1 tomada se a área for até 6 m² (até 2,25 m², ela pode ficar do lado de fora, a até 0,80 m da porta); acima de 6 m², 1 para cada 5 m de perímetro.</li>
+  </ul>
+  <h3>Potência das tomadas</h3>
+  <ul>
+    <li>Banheiro, cozinha, copa, área de serviço e lavanderia: <strong>600 VA</strong> por tomada até 3 tomadas e <strong>100 VA</strong> nas demais, em cada cômodo;</li>
+    <li>Se esses cômodos somarem mais de 6 tomadas, a norma <em>admite</em> (não obriga) 600 VA só nas 2 primeiras de cada cômodo. A calculadora usa a regra de 3 tomadas, mais conservadora, como nos exemplos do Manual Elektro e do Guia Schneider; marque a opção acima para aplicar a regra de 2;</li>
+    <li>Demais cômodos: <strong>100 VA</strong> por tomada.</li>
+  </ul>
+  <h3>Exemplo (Guia Schneider Electric, casa de 1 dormitório)</h3>
+  <ul>
+    <li>Sala 4 × 4 m: iluminação 220 VA; perímetro 16 m → 4 tomadas, 400 VA;</li>
+    <li>Cozinha 3 × 4,25 m: iluminação 160 VA; perímetro 14,5 m → 5 tomadas, 3 × 600 + 2 × 100 = 2.000 VA;</li>
+    <li>Área de serviço 4 × 2 m: iluminação 100 VA; perímetro 12 m → 4 tomadas, 1.900 VA;</li>
+    <li>Banheiro 2 × 3 m: iluminação 100 VA; 1 tomada, 600 VA.</li>
+  </ul>
+  <p>A calculadora chega aos mesmos valores.</p>
+  <p>Forno, micro-ondas, ar-condicionado e outros aparelhos fixos entram como <strong>pontos de uso específico (TUE)</strong>, com a potência do próprio aparelho. Some-os ao total. Chuveiro e outros aquecedores elétricos de água são ligados direto no ponto, sem tomada (item 9.5.2.3).</p>
+
+  <h3>Depois: divisão em circuitos (item 9.5.3)</h3>
+  <ul>
+    <li>Iluminação e tomadas ficam, como regra, em circuitos separados;</li>
+    <li>Todo aparelho com corrente nominal acima de 10 A (chuveiro, torneira elétrica e outros aquecedores, por exemplo) tem circuito só dele;</li>
+    <li>As tomadas de cozinha, copa, área de serviço e lavanderia ficam em circuitos só para elas;</li>
+    <li>Em residências, a norma admite juntar iluminação e tomadas (fora as da cozinha e área de serviço) num circuito comum de até 16 A, desde que nem toda a iluminação e nem todas as tomadas fiquem nesse único circuito.</li>
+  </ul>
+  <p>Para cada circuito, use a <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a> e distribua as fases no <a href="quadro-de-cargas.html">quadro de cargas</a>.</p>
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Posso colocar mais tomadas do que o mínimo?</summary><p>Pode e geralmente deve. A norma fixa o mínimo. Pense em onde ficam a TV, o carregador, o micro-ondas e a geladeira.</p></details>
+  <details><summary>Esse total é a demanda para a concessionária?</summary><p>Não. É a carga instalada. A demanda leva fatores de demanda que mudam conforme a concessionária (por exemplo, as normas de ligação da Enel, Cemig, Light, Copel). Consulte a norma da sua região.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5410:2004 (item 9.5.2). Validada com os exemplos do Guia Schneider Electric e do Manual Elektro/Pirelli.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Ferramenta de apoio para estudo e conferência. Não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var TIPOS = { sala: 'Sala ou dormitório', cozinha: 'Cozinha, copa, área de serviço, lavanderia', banheiro: 'Banheiro', varanda: 'Varanda', outro: 'Outro (hall, corredor, garagem…)' };
+  var corpo = document.getElementById('linhas');
+
+  function adicionar(nome, tipo, larg, comp) {
+    var tr = document.createElement('tr');
+    var opcoes = Object.keys(TIPOS).map(function (k) { return '<option value="' + k + '"' + (k === tipo ? ' selected' : '') + '>' + TIPOS[k] + '</option>'; }).join('');
+    tr.innerHTML = '<td class="largo" data-rotulo="Cômodo"><input type="text" class="nome" value="' + UI.escapar(nome) + '" aria-label="Nome do cômodo"></td>' +
+      '<td class="largo" data-rotulo="Tipo"><select class="tipo" aria-label="Tipo">' + opcoes + '</select></td>' +
+      '<td data-rotulo="Largura (m)"><input type="text" autocomplete="off" class="larg" value="' + UI.escapar(larg) + '" min="0" step="any" inputmode="decimal" aria-label="Largura"></td>' +
+      '<td data-rotulo="Comprimento (m)"><input type="text" autocomplete="off" class="comp" value="' + UI.escapar(comp) + '" min="0" step="any" inputmode="decimal" aria-label="Comprimento"></td>' +
+      '<td><button type="button" class="remover" aria-label="Remover cômodo">✕</button></td>';
+    corpo.appendChild(tr);
+  }
+  corpo.addEventListener('click', function (e) {
+    if (e.target.classList.contains('remover')) { e.target.closest('tr').remove(); calcular(); }
+  });
+  document.getElementById('adicionar').addEventListener('click', function () { adicionar('Cômodo ' + (corpo.rows.length + 1), 'sala', 3, 3); calcular(); });
+
+  [['Sala', 'sala', 4, 3.5], ['Dormitório', 'sala', 3, 3], ['Cozinha', 'cozinha', 3, 3], ['Área de serviço', 'cozinha', 2, 1.5], ['Banheiro', 'banheiro', 2, 1.5], ['Corredor', 'outro', 1, 2]]
+    .forEach(function (c) { adicionar(c[0], c[1], c[2], c[3]); });
+
+  function calcular() {
+    var comodos = Array.prototype.map.call(corpo.rows, function (tr) {
+      return { nome: tr.querySelector('.nome').value, tipo: tr.querySelector('.tipo').value, largura: UI.num(tr.querySelector('.larg')), comprimento: UI.num(tr.querySelector('.comp')) };
+    });
+    var r = Calc.previsaoCargas(comodos, { reduzir: document.getElementById('reduzir').checked });
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+    var linhas = r.comodos.map(function (c) {
+      return '<tr><td>' + UI.escapar(c.nome) + '</td><td class="num">' + UI.fmt(c.area) + '</td><td class="num">' + UI.fmt(c.perimetro) + '</td><td class="num">' + c.iluminacao + '</td><td class="num">' + c.pontos + '</td><td class="num">' + c.tug + '</td></tr>';
+    }).join('');
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Iluminação', UI.fmt(r.iluminacao, 0) + ' VA') +
+      UI.numero('Tomadas (TUG)', UI.fmt(r.tug, 0) + ' VA') +
+      UI.numero('Pontos de tomada', r.pontos) +
+      UI.numero('Total (sem TUE)', UI.fmt(r.total, 0) + ' VA') +
+      '</div><div class="rolar"><table><thead><tr><th>Cômodo</th><th class="num">Área (m²)</th><th class="num">Perímetro (m)</th><th class="num">Iluminação (VA)</th><th class="num">Tomadas</th><th class="num">TUG (VA)</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+      (r.limite600 === 2 ? '<p><small>Regra opcional aplicada: as áreas molhadas somam ' + r.molhados + ' tomadas, então 600 VA só nas 2 primeiras de cada cômodo.</small></p>' : '');
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular, { linhas: { corpo: corpo, adicionar: adicionar } });
+})();
+</script>
+</body>
+</html>

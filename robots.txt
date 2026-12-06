@@ -1,0 +1,6 @@
+# Só vale com domínio próprio (no github.io o Google lê o robots.txt da raiz da conta).
+User-agent: *
+Disallow: /testes/
+Allow: /
+
+Sitemap: https://00dk.github.io/calculadora-predial/sitemap.xml

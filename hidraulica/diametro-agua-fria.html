@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Diâmetro de Tubulação de Água Fria (Método dos Pesos) | Calculadora Predial</title>
+<meta name="description" content="Dimensione o diâmetro do tubo de água fria pelo método dos pesos: soma dos pesos, vazão provável e velocidade em tubos de PVC soldável.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/hidraulica/diametro-agua-fria.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de Diâmetro de Tubulação de Água Fria (Método dos Pesos) | Calculadora Predial">
+<meta property="og:description" content="Dimensione o diâmetro do tubo de água fria pelo método dos pesos: soma dos pesos, vazão provável e velocidade em tubos de PVC soldável.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/hidraulica/diametro-agua-fria.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Hidráulica</nav>
+<h1>Diâmetro da tubulação de água fria</h1>
+<p class="intro">Informe as peças atendidas pelo trecho. A calculadora soma os pesos (método do Anexo A da NBR 5626:1998), calcula a vazão provável e indica o menor tubo de PVC soldável dentro da velocidade máxima.</p>
+
+<form class="calculadora" id="form">
+  <div class="rolar">
+    <table>
+      <thead><tr><th>Peça de utilização</th><th class="num">Peso</th><th class="num">Quantidade</th></tr></thead>
+      <tbody id="pecas"></tbody>
+    </table>
+  </div>
+  <div class="campos" style="margin-top:1rem">
+    <div class="campo">
+      <label for="vmax">Velocidade máxima (m/s)</label>
+      <select id="vmax">
+        <option value="ruido" selected>14 × √D, até 3 m/s – evita ruído (recomendado)</option>
+        <option value="3">3,0 m/s – limite da NBR 5626:1998</option>
+        <option value="2">2,0 m/s</option>
+        <option value="1.5">1,5 m/s</option>
+      </select>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Método dos pesos</h2>
+  <p>Nem todas as peças de uma casa são usadas ao mesmo tempo. O método dos pesos dá a cada peça um peso relativo e estima a <strong>vazão provável</strong> do trecho:</p>
+  <p class="formula">Q = 0,3 × √ΣP &nbsp;&nbsp;(Q em L/s)<br>v = Q ÷ A &nbsp;&nbsp;(A = área interna do tubo)</p>
+  <p>Num trecho que atende uma peça só, vale a vazão de projeto da própria peça (por exemplo, 1,7 L/s para a válvula de descarga).</p>
+  <p>Com a vazão, calcula-se a velocidade em cada diâmetro e escolhe-se o menor tubo que fica abaixo da velocidade máxima. A NBR 5626:1998 limitava a velocidade a 3 m/s. Para evitar ruído, a bibliografia (Creder) recomenda também v ≤ 14 × √D, com D, o diâmetro interno, em metros: cerca de 1,8 m/s no tubo de 20 mm.</p>
+  <h3>E a NBR 5626:2020?</h3>
+  <p>A edição atual (NBR 5626:2020, que substituiu a NBR 5626:1998 e a NBR 7198:1993) não traz mais a tabela de pesos: ela pede que a vazão de cada trecho seja calculada por um método reconhecido, empírico ou probabilístico, a critério do projetista. O método dos pesos continua sendo o método empírico mais usado no Brasil para edificações de uso comum (não serve para locais de uso intenso, como escolas, estádios e cinemas).</p>
+  <h3>Exemplo</h3>
+  <p>Banheiro (bacia com caixa acoplada 0,3 + chuveiro elétrico 0,1 + lavatório 0,3) e pia de cozinha (0,7): ΣP = 1,4. Q = 0,3 × √1,4 ≈ 0,35 L/s. No tubo de 20 mm (diâmetro interno 17 mm), v ≈ 1,56 m/s.</p>
+  <h3>Conferência com um projeto publicado</h3>
+  <p>No artigo da Revista Eletrônica de Engenharia Civil (REEC, 2022), o trecho que leva água à cozinha e à lavanderia (pia, tanque e máquina de lavar roupa) soma ΣP = 0,7 + 0,7 + 1,0 = 2,4 e tem vazão de 0,3 × √2,4 ≈ 0,46 L/s. O ramal com bacia, ducha e lavatório soma 1,0 e dá 0,30 L/s. A calculadora chega às mesmas vazões. No projeto, os diâmetros finais ficaram maiores que o mínimo pela velocidade, porque também foram conferidas a perda de carga e a pressão em cada ponto. Esta calculadora não faz essa conferência.</p>
+  <h3>Cuidados</h3>
+  <ul>
+    <li>Válvula de descarga tem peso alto (32) e exige tubo maior; o fabricante da válvula indica o diâmetro e a pressão mínima;</li>
+    <li>Este cálculo não verifica a perda de carga nem a pressão disponível em cada ponto, que também fazem parte do projeto;</li>
+    <li>Diâmetros internos de referência para PVC soldável; outros materiais (PPR, PEX, cobre) têm diâmetros internos diferentes.</li>
+  </ul>
+  <h3>Normas relacionadas</h3>
+  <ul>
+    <li><strong>NBR 5648</strong> (tubos e conexões de PVC-U soldável para água fria): define o diâmetro externo e a espessura de parede. O diâmetro interno usado aqui é o externo menos duas espessuras, igual à ficha técnica do fabricante;</li>
+    <li>O PVC soldável marrom é só para <strong>água fria</strong>: pressão de serviço de 750 kPa (75 m.c.a.) a 20 °C, que cai com o calor, e uso até 45 °C. Para água quente use CPVC, PPR ou PEX, conforme a NBR 5626:2020 e o fabricante;</li>
+    <li>A pressão e a vazão na entrada do imóvel dependem da concessionária de água e esgoto da sua cidade.</li>
+  </ul>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5626:1998 (Anexo A), NBR 5626:2020 e NBR 5648. Validada com TCC da UFPB e projeto publicado na revista REEC.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Ferramenta de apoio para estudo e conferência. Não substitui o projeto hidráulico feito por profissional habilitado. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var inicial = { bacia_caixa: 1, chuveiro_eletrico: 1, lavatorio: 1, pia: 1 };
+  var corpo = document.getElementById('pecas');
+  Object.keys(Calc.PESOS).forEach(function (k) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + Calc.PESOS[k].nome + '</td><td class="num">' + UI.fmt(Calc.PESOS[k].peso, 1) + '</td>' +
+      '<td><input type="text" autocomplete="off" data-peca="' + k + '" value="' + (inicial[k] || 0) + '" min="0" step="1" inputmode="numeric" aria-label="Quantidade de ' + Calc.PESOS[k].nome + '"></td>';
+    corpo.appendChild(tr);
+  });
+  function calcular() {
+    var qtd = {};
+    corpo.querySelectorAll('input[data-peca]').forEach(function (i) { qtd[i.dataset.peca] = UI.num(i) || 0; });
+    var vm = UI.val('vmax'); var r = Calc.aguaFria(qtd, vm === 'ruido' ? 'ruido' : Number(vm));
+    if (r.erro) { UI.mostrar('<p>' + r.erro + '</p>', true); return; }
+    if (!r.somaPesos) { UI.mostrar('<p>Informe pelo menos uma peça.</p>', true); return; }
+    var linhas = r.tubos.map(function (t) {
+      return '<tr' + (r.tubo && t.dn === r.tubo.dn ? ' class="escolhido"' : '') + '><td>DN ' + t.dn + ' (' + t.pol + ')</td><td class="num">' + UI.fmt(t.di, 1) + '</td><td class="num">' + UI.fmt(t.velocidade, 2) + '</td><td class="num">' + UI.fmt(t.limite, 2) + '</td><td>' + (t.atende ? UI.selo('ok', 'atende') : UI.selo('erro', 'acima')) + '</td></tr>';
+    }).join('');
+    UI.mostrar('<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Soma dos pesos', UI.fmt(r.somaPesos, 1)) +
+      UI.numero(r.pecaUnica ? 'Vazão de projeto da peça' : 'Vazão provável', UI.fmt(r.vazao, 2) + ' L/s', true) +
+      UI.numero('Tubo indicado', r.tubo ? 'DN ' + r.tubo.dn + ' (' + r.tubo.pol + ')' : 'Acima de DN 110', true) +
+      '</div><div class="rolar"><table><thead><tr><th>Tubo PVC soldável</th><th class="num">Ø interno (mm)</th><th class="num">Velocidade (m/s)</th><th class="num">Limite (m/s)</th><th></th></tr></thead><tbody>' + linhas + '</tbody></table></div>');
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>
