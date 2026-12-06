@@ -52,6 +52,16 @@ Antes de publicar, vale conferir cada calculadora com um caso conhecido da obra.
 
 Se achar algo errado, peça a correção ao Claude: ele ajusta a conta e o teste junto.
 
+## Padrão para toda calculadora ou função nova (decisão de 06/12/2026)
+
+Nada novo vai para o site antes de cumprir tudo isto:
+
+1. **Testes** em `testes/index.html`: casos calculados à mão, exemplos resolvidos de fontes reais (apostilas de universidade, manuais de fabricante, questões de prova, órgãos oficiais) e tentativas de quebrar (texto, vazio, negativo, valor absurdo, "4.400", "2,5", link alterado com código). Todos passando.
+2. **Norma e fontes:** conferência com a norma vigente e fontes pesquisadas, registradas numa seção própria da `CONFERENCIA.md`. Nada de norma inventada; o que a calculadora não confere fica avisado na página.
+3. **Design:** só as classes que já existem no `css/estilo.css` (sem CSS novo nem `style=`), com os números principais em `UI.numero(..., true)`. Conferido no celular e no computador.
+4. **Página completa:** explicação da fórmula, exemplo resolvido, perguntas frequentes, "Outras calculadoras", aviso, data da conferência, card na página inicial e `sitemap.xml`.
+5. **Envio** (push) só com o seu OK.
+
 ## Plano de evolução para ganhar dinheiro (revisto em 06/12/2026)
 
 ### Como o dinheiro entra

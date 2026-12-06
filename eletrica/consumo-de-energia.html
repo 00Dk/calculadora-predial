@@ -172,7 +172,7 @@
       UI.numero('Consumo no mês', UI.fmt(r.kwh, 1) + ' kWh', true) +
       (comTarifa
         ? UI.numero('Custo no mês', reais(r.custo), true) + UI.numero('Em 12 meses', reais(r.custoAno)) + UI.numero('Média por dia', UI.fmt(r.kwh / 30, 2) + ' kWh')
-        : UI.numero('Custo no mês', 'Digite a tarifa', true) + UI.numero('Média por dia', UI.fmt(r.kwh / 30, 2) + ' kWh')) +
+        : UI.numero('Custo no mês', 'Digite a tarifa') + UI.numero('Média por dia', UI.fmt(r.kwh / 30, 2) + ' kWh')) +
       '</div><div class="rolar"><table><thead><tr><th>Aparelho</th><th class="num">kWh/mês</th><th class="num">Parte do total</th>' + (comTarifa ? '<th class="num">R$/mês</th>' : '') + '</tr></thead><tbody>' + linhas + '</tbody></table></div>' +
       '<p>Conta: soma de (quantidade × W × horas × dias) ÷ 1.000 = ' + UI.fmt(r.kwh, 1) + ' kWh' +
       (comTarifa ? '; ' + UI.fmt(r.kwh, 1) + ' kWh × R$ ' + Number(r.tarifa).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 5 }) + ' = ' + reais(r.custo) + '.' : '. Digite a tarifa da sua conta para ver o custo.') + '</p>' +
