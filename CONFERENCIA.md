@@ -171,6 +171,45 @@ Validação (cada exemplo virou teste em `testes/index.html`; 24 testes de consu
 
 Rever os valores das bandeiras quando a ANEEL mudar (a página da ANEEL mostra a data da última modificação).
 
+## Perda de carga e pressão na água fria – 06/12/2026
+
+Página `hidraulica/perda-de-carga.html`, função `Calc.perdaDeCarga` (reaproveita `TUBOS_PVC`, `velocidade` e `limiteVelocidade` da calculadora de diâmetro).
+
+Fontes desta seção (consultadas em 06/12/2026):
+
+- [N20] ABNT NBR 5626:2020, segunda edição, 29/06/2020, itens 6.8 e 6.9 (cópia do texto publicada em normadedesempenho.com.br): https://normadedesempenho.com.br/wp-content/uploads/2022/10/NBR-5626-2020.pdf
+- [T] UFPB, TCC Igor Melo Vidal, 2024: equação (1), Tabela 4, Figura 5 (tabela da Tigre) e Apêndices A, E e H (dimensionamento completo, trecho por trecho): https://repositorio.ufpb.br/jspui/bitstream/123456789/35984/1/2024_1_TCC_Igor_Melo_Vidal.pdf
+- [TG] Tigre, *Manual Técnico* (5ª ed., 2013), tabela "Perdas de carga localizadas – sua equivalência em metros de tubulação de PVC rígido", lida na Figura 5 de [T] (fonte: Tigre, 2016): https://tigrecombr-prod.s3.amazonaws.com/default/files/2019-08/Tigre_Manual+Tecnico.pdf
+- [SZ] Prof. Suzuki, *Unidade Web*, aula 4: cálculo da perda de carga e da pressão dinâmica: https://www.suzuki.arq.br/unidadeweb/aula%204/aula4.htm
+
+| Item | Resultado | Fonte |
+|---|---|---|
+| Fair-Whipple-Hsiao para tubo liso (PVC, cobre): J = 8,69 × 10⁵ × Q^1,75 × D^-4,75 (m/m, L/s, mm) | Confere; é a mesma fórmula de Q = 55,934 × J^0,571 × D^2,714 (SI), e há teste disso. Alguns materiais escrevem 0,000859 em vez de 0,000869 (cerca de 1 % abaixo): o site segue a constante de [T] | [T] p. 23 |
+| A fórmula é da NBR 5626:1998 (Anexo A); a de 2020 não traz a fórmula | O site diz "a NBR 5626:1998 trazia a fórmula". Ela continua sendo usada na bibliografia e em [T] | [T], [N20] |
+| Comprimentos equivalentes, 16 peças × 9 diâmetros (DN 20 a 110) | Confere, 144 de 144 (teste compara cada valor) | [TG] via [T] p. 23 |
+| Pressão dinâmica no ponto de utilização: a necessária para a vazão de projeto e, em qualquer caso, pelo menos 10 kPa (1 mca) | Confere (6.9.1 e 6.9.2). A edição de 1998 aceitava 5 kPa na caixa de descarga; o texto de 2020 não traz essa exceção, e o site avisa | [N20] p. 22 |
+| Pressão dinâmica em qualquer ponto da rede ≥ 5 kPa (0,5 mca), exceto trechos verticais da saída do reservatório elevado para o barrilete | Confere (6.9.3 e 6.9.4) | [N20] p. 22 |
+| Pressão estática nos pontos de utilização ≤ 400 kPa (40 mca) | Confere (6.9.5) | [N20] p. 22 |
+| Velocidade | **A edição de 2020 não fixa número**: pede limitar a velocidade contra ruído (NBR 10152) e golpe de aríete (6.8.1 e 6.8.3). Os 3 m/s aparecem só na nota do 6.8.3 ("limita a magnitude dos picos"). O site avisa acima de 3 m/s e acima de 14√D (Creder), sem tratar como erro | [N20] p. 21 |
+| 10 kPa = 1 mca | A norma arredonda; a calculadora compara em mca e mostra kPa com 1 mca = 9,80665 kPa | [N20] |
+| Registro de pressão do chuveiro lançado como registro de globo | Prática da bibliografia ([SZ] usa 11,40 m na coluna ¾"); o site diz isso no exemplo | [SZ] |
+| Sobrepressão transitória de até 200 kPa | Não conferida no texto; a calculadora não usa | – |
+
+Validação (cada exemplo virou teste em `testes/index.html`; 32 testes de perda de carga, 166 no total, todos passando):
+
+| Exemplo usado | Resultado |
+|---|---|
+| Contas à mão: J(0,3 L/s; 17 mm) = 0,1511 m/m; escala Q^1,75 e D^-4,75; exemplo da página (chuveiro 0,2 L/s, 6 m, 5 peças, 2,5 m): DN 20 → perda 1,72 mca e 0,78 mca no ponto (não atende); DN 25 → 0,57 e 1,93 mca | Iguais |
+| [T] Apêndice H, coluna AB (1,65 L/s, DN 40, Lt 8,30 m, desce 6,8 m) | J 0,094; perda 0,78; pressão 6,02 mca: iguais |
+| [T] coluna KL (1,25 L/s, DN 32, 3,30 m, 8,55 mca + 2,4 m) | Perda 0,59; pressão 10,36 mca (TCC 10,37, arredondamento) |
+| [T] ramal (0,32 L/s; 5,05 m), ponto (0,12 L/s; 6,50 m) e chuveiro (0,09 L/s; 15,10 m) | Iguais: 3,17 / 2,67 / 0,99 mca. O chuveiro fica abaixo de 1 mca nos dois |
+| [T] ramal AB com hidrômetro (0,50 L/s, DN 25, 13,97 m) | Tubo 1,66 mca + hidrômetro 1,32 mca = 2,98 mca, pressão 2,02: iguais. A calculadora não inclui o hidrômetro e avisa |
+| [SZ] banheiro com Ø 20 mm, coluna ¾" da tabela | Comprimentos equivalentes iguais (2,60 e 16,20 m). J a até 5 % do ábaco; perda total 0,90 mca (aula 0,93); chuveiro sem pressão nos dois (−0,15 e −0,18 mca) |
+| Tentativas de quebrar: vazão zero, negativa, texto ou infinita; DN que não existe; Ø interno maior que o externo; comprimento negativo; desnível vazio ou acima de 500 m; conexão quebrada (1,5) ou negativa; "0,2" e "2,5" | Erro com o campo ou a peça, ou leitura certa |
+| Link alterado (o teste abre a página de verdade): exemplo em DN 25 abre preenchido (0,57 e 1,93 mca); ponto acima da caixa avisa que a água não chega; código na vazão, DN "xyz", comprimento negativo e joelho quebrado | Valores certos; campos errados ficam vermelhos; DN volta ao padrão; o código não roda |
+
+Falta: um exemplo resolvido de fabricante com o resultado final (o Manual Técnico da Tigre tem mais de 10 MB e não abriu para leitura). A tabela da Tigre foi conferida pela imagem reproduzida em [T].
+
 ## O que ainda depende do texto oficial
 
 - Comparar com o texto oficial das normas (empresas e bibliotecas de universidades costumam ter a coleção ABNT): itens marcados como "fonte secundária".
