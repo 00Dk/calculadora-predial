@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Eletroduto: Tamanho pela Taxa de Ocupação (NBR 5410) | Calculadora Predial</title>
+<meta name="description" content="Descubra o tamanho do eletroduto (½&quot;, ¾&quot;, 1&quot;…) pelos cabos que passam nele: taxa de ocupação de 53 %, 31 % e 40 % da NBR 5410, roscável ou corrugado. Grátis.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/eletroduto.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de Eletroduto: Tamanho pela Taxa de Ocupação (NBR 5410) | Calculadora Predial">
+<meta property="og:description" content="Descubra o tamanho do eletroduto (½&quot;, ¾&quot;, 1&quot;…) pelos cabos que passam nele: taxa de ocupação de 53 %, 31 % e 40 % da NBR 5410, roscável ou corrugado. Grátis.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/eletroduto.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Eletroduto: tamanho pela taxa de ocupação</h1>
+<p class="intro">Liste os cabos que passam juntos no mesmo eletroduto. A calculadora soma a área de cada um e indica o menor eletroduto que respeita a taxa de ocupação da NBR 5410.</p>
+
+<form class="calculadora" id="form">
+  <div class="rolar">
+    <table class="entrada">
+      <thead><tr><th class="num">Qtd.</th><th>Tipo de cabo</th><th class="num">Seção (mm²)</th><th class="num">Diâmetro externo (mm)</th><th></th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </div>
+  <p><button type="button" id="adicionar">+ Adicionar cabos</button></p>
+  <p><small>Conte fase, neutro, retorno e terra de todos os circuitos que passam no trecho. Diâmetro externo vazio: usa o do catálogo (veja abaixo). Se o seu cabo for de outra marca, digite o diâmetro do catálogo dele.</small></p>
+  <div class="campos">
+    <div class="campo">
+      <label for="tipoEletroduto">Eletroduto</label>
+      <select id="tipoEletroduto">
+        <option value="roscavel">PVC rígido roscável (½" a 4")</option>
+        <option value="corrugado">Corrugado flexível amarelo (20, 25 e 32)</option>
+        <option value="reforcado">Corrugado flexível reforçado, laranja (20, 25 e 32)</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="folga">Folga para cabos futuros (%)</label>
+      <input type="text" autocomplete="off" id="folga" value="0" min="0" max="100" step="any" inputmode="decimal">
+      <small>Não é exigência da norma. Apostilas sugerem 30 a 40 % de área a mais.</small>
+    </div>
+    <div class="campo">
+      <label for="comprimento">Comprimento do trecho entre caixas (m)</label>
+      <input type="text" autocomplete="off" id="comprimento" value="" placeholder="opcional" min="0" step="any" inputmode="decimal">
+      <small>Vazio: não confere o comprimento.</small>
+    </div>
+    <div class="campo">
+      <label for="curvas">Curvas de 90° no trecho</label>
+      <input type="text" autocomplete="off" id="curvas" value="0" min="0" max="20" step="1" inputmode="numeric">
+    </div>
+    <div class="campo">
+      <label for="local">Onde fica o trecho</label>
+      <select id="local">
+        <option value="interno">Dentro da edificação (até 15 m)</option>
+        <option value="externo">Fora da edificação (até 30 m)</option>
+      </select>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como o cálculo é feito</h2>
+  <p>A NBR 5410:2004, no item 6.2.11.1.6, pede que os cabos possam ser puxados e retirados com facilidade. Para isso, a <strong>taxa de ocupação</strong> (soma das áreas dos cabos, pelo diâmetro externo, dividida pela área útil do eletroduto, pelo diâmetro interno) não pode passar de:</p>
+  <ul>
+    <li><strong>53 %</strong> com um cabo;</li>
+    <li><strong>31 %</strong> com dois cabos;</li>
+    <li><strong>40 %</strong> com três ou mais cabos.</li>
+  </ul>
+  <p class="formula">Área de cada cabo = π × D² ÷ 4 &nbsp;&nbsp;(D = diâmetro externo)<br>Taxa de ocupação = soma das áreas dos cabos ÷ (π × Di² ÷ 4) × 100 &nbsp;&nbsp;(Di = diâmetro interno do eletroduto)</p>
+  <p>A calculadora testa os eletrodutos do menor para o maior e indica o primeiro que fica dentro do limite. Com dois cabos o limite é o mais apertado (31 %): dois cabos de 4 mm² de 0,6/1 kV (6,5 mm de diâmetro) somam 66,4 mm² e já não cabem no roscável de ½", que aceita 65,5 mm² com 31 %; vão para ¾".</p>
+
+  <h3>Exemplo resolvido (apostila da UDESC)</h3>
+  <p>Trecho com 3 cabos de 1,5 mm², 2 de 2,5 mm² e 3 de 4 mm². A apostila de projeto residencial da UDESC (Prof. Marcos Fergütz, 2026) usa áreas de 6,6, 9,6 e 12,6 mm²: 3 × 6,6 + 2 × 9,6 + 3 × 12,6 = 76,8 mm². São 8 cabos, então o limite é 40 %. O eletroduto de ½" (DN 20) tem área útil de 81,4 mm² a 40 % na tabela da apostila: serve. Com a folga de 30 % que a apostila sugere, 1,3 × 76,8 = 99,8 mm², e passa para ¾" (DN 25).</p>
+  <p>Na calculadora, com cabo flexível de 750 V (Cobrecom Flexicom: 2,8, 3,45 e 3,9 mm de diâmetro externo), a soma dá 73,0 mm². O roscável de ½" da Tigre tem 16,4 mm de diâmetro interno: área útil de 211,2 mm², ocupação de 34,6 %, abaixo de 40 %. O resultado é o mesmo da apostila: ½" sem folga e ¾" com 30 % de folga. Esse é o exemplo que abre na calculadora.</p>
+
+  <h3>Outras regras do item 6.2.11.1 da NBR 5410</h3>
+  <ul>
+    <li><strong>Comprimento sem caixa:</strong> trecho reto contínuo, sem caixa de passagem ou equipamento no meio, de até 15 m dentro da edificação e 30 m fora. Cada curva de 90° tira 3 m desse limite;</li>
+    <li><strong>Curvas:</strong> no máximo 3 curvas de 90° (ou o equivalente, até 270°) entre duas caixas, entre a caixa e a ponta do eletroduto ou entre as duas pontas;</li>
+    <li><strong>Trecho que passa por área inacessível</strong> (onde não dá para pôr caixa): a norma admite um trecho mais longo, usando um eletroduto um tamanho acima para cada 6 m, ou fração, a mais. Exemplo da UDESC: trecho de 23 m dentro da edificação, 8 m acima dos 15 m, dois tamanhos acima: de 25 mm para 40 mm;</li>
+    <li>Só produtos vendidos como eletroduto, não propagantes de chama (mangueira não vale). Dentro do eletroduto, só condutores isolados ou cabos unipolares ou multipolares; condutor nu só o de aterramento, sozinho em eletroduto isolante;</li>
+    <li>Curvas feitas dobrando o eletroduto não podem reduzir o diâmetro interno.</li>
+  </ul>
+
+  <h3>De onde vêm os diâmetros</h3>
+  <ul>
+    <li><strong>Cabos isolados 750 V flexíveis:</strong> Cobrecom, cabo Flexicom 450/750 V (catálogo de 2026, p. 16);</li>
+    <li><strong>Cabos isolados 750 V rígidos:</strong> Cobrecom, fio Plasticom de 1,5 a 4 mm² e cabo Plasticom de 6 mm² em diante (catálogo de 2026, p. 15). Em 6 e 10 mm² existe também o fio, um pouco mais fino: a calculadora usa o cabo, do lado seguro;</li>
+    <li><strong>Cabos 0,6/1 kV flexíveis:</strong> Prysmian, Sintenax Flex 0,6/1 kV unipolar (folheto LV_006, p. 4);</li>
+    <li><strong>Cabos 0,6/1 kV rígidos:</strong> Cobrecom, Gteprom Rígido HEPR 0,6/1 kV (catálogo de 2026, p. 17), que só existe a partir de 6 mm²;</li>
+    <li><strong>Eletroduto roscável:</strong> Tigre, ficha técnica do eletroduto de PVC rígido roscável (out/2013, p. 1), NBR 15465. Diâmetros internos de 16,4 mm (½") a 103,1 mm (4");</li>
+    <li><strong>Eletroduto corrugado:</strong> Tigre, fichas do Tigreflex amarelo (jul/2025, p. 3: 15,0, 19,5 e 25,7 mm) e do Tigreflex Reforçado laranja (2025, rev. 5, p. 3: 14,6, 18,6 e 25,4 mm).</li>
+  </ul>
+  <p>O diâmetro externo muda de uma marca para outra: o cabo flexível de 0,6/1 kV de 4 mm², por exemplo, tem 6,5 mm na Prysmian (isolação de PVC) e 5,7 mm no Gteprom Flex da Cobrecom (isolação HEPR). Se usar outro cabo, digite o diâmetro do catálogo dele na coluna "Diâmetro externo".</p>
+
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Conto o fio terra e o neutro?</summary><p>Sim. Entram todos os condutores que passam no trecho: fases, neutros, retornos e terra, de todos os circuitos. A taxa de ocupação é sobre o espaço físico, não sobre a corrente. Para a capacidade de corrente (agrupamento), o que conta são os condutores carregados: veja a <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a>.</p></details>
+  <details><summary>Por que dois cabos têm limite menor que três?</summary><p>Com dois cabos lado a lado, eles ocupam quase o diâmetro inteiro em uma direção e podem travar na curva. Com três ou mais, eles se acomodam melhor. Por isso a norma usa 31 % para dois e 40 % para três ou mais.</p></details>
+  <details><summary>E cabo multipolar (vários condutores numa capa só)?</summary><p>Um cabo multipolar conta como um cabo, com o diâmetro externo da capa. Escolha qualquer tipo e digite o diâmetro do catálogo do seu cabo na coluna "Diâmetro externo".</p></details>
+  <details><summary>Eletroduto em polegadas ou em milímetros?</summary><p>O roscável é vendido pela rosca, em polegadas (½", ¾", 1"…), e o diâmetro nominal (DN) em milímetros corresponde: ½" = DN 20, ¾" = DN 25, 1" = DN 32, 1¼" = DN 40, 1½" = DN 50, 2" = DN 60, 2½" = DN 75, 3" = DN 85 e 4" = DN 110. O corrugado é vendido pelo DN (20, 25 e 32). Nenhum dos dois números é o diâmetro interno: é ele que entra na conta.</p></details>
+  <details><summary>Corrugado amarelo ou laranja?</summary><p>O amarelo (Tigreflex) é para embutir em alvenaria, drywall e situações sem esforço mecânico grande (até 320 N/5 cm, pela ficha). O reforçado laranja aguenta mais (indicado para laje) e tem parede mais grossa: o diâmetro interno é um pouco menor, então às vezes pede o tamanho de cima.</p></details>
+  <details><summary>A folga é obrigatória?</summary><p>Não. A norma pede só a taxa de ocupação. A folga é boa prática de projeto para quem pode acrescentar circuitos depois: a apostila da UDESC sugere multiplicar a área por 1,3 a 1,4 (folga de 30 a 40 %).</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5410:2004 (item 6.2.11.1, taxa de ocupação no 6.2.11.1.6), NBR 15465:2020 (eletrodutos plásticos) e catálogos Cobrecom (2026), Prysmian (Sintenax Flex) e Tigre (roscável e Tigreflex). Validada com a apostila de projeto residencial da UDESC (2026) e a tabela de eletrodutos do Manual Elektro/Pirelli.</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Considera cabos de cobre unipolares e eletrodutos de PVC com os diâmetros dos catálogos citados. Outras marcas têm diâmetros um pouco diferentes: na dúvida, digite o diâmetro do catálogo do seu cabo. Não confere eletroduto metálico, eletrocalha, perfilado nem eletroduto enterrado de PEAD. Ferramenta de apoio para estudo e conferência: não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var corpo = document.getElementById('linhas');
+  var TIPOS = Calc.CABOS_ELETRODUTO;
+
+  function mm2(s) { return UI.fmt(s, s % 1 ? 1 : 0); }
+  function mm(d) { return UI.fmt(d, d * 10 % 1 ? 2 : 1); }
+
+  // Preenche as seções que o catálogo tem para o tipo escolhido, mantendo a escolhida se existir
+  function preencherSecoes(selTipo, selSecao, valor) {
+    var d = TIPOS[selTipo.value].d;
+    selSecao.innerHTML = '';
+    Calc.SECOES_ELETRODUTO.forEach(function (s) {
+      if (d[s] == null) return;
+      var o = document.createElement('option'); o.value = String(s); o.textContent = mm2(s);
+      selSecao.appendChild(o);
+    });
+    selSecao.value = valor;
+    if (selSecao.selectedIndex < 0) selSecao.value = d[2.5] != null ? '2.5' : '6';
+  }
+
+  function adicionar(qtd, tipo, secao, diametro) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td data-rotulo="Qtd."><input type="text" autocomplete="off" class="qtd" value="' + UI.escapar(qtd) + '" min="0" max="1000" step="1" inputmode="numeric" aria-label="Quantidade de cabos"></td>' +
+      '<td class="largo" data-rotulo="Tipo de cabo"><select class="tipo" aria-label="Tipo de cabo"></select></td>' +
+      '<td data-rotulo="Seção (mm²)"><select class="secao" aria-label="Seção (mm²)"></select></td>' +
+      '<td data-rotulo="Diâmetro externo (mm)"><input type="text" autocomplete="off" class="diametro" value="' + UI.escapar(diametro || '') + '" placeholder="catálogo" min="0" max="100" step="any" inputmode="decimal" aria-label="Diâmetro externo (mm)"></td>' +
+      '<td><button type="button" class="remover" aria-label="Remover cabos">✕</button></td>';
+    var selTipo = tr.querySelector('.tipo'), selSecao = tr.querySelector('.secao');
+    Object.keys(TIPOS).forEach(function (k) {
+      var o = document.createElement('option'); o.value = k; o.textContent = TIPOS[k].curto; selTipo.appendChild(o);
+    });
+    selTipo.value = tipo;
+    if (selTipo.selectedIndex < 0) selTipo.value = '750flex';
+    preencherSecoes(selTipo, selSecao, String(secao));
+    selTipo.addEventListener('change', function () { preencherSecoes(selTipo, selSecao, selSecao.value); });
+    corpo.appendChild(tr);
+  }
+  corpo.addEventListener('click', function (e) {
+    if (e.target.classList.contains('remover')) { e.target.closest('tr').remove(); calcular(); }
+  });
+  document.getElementById('adicionar').addEventListener('click', function () { adicionar('3', '750flex', '2.5', ''); calcular(); });
+
+  // Exemplo da apostila da UDESC: 3 × 1,5 + 2 × 2,5 + 3 × 4 mm²
+  [['3', '750flex', '1.5', ''], ['2', '750flex', '2.5', ''], ['3', '750flex', '4', '']].forEach(function (l) { adicionar.apply(null, l); });
+
+  function nomeTubo(t, tipo) { return tipo === 'roscavel' ? t.pol + ' (DN ' + t.dn + ')' : 'DN ' + t.dn + ' (' + t.pol + ')'; }
+
+  function calcular() {
+    var cabos = Array.prototype.map.call(corpo.rows, function (tr) {
+      return { quantidade: UI.num(tr.querySelector('.qtd')), tipo: tr.querySelector('.tipo').value, secao: Number(tr.querySelector('.secao').value), diametro: UI.num(tr.querySelector('.diametro')) };
+    });
+    var tipoEl = UI.val('tipoEletroduto');
+    var r = Calc.eletroduto(cabos, { eletroduto: tipoEl, folga: UI.num('folga'), comprimento: UI.num('comprimento'), curvas: UI.num('curvas'), local: UI.val('local') });
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+    var el = Calc.ELETRODUTOS[tipoEl], t = r.tubo, comFolga = r.folga > 0;
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Eletroduto', t ? nomeTubo(t, tipoEl) : 'Nenhum serve', true) +
+      UI.numero('Ocupação', t ? UI.fmt(t.ocupacao, 1) + ' %<br><small>máximo ' + r.taxaMaxima + ' %</small>' : '–', true) +
+      UI.numero('Cabos no trecho', String(r.quantidade)) +
+      UI.numero('Área dos cabos', UI.fmt(r.areaCabos, 1) + ' mm²' + (comFolga ? '<br><small>' + UI.fmt(r.areaExigida, 1) + ' mm² com a folga</small>' : '')) +
+      '</div>';
+    if (!t) {
+      html += '<p>' + UI.selo('erro', 'Não cabe') + ' Nem o maior eletroduto desta linha (' + UI.escapar(el.nome) + ', ' + nomeTubo(el.lista[el.lista.length - 1], tipoEl) + ') comporta esses cabos com ' + r.taxaMaxima + ' % de ocupação' + (comFolga ? ' e a folga pedida' : '') + '. Divida os circuitos em dois eletrodutos' + (tipoEl !== 'roscavel' ? ' ou use o roscável, que vai até 4"' : '') + '.</p>';
+    } else {
+      html += '<p>' + UI.selo('ok', 'Atende') + ' Com ' + r.quantidade + (r.quantidade === 1 ? ' cabo' : ' cabos') + ', a NBR 5410 (6.2.11.1.6) admite até <strong>' + r.taxaMaxima + ' %</strong> de ocupação. O eletroduto de ' + nomeTubo(t, tipoEl) + ' (' + UI.escapar(el.nome) + ') tem ' + UI.fmt(t.di, 1) + ' mm de diâmetro interno e fica com ' + UI.fmt(t.ocupacao, 1) + ' %' + (comFolga ? ' (' + UI.fmt(t.ocupacaoComFolga, 1) + ' % contando a folga)' : '') + '.</p>';
+    }
+    // Trecho entre caixas
+    var tr = r.trecho;
+    if (tr.curvasDemais) html += '<p>' + UI.selo('erro', 'Curvas demais') + ' A NBR 5410 admite no máximo 3 curvas de 90° (até 270° no total) entre duas caixas. Ponha uma caixa de passagem no meio do trecho.</p>';
+    if (tr.conferido) {
+      if (!tr.excede) html += '<p>' + UI.selo('ok', 'Comprimento') + ' Trecho de ' + UI.fmt(tr.comprimento, 1) + ' m: dentro do limite de ' + UI.fmt(tr.limite, 0) + ' m (' + (tr.local === 'externo' ? '30' : '15') + ' m ' + (tr.local === 'externo' ? 'fora' : 'dentro') + ' da edificação' + (tr.curvas ? ', menos 3 m por curva de 90°' : '') + ').</p>';
+      else if (tr.curvasDemais) html += '<p>' + UI.selo('alerta', 'Trecho longo') + ' O trecho de ' + UI.fmt(tr.comprimento, 1) + ' m também passa do limite de ' + UI.fmt(tr.limite, 0) + ' m. Divida o trecho com caixas de passagem.</p>';
+      else html += '<p>' + UI.selo('alerta', 'Trecho longo') + ' O trecho de ' + UI.fmt(tr.comprimento, 1) + ' m passa ' + UI.fmt(tr.excesso, 1) + ' m do limite de ' + UI.fmt(tr.limite, 0) + ' m. Ponha uma caixa de passagem. Só se o trecho passar por área inacessível, onde não dá para ter caixa, a norma admite seguir com um eletroduto ' + tr.tamanhosAcima + (tr.tamanhosAcima === 1 ? ' tamanho' : ' tamanhos') + ' acima (um para cada 6 m ou fração)' +
+        (t ? (tr.tuboAreaInacessivel ? ': <strong>' + nomeTubo(tr.tuboAreaInacessivel, tipoEl) + '</strong>.' : ', e esta linha de eletroduto não tem tamanho para isso.') : '.') + '</p>';
+    } else {
+      html += '<p><small>Comprimento do trecho não conferido. Limite da NBR 5410 sem caixa de passagem: ' + UI.fmt(tr.limite, 0) + ' m ' + (tr.local === 'externo' ? 'fora' : 'dentro') + ' da edificação' + (tr.curvas ? ' com ' + tr.curvas + (tr.curvas === 1 ? ' curva' : ' curvas') + ' de 90°' : ' em linha reta (menos 3 m por curva de 90°)') + '.</small></p>';
+    }
+    // Tabela dos eletrodutos
+    html += '<div class="rolar"><table><thead><tr><th>Eletroduto</th><th class="num">Diâmetro interno</th><th class="num">Área útil</th><th class="num">Ocupação' + (comFolga ? ' com folga' : '') + '</th><th>Situação</th></tr></thead><tbody>' +
+      r.tubos.map(function (x) {
+        return '<tr' + (t && x.dn === t.dn ? ' class="escolhido"' : '') + '><td>' + nomeTubo(x, tipoEl) + '</td><td class="num">' + UI.fmt(x.di, 1) + ' mm</td><td class="num">' + UI.fmt(x.area, 1) + ' mm²</td><td class="num">' + UI.fmt(comFolga ? x.ocupacaoComFolga : x.ocupacao, 1) + ' %</td><td>' + (x.atende ? UI.selo('ok', 'até ' + r.taxaMaxima + ' %') : UI.selo('erro', 'acima de ' + r.taxaMaxima + ' %')) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    // Tabela dos cabos
+    html += '<div class="rolar"><table><thead><tr><th class="num">Qtd.</th><th>Cabo</th><th class="num">Diâmetro externo</th><th class="num">Área de um</th><th class="num">Área total</th></tr></thead><tbody>' +
+      r.cabos.map(function (c) {
+        return '<tr><td class="num">' + c.quantidade + '</td><td>' + mm2(c.secao) + ' mm² ' + UI.escapar(TIPOS[c.tipo].curto) + '</td><td class="num">' + mm(c.diametro) + ' mm' + (c.informado ? ' (digitado)' : '') + '</td><td class="num">' + UI.fmt(c.area, 2) + ' mm²</td><td class="num">' + UI.fmt(c.areaTotal, 1) + ' mm²</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    html += '<p><strong>Conta:</strong></p><ul class="passos">' +
+      '<li>Área de cada cabo = π × D² ÷ 4; soma = ' + UI.fmt(r.areaCabos, 1) + ' mm²' + (comFolga ? '; com folga de ' + UI.fmt(r.folga, 0) + ' %: ' + UI.fmt(r.areaCabos, 1) + ' × ' + UI.fmt(1 + r.folga / 100, 2) + ' = ' + UI.fmt(r.areaExigida, 1) + ' mm²' : '') + '</li>' +
+      '<li>Taxa máxima para ' + r.quantidade + (r.quantidade === 1 ? ' cabo' : ' cabos') + ': ' + r.taxaMaxima + ' % (53 % com um, 31 % com dois, 40 % com três ou mais)</li>' +
+      (t ? '<li>' + nomeTubo(t, tipoEl) + ': área útil π × ' + UI.fmt(t.di, 1) + '² ÷ 4 = ' + UI.fmt(t.area, 1) + ' mm²; ' + r.taxaMaxima + ' % disso = ' + UI.fmt(t.area * r.taxaMaxima / 100, 1) + ' mm², maior que ' + UI.fmt(r.areaExigida, 1) + ' mm²</li>' : '') +
+      '</ul>' +
+      '<p><small>Diâmetros dos cabos: ' + Object.keys(TIPOS).filter(function (k) { return r.cabos.some(function (c) { return c.tipo === k && !c.informado; }); }).map(function (k) { return UI.escapar(TIPOS[k].fonte); }).join('; ') + (r.cabos.every(function (c) { return c.informado; }) ? 'digitados por você' : '') + '. Eletroduto: ' + UI.escapar(el.fonte) + '. Outras marcas têm medidas um pouco diferentes.</small></p>';
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular, { linhas: { corpo: corpo, adicionar: adicionar } });
+})();
+</script>
+</body>
+</html>

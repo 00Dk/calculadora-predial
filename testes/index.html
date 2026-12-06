@@ -640,6 +640,123 @@
     })
   );
 
+  // Eletroduto pela taxa de ocupação (NBR 5410:2004, 6.2.11.1.6): 53 % / 31 % / 40 %
+  var eld = function (cabos, op) { return C.eletroduto(cabos, op || {}); };
+  var dDeArea = function (a) { return Math.sqrt(4 * a / Math.PI); }; // diâmetro que dá a área a
+  teste('Eletroduto: taxa máxima 53 % com 1 cabo, 31 % com 2, 40 % com 3, 8 e 100', C.taxaOcupacaoMaxima(1) === 53 && C.taxaOcupacaoMaxima(2) === 31 && C.taxaOcupacaoMaxima(3) === 40 && C.taxaOcupacaoMaxima(8) === 40 && C.taxaOcupacaoMaxima(100) === 40);
+  teste('Eletroduto: área útil do roscável ½" Tigre (Di 16,4 mm) = π × 16,4² ÷ 4 = 211,24 mm²; 40 % = 84,50 mm²', perto(C.areaCirculo(16.4), 211.2407, 1e-3) && perto(C.areaCirculo(16.4) * 0.4, 84.496, 1e-3));
+  // Tabela "Eletrodutos de PVC rígido roscável – classe A (NBR 6150)" da apostila UDESC (Fergütz, 2026), p. 29:
+  // [diâmetro interno, área total, área útil 53 %, 31 %, 40 %]
+  var udTab = [[12.7, 126.7, 67.1, 39.3, 50.7], [16.1, 203.6, 107.9, 63.1, 81.4], [21.0, 346.4, 183.6, 107.4, 138.6], [26.8, 564.1, 299.0, 174.9, 225.6], [35.0, 962.1, 509.9, 298.3, 384.8],
+    [39.8, 1244.1, 659.4, 385.7, 497.6], [50.2, 1979.2, 1049.0, 613.6, 791.7], [64.1, 3227, 1710.3, 1000.4, 1290.8], [75.6, 4488.8, 2379.1, 1391.5, 1795.5]];
+  var difUd = udTab.filter(function (l) { var a = C.areaCirculo(l[0]); return !(perto(a, l[1], 0.1) && perto(a * 0.53, l[2], 0.1) && perto(a * 0.31, l[3], 0.1) && perto(a * 0.40, l[4], 0.1)); }).map(function (l) { return l[0]; });
+  teste('Eletroduto: área útil a 53 %, 31 % e 40 % igual à tabela da apostila UDESC (9 eletrodutos, 36 valores)', difUd.length === 0, difUd.join('; '));
+  // Exemplo resolvido UDESC (p. 29): 3 × 1,5 + 2 × 2,5 + 3 × 4 mm², áreas da apostila 6,6, 9,6 e 12,6 mm²
+  var udCabos = [{ quantidade: 3, tipo: '750flex', secao: 1.5, diametro: dDeArea(6.6) }, { quantidade: 2, tipo: '750flex', secao: 2.5, diametro: dDeArea(9.6) }, { quantidade: 3, tipo: '750flex', secao: 4, diametro: dDeArea(12.6) }];
+  var ud1 = eld(udCabos), ud2 = eld(udCabos, { folga: 30 });
+  teste('Eletroduto: UDESC, áreas da apostila: soma 76,8 mm², 8 cabos (40 %) → ½" (DN 20)', perto(ud1.areaCabos, 76.8, 1e-9) && ud1.quantidade === 8 && ud1.taxaMaxima === 40 && ud1.tubo.dn === 20, JSON.stringify(ud1.tubo));
+  teste('Eletroduto: UDESC, com folga de 30 %: 1,3 × 76,8 = 99,84 mm² → ¾" (DN 25)', perto(ud2.areaExigida, 99.84, 1e-9) && ud2.tubo.dn === 25 && ud2.tubo.pol === '¾"');
+  var udCat = eld([{ quantidade: 3, tipo: '750flex', secao: 1.5 }, { quantidade: 2, tipo: '750flex', secao: 2.5 }, { quantidade: 3, tipo: '750flex', secao: 4 }]);
+  teste('Eletroduto: mesmo exemplo com o catálogo Cobrecom Flexicom (2,8 / 3,45 / 3,9 mm): 73,0 mm², ½" com 34,6 % de ocupação (exemplo da página)', perto(udCat.areaCabos, 73.01, 0.01) && udCat.tubo.dn === 20 && perto(udCat.tubo.ocupacao, 34.56, 0.01), JSON.stringify({ a: udCat.areaCabos, o: udCat.tubo && udCat.tubo.ocupacao }));
+  // UDESC (p. 31): trecho de 23 m em vez de 15 m, 8 m a mais → 2 tamanhos acima: de 25 mm para 40 mm
+  var ud23 = eld(udCabos, { folga: 30, comprimento: 23, local: 'interno' });
+  teste('Eletroduto: UDESC, trecho de 23 m por área inacessível: 8 m acima dos 15 m → 2 tamanhos acima: DN 25 → DN 40 (1¼")', ud23.trecho.excede && perto(ud23.trecho.excesso, 8, 1e-9) && ud23.trecho.tamanhosAcima === 2 && ud23.trecho.tuboAreaInacessivel.dn === 40, JSON.stringify(ud23.trecho));
+  // Manual Elektro (via UFRJ), p. 103: 6 condutores de 4 mm² → eletroduto de 20 mm
+  teste('Eletroduto: Manual Elektro, exemplo: 6 condutores de 4 mm² → 20 mm (rígido e flexível de 750 V)', eld([{ quantidade: 6, tipo: '750rigido', secao: 4 }]).tubo.dn === 20 && eld([{ quantidade: 6, tipo: '750flex', secao: 4 }]).tubo.dn === 20);
+  // Tabela do Manual Elektro (tamanho nominal por nº de condutores de mesma seção). Sem o 16 mm (⅜"), que a Tigre não faz: vira 20.
+  var elTab = { 1.5: [16, 16, 16, 16, 16, 16, 20, 20, 20], 2.5: [16, 16, 16, 20, 20, 20, 20, 25, 25], 4: [16, 16, 20, 20, 20, 25, 25, 25, 25], 6: [16, 20, 20, 25, 25, 25, 25, 32, 32], 10: [20, 20, 25, 25, 32, 32, 32, 40, 40],
+    16: [20, 25, 25, 32, 32, 40, 40, 40, 40], 25: [25, 32, 32, 40, 40, 40, 50, 50, 50], 35: [25, 32, 40, 40, 50, 50, 50, 50, 60], 50: [32, 40, 40, 50, 50, 60, 60, 60, 75], 70: [40, 40, 50, 60, 60, 60, 75, 75, 75],
+    95: [40, 50, 60, 60, 75, 75, 75, 85, 85], 120: [50, 50, 60, 75, 75, 75, 85, 85, null], 150: [50, 60, 75, 75, 85, 85, null, null, null], 185: [50, 75, 75, 85, 85, null, null, null, null], 240: [60, 75, 85, null, null, null, null, null, null] };
+  var elIguais = 0, elMaior = 0, elMenor = [];
+  Object.keys(elTab).forEach(function (s) {
+    elTab[s].forEach(function (dn, j) {
+      var n = j + 2; if (dn == null || n < 3) return; // a tabela usa 40 % também para 2 condutores; a norma pede 31 %
+      var q = eld([{ quantidade: n, tipo: '750rigido', secao: Number(s) }]), m = q.tubo ? q.tubo.dn : 999, ref = Math.max(dn, 20);
+      if (m === ref) elIguais++; else if (m > ref) elMaior++; else elMenor.push(s + ' mm² × ' + n);
+    });
+  });
+  teste('Eletroduto: tabela do Manual Elektro (106 casos com 3 a 10 condutores): igual em 79, maior em 25 (catálogo antigo, cabos mais grossos) e menor só em 7 × 4 mm² e 9 × 2,5 mm² (20 mm em vez de 25)',
+    elIguais === 79 && elMaior === 25 && elMenor.sort().join('; ') === '2.5 mm² × 9; 4 mm² × 7', elIguais + ' iguais, ' + elMaior + ' maiores, menores: ' + elMenor.join('; '));
+  teste('Eletroduto: 7 × 4 mm² rígido no ½" Tigre: 7 × π × 3,7² ÷ 4 = 75,3 mm², abaixo dos 84,5 mm² (40 %), por isso ½"', perto(eld([{ quantidade: 7, tipo: '750rigido', secao: 4 }]).areaCabos, 75.27, 0.01));
+  // Contas à mão
+  var dois = eld([{ quantidade: 2, tipo: '1kvflex', secao: 4 }]), tres = eld([{ quantidade: 3, tipo: '1kvflex', secao: 4 }]);
+  teste('Eletroduto: 2 cabos 0,6/1 kV de 4 mm² (6,5 mm) = 66,37 mm² > 31 % do ½" (65,48 mm²) → ¾"; com 40 % caberia no ½"',
+    perto(dois.areaCabos, 66.366, 0.001) && dois.taxaMaxima === 31 && !dois.tubos[0].atende && dois.tubo.dn === 25 && dois.areaCabos <= C.areaCirculo(16.4) * 0.4);
+  teste('Eletroduto: 3 cabos 0,6/1 kV de 4 mm² = 99,55 mm² (40 %) → ¾"', perto(tres.areaCabos, 99.55, 0.01) && tres.taxaMaxima === 40 && tres.tubo.dn === 25);
+  var um = eld([{ quantidade: 1, tipo: '1kvflex', secao: 240 }]);
+  teste('Eletroduto: 1 cabo 0,6/1 kV de 240 mm² (29,1 mm = 665,1 mm²) a 53 %: precisa de 1.254,9 mm² → 1½" (1.346,1 mm²; 1¼" tem 1.023,5)', um.taxaMaxima === 53 && um.tubo.pol === '1½"' && perto(um.tubo.ocupacao, 49.41, 0.01), JSON.stringify(um.tubo));
+  var seis4 = [{ quantidade: 6, tipo: '750flex', secao: 4 }];
+  teste('Eletroduto: 6 × 4 mm² flexível (71,7 mm²): roscável ½" (84,5), mas corrugado amarelo e reforçado DN 25 (o DN 20 aceita 70,7 e 67,0 mm²)',
+    eld(seis4).tubo.dn === 20 && eld(seis4, { eletroduto: 'corrugado' }).tubo.dn === 25 && eld(seis4, { eletroduto: 'reforcado' }).tubo.dn === 25 && !eld(seis4, { eletroduto: 'corrugado' }).tubos[0].atende);
+  var grosso = [{ quantidade: 6, tipo: '750flex', secao: 25 }];
+  teste('Eletroduto: 6 × 25 mm² (373,3 mm²) não cabe em corrugado (o DN 32 aceita 207,5 mm²); roscável 1¼"', eld(grosso, { eletroduto: 'corrugado' }).tubo === null && eld(grosso).tubo.pol === '1¼"');
+  teste('Eletroduto: diâmetro digitado vale no lugar do catálogo (10 mm → 78,54 mm² por cabo)', perto(eld([{ quantidade: 1, tipo: '750flex', secao: 1.5, diametro: 10 }]).areaCabos, 78.54, 0.01) && eld([{ quantidade: 1, tipo: '750flex', secao: 1.5, diametro: 10 }]).cabos[0].informado);
+  // Comprimento do trecho e curvas (item 6.2.11.1)
+  var tr = function (comp, curvas, local) { return eld([{ quantidade: 3, tipo: '750flex', secao: 2.5 }], { comprimento: comp, curvas: curvas, local: local }).trecho; };
+  teste('Eletroduto: trecho de 15 m reto dentro da edificação atende; 15,01 m pede caixa (ou 1 tamanho acima em área inacessível)', !tr(15, 0, 'interno').excede && tr(15.01, 0, 'interno').excede && tr(15.01, 0, 'interno').tamanhosAcima === 1);
+  teste('Eletroduto: cada curva de 90° tira 3 m: 2 curvas dentro = 9 m; 3 curvas fora = 21 m', tr(9, 2, 'interno').limite === 9 && !tr(9, 2, 'interno').excede && tr(9.5, 2, 'interno').excede && tr(21, 3, 'externo').limite === 21);
+  teste('Eletroduto: 6 m a mais = 1 tamanho acima; 6,01 m a mais = 2 (cada 6 m ou fração)', tr(21, 0, 'interno').tamanhosAcima === 1 && tr(21.01, 0, 'interno').tamanhosAcima === 2);
+  teste('Eletroduto: até 3 curvas de 90° entre caixas; 4 curvas avisa', !tr(10, 3, 'externo').curvasDemais && tr(10, 4, 'externo').curvasDemais && tr(null, 4).curvasDemais);
+  teste('Eletroduto: com mais de 3 curvas, não sugere eletroduto maior para trecho longo (a regra das curvas não tem exceção)', tr(30, 4, 'externo').excede && tr(30, 4, 'externo').tuboAreaInacessivel === null && tr(30, 3, 'externo').tuboAreaInacessivel !== null);
+  teste('Eletroduto: sem comprimento, o trecho não é conferido (mas mostra o limite)', !tr(NaN, 0).conferido && tr(NaN, 0).limite === 15 && !tr(NaN, 0).excede && tr('', 1, 'externo').limite === 27);
+  teste('Eletroduto: com muitas curvas o limite não fica negativo (8 curvas fora = 6 m; 6 curvas dentro = 0 m)', tr(1, 8, 'externo').limite === 6 && tr(1, 6, 'interno').limite === 0 && tr(1, 6, 'interno').excede);
+  teste('Eletroduto: tamanho acima que não existe na linha (corrugado DN 32 + 2 tamanhos) fica vazio',
+    eld([{ quantidade: 4, tipo: '750flex', secao: 16 }], { eletroduto: 'corrugado', comprimento: 25 }).tubo.dn === 32 && eld([{ quantidade: 4, tipo: '750flex', secao: 16 }], { eletroduto: 'corrugado', comprimento: 25 }).trecho.tuboAreaInacessivel === null);
+  // Dados dos catálogos
+  var crescente = function (lista) { for (var i = 1; i < lista.length; i++) if (!(lista[i] > lista[i - 1])) return false; return true; };
+  teste('Eletroduto: nos 4 catálogos de cabo, o diâmetro cresce com a seção; nos 3 de eletroduto, o diâmetro interno cresce com o DN',
+    Object.keys(C.CABOS_ELETRODUTO).every(function (k) { var d = C.CABOS_ELETRODUTO[k].d; return crescente(C.SECOES_ELETRODUTO.filter(function (s) { return d[s] != null; }).map(function (s) { return d[s]; })); }) &&
+    Object.keys(C.ELETRODUTOS).every(function (k) { var l = C.ELETRODUTOS[k].lista; return crescente(l.map(function (t) { return t.di; })) && crescente(l.map(function (t) { return t.dn; })); }));
+  teste('Eletroduto: valores dos catálogos conferidos (Flexicom 2,5 = 3,45; Plasticom 6 = 4,7; Sintenax Flex 240 = 29,1; Gteprom rígido 6 = 6,4; Tigre ½" = 16,4 e 4" = 103,1; Tigreflex 32 = 25,7; reforçado 20 = 14,6)',
+    C.CABOS_ELETRODUTO['750flex'].d[2.5] === 3.45 && C.CABOS_ELETRODUTO['750rigido'].d[6] === 4.7 && C.CABOS_ELETRODUTO['1kvflex'].d[240] === 29.1 && C.CABOS_ELETRODUTO['1kvrigido'].d[6] === 6.4 &&
+    C.ELETRODUTOS.roscavel.lista[0].di === 16.4 && C.ELETRODUTOS.roscavel.lista[8].di === 103.1 && C.ELETRODUTOS.corrugado.lista[2].di === 25.7 && C.ELETRODUTOS.reforcado.lista[0].di === 14.6);
+  // Tentativas de quebrar
+  var base = { tipo: '750flex', secao: 2.5 };
+  var comQ = function (q) { return eld([{ quantidade: q, tipo: '750flex', secao: 2.5 }]); };
+  teste('Eletroduto: quantidade negativa, quebrada, acima de 1.000, texto ou infinita dá erro; vazia conta 1',
+    !!comQ(-1).erro && !!comQ(1.5).erro && !!comQ(1001).erro && !!comQ('3').erro && !!comQ(Infinity).erro && comQ(NaN).quantidade === 1 && comQ('').quantidade === 1);
+  teste('Eletroduto: todas as quantidades zero, lista vazia ou nula dá erro', !!eld([{ quantidade: 0, tipo: '750flex', secao: 2.5 }]).erro && !!eld([]).erro && !!C.eletroduto(null).erro);
+  var comD = function (d) { return eld([{ quantidade: 1, tipo: '750flex', secao: 2.5, diametro: d }]); };
+  teste('Eletroduto: diâmetro digitado zero, negativo, acima de 100 mm, texto ou infinito dá erro', !!comD(0).erro && !!comD(-3).erro && !!comD(101).erro && !!comD('5').erro && !!comD(Infinity).erro && !comD(100).erro);
+  teste('Eletroduto: tipo de cabo inexistente ou seção fora do catálogo (0,6/1 kV rígido de 2,5 mm²) dá erro que manda digitar o diâmetro',
+    !!eld([{ quantidade: 1, tipo: 'xyz', secao: 2.5 }]).erro && /digite o diâmetro/.test(eld([{ quantidade: 1, tipo: '1kvrigido', secao: 2.5 }]).erro || '') && !eld([{ quantidade: 1, tipo: '1kvrigido', secao: 2.5, diametro: 5 }]).erro && !!eld([{ quantidade: 1, tipo: '750flex', secao: 3 }]).erro);
+  teste('Eletroduto: folga negativa, acima de 100 % ou texto dá erro; curvas quebradas, negativas ou acima de 20 dão erro; comprimento negativo dá erro',
+    !!eld([base], { folga: -1 }).erro && !!eld([base], { folga: 101 }).erro && !!eld([base], { folga: 'x' }).erro && !!eld([base], { curvas: 1.5 }).erro && !!eld([base], { curvas: -1 }).erro && !!eld([base], { curvas: 21 }).erro && !!eld([base], { comprimento: -5 }).erro && !eld([base], { folga: 100, curvas: 20, comprimento: 0 }).erro);
+  teste('Eletroduto: tipo de eletroduto inexistente usa o roscável', eld([base], { eletroduto: '<img>' }).eletroduto === 'roscavel');
+  teste('Eletroduto: 1.000 cabos de 240 mm² não travam: "nenhum serve"', eld([{ quantidade: 1000, tipo: '1kvflex', secao: 240 }]).tubo === null);
+  teste('Eletroduto: lê "2,8" mm e "1.000" cabos do jeito brasileiro', perto(eld([{ quantidade: UI.lerNumero('1.000'), tipo: '750flex', secao: 1.5, diametro: UI.lerNumero('2,8') }]).areaCabos, 1000 * C.areaCirculo(2.8), 1e-6));
+
+  // Página de verdade aberta por link (precisa de servidor local)
+  function abrirEletroduto(hash, conferir) {
+    return new Promise(function (ok) {
+      var f = document.createElement('iframe');
+      f.hidden = true;
+      var fim = setTimeout(function () { conferir(null); f.remove(); ok(); }, 8000);
+      f.onload = function () {
+        clearTimeout(fim);
+        var d = null;
+        try { d = f.contentDocument; d.getElementById('resultado'); } catch (x) { d = null; }
+        conferir(d); f.remove(); ok();
+      };
+      f.src = '../eletrica/eletroduto.html#' + hash;
+      document.body.appendChild(f);
+    });
+  }
+  var codEl = '<img src=x onerror="parent.XSS_ELETRODUTO=1">';
+  paginas.push(
+    abrirEletroduto('tipoEletroduto=roscavel&folga=0&comprimento=23&curvas=0&local=interno&linhas=' + encodeURIComponent(JSON.stringify([['2', '1kvflex', '4', '']])), function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Eletroduto (página): link com 2 cabos 0,6/1 kV de 4 mm² e trecho de 23 m abre preenchido: ¾" (DN 25), máximo 31 %, trecho longo com 1¼"', /¾" \(DN 25\)/.test(t) && /máximo 31\s*%/.test(t) && /Trecho longo/.test(t) && /1¼" \(DN 40\)/.test(t), d ? t.slice(0, 300) : 'página não abriu (use um servidor local)');
+    }),
+    abrirEletroduto('tipoEletroduto=' + encodeURIComponent('<svg onload="parent.XSS_ELETRODUTO=2">') + '&folga=abc&linhas=' + encodeURIComponent(JSON.stringify([['-2', codEl, '999', codEl]])), function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      var sel = d && d.querySelector('#linhas .tipo'), sec = d && d.querySelector('#linhas .secao');
+      teste('Eletroduto (página): link com código no tipo e no diâmetro, quantidade negativa e folga em texto mostra erro nos campos, sem rodar código',
+        !!r && /erro/.test(r.className) && /não pode ser negativo/.test(t) && /não é um número/.test(t) && sel.value === '750flex' && sec.value === '2.5' && d.getElementById('tipoEletroduto').value === 'roscavel' &&
+        !d.querySelector('#resultado img, #resultado svg, #linhas img') && !window.XSS_ELETRODUTO, t.slice(0, 300));
+    })
+  );
+
   document.getElementById('resumo').textContent = 'Rodando…';
   Promise.all(paginas).then(function () {
     var falhas = resultados.filter(function (r) { return !r.ok; }).length;
