@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Energia Solar: quantos kWp e quantas placas eu preciso | Calculadora Predial</title>
+<meta name="description" content="Calcule a potência do sistema de energia solar (kWp), quantas placas, a geração por mês e a área pelo consumo da conta de luz e pelas horas de sol da sua cidade.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/energia-solar.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de Energia Solar: quantos kWp e quantas placas eu preciso | Calculadora Predial">
+<meta property="og:description" content="Calcule a potência do sistema de energia solar (kWp), quantas placas, a geração por mês e a área pelo consumo da conta de luz e pelas horas de sol da sua cidade.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/energia-solar.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Energia solar: quantos kWp e quantas placas eu preciso</h1>
+<p class="intro">Com o consumo da conta de luz e as horas de sol da sua cidade, a calculadora estima a potência do sistema fotovoltaico ligado à rede, quantos módulos (placas), quanto ele gera por mês e a área que ocupa.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="consumo">Consumo médio (kWh por mês)</label>
+      <input type="text" autocomplete="off" id="consumo" value="350" min="0" step="any" inputmode="decimal">
+      <small>Média dos últimos 12 meses da conta de luz (o histórico vem impresso na conta).</small>
+    </div>
+    <div class="campo">
+      <label for="ligacao">Desconto do custo de disponibilidade</label>
+      <select id="ligacao">
+        <option value="0">Não descontar (gerar todo o consumo)</option>
+        <option value="30" selected>30 kWh: monofásico ou bifásico a 2 condutores</option>
+        <option value="50">50 kWh: bifásico a 3 condutores</option>
+        <option value="100">100 kWh: trifásico</option>
+      </select>
+      <small>O mínimo que a conta cobra mesmo com geração (veja abaixo). O tipo de ligação está na conta de luz.</small>
+    </div>
+    <div class="campo">
+      <label for="hsp">Horas de sol pleno (HSP)</label>
+      <input type="text" autocomplete="off" id="hsp" value="4,65" min="1" max="8" step="any" inputmode="decimal">
+      <small>Média anual em kWh/m²·dia no <a href="https://cresesb.cepel.br/index.php?section=sundata" rel="noopener">SunData do CRESESB</a>. São Paulo (capital): 4,65, com inclinação igual à latitude (24°).</small>
+    </div>
+    <div class="campo">
+      <label for="modulo">Potência de cada módulo (W)</label>
+      <input type="text" autocomplete="off" id="modulo" value="550" min="10" max="1000" step="any" inputmode="decimal">
+      <small>Na folha de dados da placa (Pmax, em W ou Wp).</small>
+    </div>
+    <div class="campo">
+      <label for="td">Taxa de desempenho (%)</label>
+      <input type="text" autocomplete="off" id="td" value="75" min="50" max="95" step="any" inputmode="decimal">
+      <small>Perdas de calor, sujeira, cabos e inversor. O manual do CRESESB indica de 70 a 80 % no Brasil.</small>
+    </div>
+    <div class="campo">
+      <label for="area">Área de cada módulo (m²)</label>
+      <input type="text" autocomplete="off" id="area" value="2,58" min="0.1" max="5" step="any" inputmode="decimal">
+      <small>Comprimento × largura da folha de dados. Módulo de 550 W com 2.278 × 1.134 mm: 2,58 m². Vazio: não calcula a área.</small>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como o cálculo é feito</h2>
+  <p>A conta segue o método do <strong>Manual de Engenharia para Sistemas Fotovoltaicos</strong> (CRESESB/CEPEL, 2014) para sistemas ligados à rede:</p>
+  <p class="formula">E (kWh/dia) = (consumo mensal − custo de disponibilidade) ÷ 30<br>P (kWp) = (E ÷ TD) ÷ HSP<br>Módulos = P ÷ potência do módulo, arredondado para cima<br>Geração (kWh/mês) = kWp instalado × HSP × TD × 30</p>
+  <ul>
+    <li><strong>HSP (horas de sol pleno):</strong> quantas horas por dia o sol teria de brilhar a 1.000 W/m² para entregar a energia do dia. Numericamente, é a irradiação em kWh/m²·dia;</li>
+    <li><strong>TD (taxa de desempenho):</strong> a parte da energia que sobra depois das perdas (temperatura das placas, sujeira, cabos, inversor). O manual do CRESESB indica de 70 % a 80 % para sistemas residenciais bem ventilados e sem sombra no Brasil;</li>
+    <li><strong>kWp (quilowatt-pico):</strong> a soma das potências dos módulos, medidas em laboratório nas condições padrão.</li>
+  </ul>
+  <h3>Exemplo</h3>
+  <p>Casa em São Paulo, ligação monofásica, consumo médio de 350 kWh por mês, HSP de 4,65 e módulos de 550 W:</p>
+  <ul>
+    <li>Consumo a gerar: 350 − 30 = 320 kWh por mês, ou 320 ÷ 30 = 10,67 kWh por dia;</li>
+    <li>Potência: 10,67 ÷ 0,75 ÷ 4,65 = <strong>3,06 kWp</strong>;</li>
+    <li>Módulos: 3.059 ÷ 550 = 5,6, arredondado para <strong>6 módulos</strong> (3,30 kWp);</li>
+    <li>Geração: 3,30 × 4,65 × 0,75 × 30 = <strong>345 kWh por mês</strong>;</li>
+    <li>Área dos módulos: 6 × 2,58 = <strong>15,5 m²</strong>.</li>
+  </ul>
+  <p>Os valores já vêm preenchidos na calculadora acima.</p>
+  <h3>Conferência com exemplos publicados</h3>
+  <ul>
+    <li><strong>TCC da Universidade Federal do Ceará</strong> (Borba, 2020), casa trifásica em Fortaleza: 444,08 − 100 = 344,08 kWh por mês (11,47 kWh/dia), HSP de 5,59 e TD de 75 % dão 2,7358 kWp; com módulos de 335 W, 9 módulos (3,015 kWp) e 17,46 m² (módulo de 1.956 × 992 mm). A calculadora dá os mesmos valores;</li>
+    <li><strong>Canal Solar</strong> (2025), casa em Goiânia: média de 496,6 kWh por mês (16,55 kWh/dia), irradiação de 5,0 e eficiência de 85 % dão 3,89 kWp e 10 placas de 410 W. A calculadora dá 3,90 kWp e as mesmas 10 placas (a diferença está no arredondamento da média).</li>
+  </ul>
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Como acho as horas de sol pleno (HSP) da minha cidade?</summary>
+    <p>No <a href="https://cresesb.cepel.br/index.php?section=sundata" rel="noopener">SunData</a>, do CRESESB (grátis): digite a latitude e a longitude do local (o Google Maps mostra as duas ao clicar no mapa; no Brasil, as duas são negativas). A página lista os 3 pontos mais próximos, com a irradiação de cada mês e a média do ano em kWh/m²·dia, para o plano horizontal e para algumas inclinações. Use a coluna <strong>Média</strong> da inclinação mais parecida com a do telhado.</p>
+    <p>Exemplo, São Paulo (capital), ponto a 5,9 km do centro: 4,45 no plano horizontal, 4,65 com inclinação igual à latitude (24°) e 4,66 na inclinação de maior média anual (21°). Os dados vêm do Atlas Brasileiro de Energia Solar (INPE, 2017), e o próprio SunData diz que são valores indicativos.</p>
+  </details>
+  <details><summary>Por que descontar o custo de disponibilidade?</summary>
+    <p>Toda conta do grupo B (residências e pequenos comércios) tem um valor mínimo, o <strong>custo de disponibilidade</strong>, igual a 30 kWh em ligação monofásica ou bifásica a 2 condutores, 50 kWh em bifásica a 3 condutores e 100 kWh em trifásica (Resolução ANEEL 1.000/2021, art. 291). Quem tem geração própria continua pagando, no mínimo, esse valor: a energia gerada só abate a conta até ela chegar ao custo de disponibilidade (art. 655-I).</p>
+    <p>Por isso, o método do CRESESB, usado nos trabalhos de universidade, desconta esse valor do consumo para não sobrar crédito sem uso. Se preferir gerar todo o consumo, escolha "Não descontar".</p>
+  </details>
+  <details><summary>O que acontece com a energia que sobra?</summary>
+    <p>A energia que vai para a rede vira crédito no sistema de compensação. Pela Lei 14.300/2022 (art. 13), os créditos valem 60 meses e os mais antigos são usados primeiro. Desde essa lei, quem pediu a ligação do sistema depois do prazo de transição paga, sobre a energia compensada, uma parte crescente dos custos da rede de distribuição: 60 % em 2026, 75 % em 2027 e 90 % em 2028, e a partir de 2029 vale a regra que a ANEEL definir (art. 27). Quem já tinha o sistema, ou pediu a ligação até 12 meses depois da publicação da lei, segue a regra antiga até 31/12/2045 (art. 26).</p>
+  </details>
+  <details><summary>Qual é o tamanho máximo para uma casa?</summary>
+    <p>A Lei 14.300/2022 chama de <strong>microgeração</strong> o sistema de até 75 kW e de <strong>minigeração</strong> o de mais de 75 kW, até 5 MW nas fontes despacháveis e 3 MW nas não despacháveis (art. 1º). A calculadora avisa quando o resultado passa de 75 kW.</p>
+  </details>
+  <details><summary>A área calculada é a do telhado inteiro?</summary>
+    <p>Não: é só a soma das áreas dos módulos. A estrutura, o espaço entre as fileiras, a sombra de caixas d'água e muros e o afastamento das bordas do telhado pedem mais espaço. No TCC da UFC, por exemplo, o autor estimou 30 % a mais para a estrutura (de 17,46 para 22,7 m²). Isso é uma estimativa do trabalho, não uma regra.</p>
+  </details>
+  <details><summary>O que mais precisa para instalar?</summary>
+    <ul>
+      <li><strong>Projeto:</strong> esta estimativa não substitui o projeto, que escolhe o inversor, as ligações em série e paralelo dos módulos, os cabos e as proteções. As instalações elétricas do arranjo fotovoltaico seguem a ABNT NBR 16690:2019 (Instalações elétricas de arranjos fotovoltaicos – Requisitos de projeto), junto com a NBR 5410;</li>
+      <li><strong>Distribuidora (homologação):</strong> instalar geração numa casa que já tem luz exige pedir à distribuidora o <strong>orçamento de conexão</strong> (Resolução ANEEL 1.000/2021, art. 63). Ele é grátis e, para microgeração sem obra na rede, sai em até 15 dias (art. 64). Cada distribuidora tem a sua norma técnica para a conexão (art. 19). Segundo a ANEEL, a iniciativa da instalação é do consumidor: procure a sua distribuidora e um profissional habilitado;</li>
+      <li><strong>Sombra e orientação:</strong> sombra de prédios, árvores ou antenas reduz bastante a geração. No hemisfério sul, os módulos rendem mais virados para o norte; as inclinações do SunData já consideram os módulos voltados para o norte.</li>
+    </ul>
+  </details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: CRESESB/CEPEL, Manual de Engenharia para Sistemas Fotovoltaicos (2014) e SunData v3.0; Resolução ANEEL 1.000/2021, arts. 291 e 655-I (texto compilado); Lei 14.300/2022; ABNT NBR 16690:2019. Validada com o TCC da UFC (Borba, 2020) e o exemplo do Canal Solar (2025).</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Estimativa para começar a conversa com um instalador: não substitui o projeto feito por profissional habilitado, conforme a NBR 16690, nem a aprovação da distribuidora. A geração real depende da sombra, da inclinação, da orientação, da temperatura e do equipamento. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  function n(v, c) { return UI.fmt(v, c); }
+  function kwh(v) { return UI.fmt(v, Math.abs(v % 1) > 1e-9 ? 2 : 0); }
+
+  function calcular() {
+    var r = Calc.energiaSolar({
+      consumo: UI.num('consumo'), disponibilidade: Number(UI.val('ligacao')), hsp: UI.num('hsp'),
+      potenciaModulo: UI.num('modulo'), td: UI.num('td'), areaModulo: UI.num('area')
+    });
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+    var td = r.td / 100;
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Potência do sistema', n(r.kwp, 2) + ' kWp', true) +
+      UI.numero('Módulos (' + n(r.potenciaModulo, 0) + ' W)', String(r.modulos), true) +
+      UI.numero('Potência instalada', n(r.kwpInstalado, 2) + ' kWp') +
+      UI.numero('Geração estimada', n(r.geracaoMes, 0) + ' kWh/mês') +
+      UI.numero('Área dos módulos', r.area === null ? 'Digite a área do módulo' : n(r.area, 1) + ' m²') +
+      '</div>';
+    if (r.minigeracao) html += '<p>' + UI.selo('alerta', 'Acima de 75 kW') + ' Pela Lei 14.300/2022, passa de microgeração para minigeração, com regras próprias na distribuidora.</p>';
+    if (r.tdFora) html += '<p>' + UI.selo('alerta', 'Taxa de desempenho fora de 70–80 %') + ' O manual do CRESESB indica de 70 % a 80 % para casas no Brasil. Confira o valor usado.</p>';
+    html += '<p><strong>Como chegamos nesse valor:</strong></p><ul class="passos">' +
+      '<li>Consumo a gerar: ' + kwh(r.consumo) + ' − ' + r.disponibilidade + ' = ' + kwh(r.energiaMes) + ' kWh/mês ÷ 30 = ' + n(r.energiaDia, 2) + ' kWh/dia</li>' +
+      '<li>Potência: ' + n(r.energiaDia, 2) + ' ÷ ' + n(td, 2) + ' ÷ ' + n(r.hsp, 2) + ' = ' + n(r.kwp, 2) + ' kWp</li>' +
+      '<li>Módulos: ' + n(r.kwp * 1000, 0) + ' W ÷ ' + n(r.potenciaModulo, 0) + ' W = ' + n(r.kwp * 1000 / r.potenciaModulo, 2) + ', arredondado para cima: ' + r.modulos + ' (' + n(r.kwpInstalado, 2) + ' kWp)</li>' +
+      '<li>Geração: ' + n(r.kwpInstalado, 2) + ' × ' + n(r.hsp, 2) + ' × ' + n(td, 2) + ' × 30 = ' + n(r.geracaoMes, 0) + ' kWh/mês (' + n(r.geracaoKwp, 1) + ' kWh/mês por kWp)</li>' +
+      (r.area === null ? '' : '<li>Área: ' + r.modulos + ' × ' + n(r.areaModulo, 2) + ' m² = ' + n(r.area, 1) + ' m², só dos módulos (a estrutura e os afastamentos pedem mais)</li>') +
+      '</ul><p><small>Estimativa pela média do ano: no inverno a geração cai e no verão sobe. Não substitui o projeto (NBR 16690) nem a aprovação da distribuidora.</small></p>';
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>

@@ -171,6 +171,52 @@ Validação (cada exemplo virou teste em `testes/index.html`; 24 testes de consu
 
 Rever os valores das bandeiras quando a ANEEL mudar (a página da ANEEL mostra a data da última modificação).
 
+## Energia solar: kWp e número de módulos – 06/12/2026
+
+Fontes desta seção (consultadas em 06/12/2026):
+
+- [CR] CRESESB/CEPEL, *Manual de Engenharia para Sistemas Fotovoltaicos*, ed. revisada, 2014: https://cresesb.cepel.br/index.php?section=publicacoes&task=livro&cid=481 (o PDF tem mais de 10 MB e não foi lido direto; a fórmula e a faixa de TD vêm da citação literal em [BO], com página)
+- [SD] CRESESB, *SunData v3.0* (base: Atlas Brasileiro de Energia Solar, 2ª ed., INPE, 2017), ponto São Paulo 23,5° S 46,649° O: https://cresesb.cepel.br/index.php?section=sundata&latitude=-23.55&longitude=-46.63&lang=pt
+- [AN] ANEEL, Resolução Normativa 1.000/2021, texto compilado (cópia da Cemig, ago/2025, com alterações das REN 1.059/2023 e 1.098/2024): https://www.cemig.com.br/wp-content/uploads/2025/08/ren20211000.pdf
+- [L] Lei 14.300/2022 (marco legal da micro e minigeração distribuída): https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14300.htm
+- [GD] ANEEL, *Micro e minigeração distribuída* (modificada em 09/06/2026): https://www.gov.br/aneel/pt-br/assuntos/geracao-distribuida
+- [NB] NBR 16690:2019: O Setor Elétrico, https://www.osetoreletrico.com.br/?p=169102 e https://www.osetoreletrico.com.br/revisao-da-nbr-16690-incorporando-ainda-mais-seguranca-e-qualidade-as-instalacoes-fotovoltaicas-brasileiras/ ; Canal Solar, https://canalsolar.com.br/publicada-a-norma-brasileira-de-instalacoes-fotovoltaicas/
+- [BO] Borba, T. M., TCC de Engenharia de Energias Renováveis, Universidade Federal do Ceará, 2020: https://repositorio.ufc.br/bitstream/riufc/62588/3/2020_tcc_tmborba.pdf
+- [CS] Canal Solar, *Como calcular a quantidade de placas solares* (09/07/2025, atualizado em 19/09/2025): https://canalsolar.com.br/como-calcular-quantidade-de-placas-solares/
+- [WG] WEG, folha de dados do módulo WPV 550 HMM0: https://static.weg.net/medias/downloadcenter/h13/he1/WEG-wpv-550-555-hmm0-datasheet-pt.pdf
+
+| Item | Resultado | Fonte |
+|---|---|---|
+| P (kWp) = (E ÷ TD) ÷ HSP; E = consumo diário médio anual (kWh/dia), HSP = média diária anual das horas de sol pleno | Confere, mesma fórmula (eq. 16 do TCC, citando o manual) | [CR] via [BO] p. 51 |
+| TD "entre 70% e 80%" para sistemas residenciais ligados à rede, bem ventilados e sem sombra, no Brasil | Confere (citação literal de [CR] p. 329). Padrão do site: 75 %, o meio da faixa, como em [BO]. Aceita de 50 a 95 % e marca em amarelo fora de 70–80 % | [CR] via [BO] p. 30 e 50 |
+| HSP = horas com irradiância de 1 kW/m² equivalentes à energia do dia (numericamente igual à irradiação em kWh/m²·dia) | Confere | [BO], [SD] |
+| HSP de São Paulo: 4,45 (horizontal), 4,65 (inclinação igual à latitude, 24° N), 4,66 (maior média anual, 21° N) | Confere com o SunData; o site usa 4,65 de exemplo. O SunData chama os valores de indicativos | [SD] |
+| Custo de disponibilidade: 30 kWh monofásico ou bifásico a dois condutores; 50 kWh bifásico a três condutores; 100 kWh trifásico | Confere (art. 291). O pedido falava em "mono/bi/tri": **corrigido** para a redação da resolução (bifásico a 2 condutores é 30 kWh). 50 % para SCEE com família no CadÚnico (art. 291, parágrafo único): não está na calculadora | [AN] |
+| Quem participa do SCEE no grupo B paga, no mínimo, o custo de disponibilidade; a energia compensada só abate até a fatura chegar a ele | Confere (art. 290, § 5º, e art. 655-I, § 1º e § 2º, I) | [AN] |
+| Descontar o custo de disponibilidade do consumo para não superdimensionar | Recomendação do método do CRESESB, citada em [BO] p. 48 ("GTES, 2014"). Opcional na calculadora ("Não descontar") | [BO] |
+| Mês de 30 dias para passar de kWh/mês para kWh/dia | Igual a [BO] e [CS] | [BO], [CS] |
+| Microgeração até 75 kW (CA); minigeração acima de 75 kW até 5 MW (despacháveis) ou 3 MW (não despacháveis) | Confere (art. 1º, XI e XIII). A calculadora avisa acima de 75 kW e recusa acima de 5 MW | [L] |
+| Créditos valem 60 meses; os mais antigos são usados primeiro | Confere (art. 13) | [L] |
+| Percentuais das componentes de distribuição sobre a energia compensada: 60 % em 2026, 75 % em 2027, 90 % em 2028; regra da ANEEL a partir de 2029; transição até 31/12/2045 para quem já tinha ou pediu acesso até 12 meses após a publicação | Confere (arts. 26 e 27). O site não calcula conta nem economia | [L] |
+| Orçamento de conexão obrigatório para instalar micro ou minigeração em unidade existente; grátis; 15 dias sem obra na rede; norma técnica de cada distribuidora | Confere (arts. 63, VI; 64, I; 19) | [AN] |
+| "Compete ao consumidor a iniciativa de instalação de micro ou minigeração distribuída"; regras consolidadas na REN 1.000/2021 | Confere | [GD] |
+| NBR 16690:2019 (Instalações elétricas de arranjos fotovoltaicos – Requisitos de projeto), publicada em 03/10/2019, usada junto com a NBR 5410 | Fonte secundária: vigente, com revisão em andamento na ABNT (CB-003) | [NB] |
+| Módulo de 550 W com 2.278 × 1.134 mm (2,58 m²), eficiência 21,3 % | Confere com a folha de dados (WEG WPV 550 HMM0; o Intelbras EMSH-550M HC tem a mesma medida). É só o valor de exemplo do campo | [WG] |
+| Área: só a soma dos módulos | Conta simples. O "+30 % para a estrutura" de [BO] é estimativa do TCC, e o site diz isso | [BO] |
+| Inversor, ligação dos módulos em série/paralelo, cabos, proteções, sombra, orientação e perdas por temperatura | Não calculados: a página avisa que a estimativa não substitui o projeto | – |
+
+Validação (cada exemplo virou teste em `testes/index.html`; 28 testes de energia solar, 162 no total, todos passando):
+
+| Exemplo usado | Resultado |
+|---|---|
+| TCC da UFC (Borba, 2020), Fortaleza, trifásico: 444,08 − 100 = 344,08 kWh/mês, 11,47 kWh/dia, HSP 5,59 (16° N, SunData), TD 75 %, módulo Jinko 335 W (1.956 × 992 mm) [BO] | Iguais: 2,7358 kWp (site 2,7357; o TCC arredondou E para 11,47), 9 módulos (3,015 kWp), 17,46 m². Geração de 12,64 kWh/dia contra 12,63 do TCC, que calcula pela área e eficiência do módulo. O TCC escreve "334,08" numa linha por erro de digitação; o resultado dele usa 344,08 |
+| Canal Solar, Goiânia: média de 6 meses 496,6 kWh, 16,55 kWh/dia, 5,0 kWh/m²·dia × 85 % = 4,25, módulos de 410 W [CS] | 3,90 kWp (o artigo escreve 3,89, por arredondar a média) e as mesmas 10 placas. Os 85 % ficam acima da faixa do CRESESB, e o site mostra o aviso |
+| Contas à mão (exemplo da página: SP, 350 kWh, monofásico, HSP 4,65, TD 75 %, 550 W, 2,58 m²) | Iguais: 3,06 kWp, 6 módulos, 3,30 kWp, 345 kWh/mês, 15,5 m² |
+| Tentativas de quebrar: "4.400" e "4,65", consumo negativo/zero/texto/infinito, consumo abaixo do custo de disponibilidade, HSP em Wh (4.650), módulo em kW (0,55), TD em fração (0,75) ou 100 %, área em mm², ligação inexistente, consumo acima de 5 MW | Leitura certa do número ou erro que diz o que conferir. Potência exata (2,75 kWp com 550 W) não ganha módulo a mais |
+| Link alterado com código no consumo, ligação "xyz", HSP negativa, módulo em texto e TD 200 (o teste abre a página de verdade) | O código vira texto e não roda; a ligação volta ao padrão; os campos errados ficam vermelhos. O teste precisa de servidor local |
+
+Rever quando a ABNT publicar a revisão da NBR 16690 e quando a ANEEL mudar o faturamento do SCEE (a regra de 2029 do art. 17 da Lei 14.300).
+
 ## O que ainda depende do texto oficial
 
 - Comparar com o texto oficial das normas (empresas e bibliotecas de universidades costumam ter a coleção ABNT): itens marcados como "fonte secundária".

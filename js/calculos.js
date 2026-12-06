@@ -540,6 +540,46 @@
     };
   }
 
+  // ---------------------------------------------------------------
+  // Elétrica: energia solar, potência (kWp) e número de módulos
+  // ---------------------------------------------------------------
+  // Manual de Engenharia para Sistemas Fotovoltaicos (CRESESB/CEPEL, 2014):
+  // P (kWp) = (E ÷ TD) ÷ HSP, com E = consumo médio por dia (kWh/dia),
+  // TD = taxa de desempenho e HSP = horas de sol pleno (média diária anual).
+  // Custo de disponibilidade (REN ANEEL 1.000/2021, art. 291): 30, 50 ou 100 kWh.
+  var DISPONIBILIDADE = [0, 30, 50, 100];
+  var MICROGERACAO_KW = 75; // Lei 14.300/2022, art. 1º, XI
+  var MINIGERACAO_KW = 5000; // Lei 14.300/2022, art. 1º, XIII (5 MW, fontes despacháveis; teto geral)
+  function energiaSolar(o) {
+    o = o || {};
+    var disp = vazio(o.disponibilidade) ? 0 : Number(o.disponibilidade);
+    var area = vazio(o.areaModulo) ? null : o.areaModulo;
+    if (!positivo(o.consumo)) return { erro: 'O consumo precisa ser maior que zero, em kWh por mês (está na conta de luz).' };
+    if (DISPONIBILIDADE.indexOf(disp) < 0) return { erro: 'Escolha o tipo de ligação para o desconto do custo de disponibilidade.' };
+    if (!positivo(o.hsp) || o.hsp < 1 || o.hsp > 8) return { erro: 'As horas de sol pleno (HSP) precisam ficar entre 1 e 8 por dia. Pegue o valor da sua cidade no SunData (CRESESB), em kWh/m²·dia.' };
+    if (!positivo(o.potenciaModulo) || o.potenciaModulo < 10 || o.potenciaModulo > 1000) return { erro: 'A potência do módulo precisa ficar entre 10 e 1.000 W (digite em watts: 550, e não 0,55).' };
+    if (!positivo(o.td) || o.td < 50 || o.td > 95) return { erro: 'A taxa de desempenho precisa ficar entre 50 % e 95 % (o manual do CRESESB indica de 70 % a 80 %).' };
+    if (area !== null && (!positivo(area) || area < 0.1 || area > 5)) return { erro: 'A área de cada módulo precisa ficar entre 0,1 e 5 m² (comprimento × largura, em metros).' };
+    var mensal = o.consumo - disp;
+    if (!(mensal > 0)) return { erro: 'O consumo (' + o.consumo + ' kWh) não passa do custo de disponibilidade (' + disp + ' kWh): a conta já fica no valor mínimo e o sistema não a reduziria.' };
+    var diario = mensal / 30;
+    var td = o.td / 100;
+    var kwp = diario / td / o.hsp;
+    if (!isFinite(kwp) || kwp > MINIGERACAO_KW) return { erro: 'Confira o consumo: o sistema passaria de 5 MW, o limite da minigeração distribuída (Lei 14.300/2022). Esta calculadora é para casas, comércios e pequenas indústrias.' };
+    var modulos = Math.max(1, Math.ceil(kwp * 1000 / o.potenciaModulo - 1e-9));
+    var kwpInstalado = modulos * o.potenciaModulo / 1000;
+    var geracaoDia = kwpInstalado * o.hsp * td;
+    return {
+      consumo: o.consumo, disponibilidade: disp, energiaMes: mensal, energiaDia: diario,
+      hsp: o.hsp, td: o.td, potenciaModulo: o.potenciaModulo,
+      kwp: kwp, modulos: modulos, kwpInstalado: kwpInstalado,
+      geracaoKwp: o.hsp * td * 30, geracaoDia: geracaoDia, geracaoMes: geracaoDia * 30,
+      areaModulo: area, area: area === null ? null : modulos * area,
+      tdFora: o.td < 70 || o.td > 80,
+      minigeracao: kwpInstalado > MICROGERACAO_KW
+    };
+  }
+
   var api = {
     SECOES: SECOES, TABELA_36: TABELA_36, METODOS: METODOS, FCT_AMBIENTE: FCT_AMBIENTE, FCT_SOLO: FCT_SOLO,
     DISJUNTORES: DISJUNTORES, APARELHOS_AC: APARELHOS_AC, CAIXAS: CAIXAS, PESOS: PESOS, TUBOS_PVC: TUBOS_PVC,
@@ -549,7 +589,8 @@
     fatorAgrupamento: fatorAgrupamento, fatorTemperatura: fatorTemperatura, disjuntorPara: disjuntorPara,
     dimensionar: dimensionar, iluminacaoVA: iluminacaoVA, pontosTUG: pontosTUG, previsaoCargas: previsaoCargas,
     quadroCargas: quadroCargas, btu: btu, reservatorio: reservatorio, velocidade: velocidade,
-    limiteVelocidade: limiteVelocidade, aguaFria: aguaFria, consumoEnergia: consumoEnergia, TARIFA_MAX: TARIFA_MAX
+    limiteVelocidade: limiteVelocidade, aguaFria: aguaFria, consumoEnergia: consumoEnergia, TARIFA_MAX: TARIFA_MAX,
+    energiaSolar: energiaSolar, DISPONIBILIDADE: DISPONIBILIDADE, MICROGERACAO_KW: MICROGERACAO_KW, MINIGERACAO_KW: MINIGERACAO_KW
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

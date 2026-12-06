@@ -365,6 +365,70 @@
     })
   ];
 
+  // Energia solar: P (kWp) = (E ÷ TD) ÷ HSP (Manual de Engenharia FV, CRESESB/CEPEL, 2014); módulos = P ÷ módulo, para cima
+  var es = function (o) { var b = { consumo: 350, disponibilidade: 30, hsp: 4.65, td: 75, potenciaModulo: 550, areaModulo: 2.58 }; for (var k in o) b[k] = o[k]; return C.energiaSolar(b); };
+  var es1 = es({});
+  teste('Solar: exemplo da página (SP, 350 kWh, monofásico, HSP 4,65, TD 75 %) = 320 kWh/mês, 10,67 kWh/dia e 3,06 kWp', perto(es1.energiaMes, 320, 1e-9) && perto(es1.energiaDia, 10.667, 0.001) && perto(es1.kwp, 3.0585, 0.0001), JSON.stringify(es1));
+  teste('Solar: exemplo da página = 6 módulos de 550 W (3,30 kWp), 345 kWh/mês e 15,5 m²', es1.modulos === 6 && perto(es1.kwpInstalado, 3.3, 1e-9) && perto(es1.geracaoMes, 345.26, 0.01) && perto(es1.area, 15.48, 1e-9), JSON.stringify(es1));
+  teste('Solar: 1 kWp com HSP 4,65 e TD 75 % gera 104,6 kWh/mês (4,65 × 0,75 × 30)', perto(es1.geracaoKwp, 104.625, 1e-9));
+  teste('Solar: a geração do sistema instalado cobre o consumo a gerar (345 ≥ 320 kWh)', es1.geracaoMes >= es1.energiaMes);
+  teste('Solar: sem desconto, 300 kWh dão 10 kWh/dia e 2,87 kWp', perto(es({ consumo: 300, disponibilidade: 0 }).kwp, 10 / 0.75 / 4.65, 1e-9));
+  teste('Solar: desconto de 30, 50 e 100 kWh (REN 1.000/2021, art. 291)', es({ consumo: 400, disponibilidade: 30 }).energiaMes === 370 && es({ consumo: 400, disponibilidade: 50 }).energiaMes === 350 && es({ consumo: 400, disponibilidade: 100 }).energiaMes === 300 && C.DISPONIBILIDADE.join(',') === '0,30,50,100');
+  teste('Solar: potência exata não ganha módulo a mais (2,75 kWp com módulos de 550 W = 5 módulos)', es({ consumo: 2.75 * 0.75 * 4.65 * 30, disponibilidade: 0 }).modulos === 5);
+  teste('Solar: consumo bem pequeno ainda pede 1 módulo', es({ consumo: 31 }).modulos === 1);
+  teste('Solar: área vazia não calcula a área, mas calcula o resto', es({ areaModulo: NaN }).area === null && es({ areaModulo: '' }).area === null && es({ areaModulo: NaN }).modulos === 6);
+  // TCC UFC (Borba, 2020), Fortaleza, trifásico: 444,08 − 100 kWh, HSP 5,59 (16° N, SunData), TD 75 %, módulo Jinko 335 W, 1.956 × 992 mm
+  var bo = es({ consumo: 444.08, disponibilidade: 100, hsp: 5.59, td: 75, potenciaModulo: 335, areaModulo: 1.956 * 0.992 });
+  teste('Solar: TCC UFC (Borba, 2020): 344,08 kWh/mês, 11,47 kWh/dia e 2,7358 kWp', perto(bo.energiaMes, 344.08, 1e-9) && perto(bo.energiaDia, 11.47, 0.005) && perto(bo.kwp, 2.7358, 0.001), JSON.stringify(bo));
+  teste('Solar: TCC UFC: 9 módulos de 335 W = 3,015 kWp e 17,46 m² de módulos', bo.modulos === 9 && perto(bo.kwpInstalado, 3.015, 1e-9) && perto(bo.area, 17.46, 0.01), JSON.stringify(bo));
+  teste('Solar: TCC UFC: geração de 12,64 kWh/dia (o TCC dá 12,63 pela área e eficiência do módulo)', perto(bo.geracaoDia, 12.6345, 0.01), bo.geracaoDia);
+  // Canal Solar (09/07/2025), Goiânia: média de 6 meses, irradiação 5,0, eficiência 85 %, módulos de 410 W
+  var cs = es({ consumo: (480 + 510 + 470 + 530 + 490 + 500) / 6, disponibilidade: 0, hsp: 5, td: 85, potenciaModulo: 410, areaModulo: NaN });
+  teste('Solar: Canal Solar (Goiânia): 16,55 kWh/dia, 4,25 kWh por kWp por dia e 3,89 kWp', perto(cs.energiaDia, 16.55, 0.01) && perto(cs.hsp * cs.td / 100, 4.25, 1e-9) && perto(cs.kwp, 3.89, 0.01), JSON.stringify(cs));
+  teste('Solar: Canal Solar: 10 placas de 410 W', cs.modulos === 10, cs.modulos);
+  teste('Solar: taxa de desempenho de 85 % (Canal Solar) fica marcada fora da faixa de 70–80 % do CRESESB; 75 % não', cs.tdFora === true && es1.tdFora === false && es({ td: 70 }).tdFora === false && es({ td: 80 }).tdFora === false);
+  // Tentativas de quebrar
+  teste('Solar: lê "4.400" kWh, "4,65" de HSP e "2,58" m² do jeito brasileiro (4.400 − 100 kWh trifásico = 41,10 kWp, 75 módulos)',
+    (function () { var r = es({ consumo: UI.lerNumero('4.400'), disponibilidade: 100, hsp: UI.lerNumero('4,65'), areaModulo: UI.lerNumero('2,58') }); return perto(r.kwp, 41.099, 0.001) && r.modulos === 75 && perto(r.area, 193.5, 1e-9); })());
+  teste('Solar: acima de 75 kW avisa que passa de microgeração (Lei 14.300/2022)', es({ consumo: 9000, disponibilidade: 100 }).minigeracao === true && es({ consumo: 4400 }).minigeracao === false && C.MICROGERACAO_KW === 75);
+  teste('Solar: consumo negativo, zero, vazio, texto ou infinito dá erro',
+    !!es({ consumo: -350 }).erro && !!es({ consumo: 0 }).erro && !!es({ consumo: NaN }).erro && !!es({ consumo: UI.lerNumero('abc') }).erro && !!es({ consumo: '350' }).erro && !!es({ consumo: Infinity }).erro);
+  teste('Solar: consumo que não passa do custo de disponibilidade dá erro (100 kWh trifásico)', /disponibilidade/.test(es({ consumo: 100, disponibilidade: 100 }).erro || '') && !!es({ consumo: 25, disponibilidade: 30 }).erro);
+  teste('Solar: HSP fora de 1 a 8 (zero, negativa, 4.650 em Wh, texto) dá erro', !!es({ hsp: 0 }).erro && !!es({ hsp: -4.65 }).erro && /SunData/.test(es({ hsp: 4650 }).erro || '') && !!es({ hsp: 0.5 }).erro && !!es({ hsp: NaN }).erro && !es({ hsp: 8 }).erro && !es({ hsp: 1 }).erro);
+  teste('Solar: módulo em kW (0,55), zero, negativo ou acima de 1.000 W dá erro', /watts/.test(es({ potenciaModulo: 0.55 }).erro || '') && !!es({ potenciaModulo: 0 }).erro && !!es({ potenciaModulo: -550 }).erro && !!es({ potenciaModulo: 5500 }).erro);
+  teste('Solar: taxa de desempenho em fração (0,75), acima de 95 % ou negativa dá erro', !!es({ td: 0.75 }).erro && !!es({ td: 100 }).erro && !!es({ td: -75 }).erro && !!es({ td: NaN }).erro && !es({ td: 95 }).erro && !es({ td: 50 }).erro);
+  teste('Solar: área do módulo zero, negativa, em mm² (2.583.252) ou texto dá erro', !!es({ areaModulo: 0 }).erro && !!es({ areaModulo: -2 }).erro && !!es({ areaModulo: 2583252 }).erro && !!es({ areaModulo: 'abc' }).erro);
+  teste('Solar: tipo de ligação que não existe (link alterado: 70 ou texto) dá erro; vazio conta como sem desconto', !!es({ disponibilidade: 70 }).erro && !!es({ disponibilidade: 'xyz' }).erro && es({ disponibilidade: NaN }).energiaMes === 350);
+  teste('Solar: consumo absurdo (1e308 kWh ou acima de 5 MW) dá erro em vez de "Infinity kWp"', !!es({ consumo: 1e308, td: 50, hsp: 1 }).erro && /5 MW/.test(es({ consumo: 600000 }).erro || '') && !es({ consumo: 500000 }).erro);
+  teste('Solar: sem dados (null) dá erro', !!C.energiaSolar(null).erro && !!C.energiaSolar({}).erro);
+  // Página de verdade aberta por link alterado
+  function abrirSolar(hash, conferir) {
+    return new Promise(function (ok) {
+      var f = document.createElement('iframe');
+      f.hidden = true;
+      var fim = setTimeout(function () { conferir(null); f.remove(); ok(); }, 8000);
+      f.onload = function () {
+        clearTimeout(fim);
+        var d = null;
+        try { d = f.contentDocument; d.getElementById('resultado'); } catch (x) { d = null; }
+        conferir(d); f.remove(); ok();
+      };
+      f.src = '../eletrica/energia-solar.html#' + hash;
+      document.body.appendChild(f);
+    });
+  }
+  paginas.push(
+    abrirSolar('consumo=4.400&ligacao=100&hsp=4%2C65&modulo=550&td=75&area=2%2C58', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Solar (página): link com "4.400" kWh trifásico e HSP "4,65" abre preenchido: 41,10 kWp, 75 módulos, 193,5 m²', /41,10\s*kWp/.test(t) && /75/.test(t) && /193,5\s*m²/.test(t), d ? t.slice(0, 250) : 'página não abriu (use um servidor local)');
+    }),
+    abrirSolar('consumo=' + encodeURIComponent('<img src=x onerror="parent.XSS_SOLAR=1">') + '&ligacao=xyz&hsp=-4&modulo=abc&td=200&area=2%2C58', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Solar (página): link com código no consumo, ligação inexistente, HSP negativa, módulo em texto e TD 200 mostra erro nos campos, sem rodar código',
+        !!r && /erro/.test(r.className) && /não é um número/.test(t) && /não pode ser negativo/.test(t) && /o máximo é 95/.test(t) && !d.querySelector('#resultado img') && !window.XSS_SOLAR && d.getElementById('ligacao').value === '30', t.slice(0, 300));
+    })
+  );
+
   document.getElementById('resumo').textContent = 'Rodando…';
   Promise.all(paginas).then(function () {
     var falhas = resultados.filter(function (r) { return !r.ok; }).length;
