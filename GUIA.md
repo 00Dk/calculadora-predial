@@ -39,7 +39,7 @@ Objetivo: renda extra com anúncios, sem aparecer e com pouco tempo de manutenç
 
 ## Conferência com as normas
 
-Feita em 05 e 06/12/2026: veja `CONFERENCIA.md` (o que confere, o que foi corrigido, o que foi acrescentado e o que só tem fonte secundária). As calculadoras também foram validadas com exercícios resolvidos (IFSC, UDESC, Manual Elektro/Pirelli, Guia Schneider, aula da USP), tabelas de fabricante (Prysmian), o manual de instalação de um chuveiro (Lorenzetti), uma questão de prova (EAGS 2015) e um projeto publicado (REEC). Cada exemplo virou um teste automático (123 no total, com os da calculadora de consumo), e um teste sorteia 3.000 circuitos para conferir a norma em todos.
+Feita em 05 e 06/12/2026: veja `CONFERENCIA.md` (o que confere, o que foi corrigido, o que foi acrescentado e o que só tem fonte secundária). As calculadoras também foram validadas com exercícios resolvidos (IFSC, UDESC, Manual Elektro/Pirelli, Guia Schneider, aula da USP), tabelas de fabricante (Prysmian), o manual de instalação de um chuveiro (Lorenzetti), uma questão de prova (EAGS 2015), um projeto publicado (REEC) e, no consumo de energia, a tabela da Eletrobras e o material da Secretaria de Educação de Goiás. Cada exemplo virou um teste automático (134 no total, com os da calculadora de consumo), e um teste sorteia 3.000 circuitos para conferir a norma em todos.
 
 Antes de publicar, vale conferir cada calculadora com um caso conhecido da obra. Pontos que merecem atenção:
 

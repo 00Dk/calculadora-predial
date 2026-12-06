@@ -526,6 +526,7 @@
       if (!naoNegativo(a.horas) || a.horas > 24) return { erro: 'Confira as horas por dia do aparelho ' + nome + ': de 0 a 24.' };
       if (!naoNegativo(a.dias) || a.dias > 31) return { erro: 'Confira os dias de uso no mês do aparelho ' + nome + ': de 0 a 31.' };
       var kwh = qtd * a.potencia * a.horas * a.dias / 1000;
+      if (!isFinite(kwh)) return { erro: 'Confira a potência e a quantidade do aparelho ' + nome + ': o consumo deu um número grande demais.' };
       total += kwh;
       linhas.push({ nome: a.nome, quantidade: qtd, potencia: a.potencia, horas: a.horas, dias: a.dias, kwh: kwh, custo: semTarifa ? null : kwh * tarifa });
     }

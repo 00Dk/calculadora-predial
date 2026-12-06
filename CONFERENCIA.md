@@ -16,8 +16,6 @@ Legenda: **Confere** = igual à fonte · **Corrigido** = estava errado ou imprec
 - [Si] Siemens, catálogo de minidisjuntores 5SL/5SY/5SP, jan/2022: https://assets.new.siemens.com/siemens/assets/api/uuid:5e2a000b-6c1f-43be-853e-1799db7956e2/catalogo-minidisjuntores-janeiro-2022-net.pdf
 - [Ti] Tigre, ficha técnica Linha Soldável, jul/2025 (NBR 5648): https://tigresite.s3.amazonaws.com/2025/08/FT_Linha-Soldavel.pdf
 - [OS] O Setor Elétrico, *A divisão da instalação em circuitos conforme a ABNT NBR 5410:2004*: https://www.osetoreletrico.com.br/a-divisao-da-instalacao-em-circuitos-conforme-a-abnt-nbr-54102004/
-- [AN1] ANEEL, *Bandeiras Tarifárias* (página modificada em 12/11/2026, consultada em 06/12/2026): https://www.gov.br/aneel/pt-br/assuntos/tarifas/bandeiras-tarifarias
-- [AN2] ANEEL, *Custo da energia que chega aos consumidores* (consultada em 06/12/2026): https://www.gov.br/aneel/pt-br/assuntos/tarifas/entenda-a-tarifa/custo-da-energia-que-chega-aos-consumidores
 
 ## Elétrica – NBR 5410:2004 (vigente; o 2º projeto de revisão esteve em consulta nacional até 15/10/2026 [C])
 
@@ -93,7 +91,7 @@ Normas e regulamentos que andam junto com as NBR usadas no site e nas planilhas.
 
 ## Validação com exemplos reais e questões de prova – 05/12/2026
 
-Cada exemplo virou um teste automático em `testes/index.html` (110 testes na época; 123 desde 06/12/2026, com a calculadora de consumo, todos passando).
+Cada exemplo virou um teste automático em `testes/index.html` (110 testes na época; 134 desde 06/12/2026, com a calculadora de consumo, todos passando).
 
 | Ferramenta | Exemplo usado | Resultado |
 |---|---|---|
@@ -137,13 +135,39 @@ Além disso, um teste sorteia 3.000 circuitos (sistemas, potências, métodos, t
 
 ## Consumo de energia e conta de luz – 06/12/2026
 
+Fontes desta seção (consultadas em 06/12/2026):
+
+- [AN1] ANEEL, *Bandeiras Tarifárias* (página modificada em 12/11/2026): https://www.gov.br/aneel/pt-br/assuntos/tarifas/bandeiras-tarifarias
+- [AN2] ANEEL, *Custo da energia que chega aos consumidores*: https://www.gov.br/aneel/pt-br/assuntos/tarifas/entenda-a-tarifa/custo-da-energia-que-chega-aos-consumidores
+- [EB] *Consumo de energia dos aparelhos elétricos*, tabela com fonte Eletrobras, cópia da UNESP/IGCE (2007): https://igce.rc.unesp.br/Home/ComissaoSupervisora-old/ConservacaodeEnergiaCICE/tabela_consumo.pdf
+- [GO] Secretaria de Educação de Goiás, *Atividade 6, 8º ano: cálculo de consumo de energia elétrica* (2021): https://portal.educacao.go.gov.br/wp-content/uploads/2021/03/Atividade-6-8o-ano-CN-Calculo-de-consumo-de-energia-eletrica.pdf
+- [AG] AGEMS (agência reguladora de MS), *Gastos com energia elétrica podem ser controlados estimando o consumo dos aparelhos* (23/07/2015): https://www.agems.ms.gov.br/gastos-com-energia-eletrica-podem-ser-controlados-estimando-o-consumo-dos-aparelhos/
+- [DN] Diário do Nordeste, *Saiba o que significam as tarifas TE e TUSD das contas de energia* (22/01/2022): https://diariodonordeste.verdesmares.com.br/negocios/saiba-o-que-significam-as-tarifas-te-e-tusd-das-contas-de-energia-1.3175887
+- [ID] Idec, *Conheça sua conta de luz*: https://idec.org.br/edasuaconta/a-conta
+- [CB] Correio Braziliense, *Inmetro ensina como reduzir consumo de energia da geladeira* (14/01/2026): https://www.correiobraziliense.com.br/aqui/2026/01/14/inmetro-ensina-como-reduzir-consumo-de-energia-da-geladeira/
+
 | Item | Resultado | Fonte |
 |---|---|---|
-| kWh/mês = quantidade × W × horas por dia × dias ÷ 1.000; custo = kWh × tarifa | Definição de kWh, sem norma; 13 testes com contas feitas à mão, entradas inválidas e leitura de "4.400" e "0,85" | – |
+| kWh/mês = W × horas por dia × dias ÷ 1.000 (a calculadora multiplica também pela quantidade); custo = kWh × tarifa | Confere, mesma fórmula | [AG], [GO] |
 | Tarifa | Não vem embutida: quem usa digita a da própria conta. Acima de R$ 5/kWh o site avisa que pode ter sido digitada em centavos | – |
-| Bandeiras: verde sem acréscimo; amarela R$ 0,01885/kWh; vermelha 1 R$ 0,04463/kWh; vermelha 2 R$ 0,07877/kWh; cor definida todo mês; desde 2015; não vale nos sistemas isolados | Confere com a página oficial. A página não diz se os valores incluem tributos, e o site não afirma isso | [AN1] |
-| Tributos na conta: PIS/COFINS (federal), ICMS (estadual), Contribuição para Iluminação Pública (municipal) | Confere | [AN2] |
-| TUSD e TE em linhas separadas na conta, preço médio = total ÷ kWh, etiqueta ENCE com kWh/mês da geladeira | Explicação prática, sem fonte oficial citada; o site só pede para somar as duas linhas quando aparecem separadas | – |
+| Bandeiras: verde sem acréscimo; amarela R$ 0,01885/kWh; vermelha 1 R$ 0,04463/kWh; vermelha 2 R$ 0,07877/kWh; cor definida todo mês; desde 2015; não vale nos sistemas isolados | Confere com a página oficial. A ANEEL não diz se os valores incluem tributos, e o site não afirma isso | [AN1] |
+| Tributos: PIS/COFINS (federal), ICMS (estadual), Contribuição para Iluminação Pública (municipal) | Confere | [AN2], [ID] |
+| Bandeira cobrada na conta como valor adicional | Confere | [ID] |
+| TUSD (uso do sistema de distribuição) e TE (energia) em linhas separadas na descrição do faturamento; não é cobrança em dobro | Fonte secundária (jornal, 2022). O site diz "muitas contas" e manda somar as duas | [DN] |
+| Preço médio = total a pagar ÷ kWh do mês | Conta simples, sem fonte; o site avisa que sai um pouco acima da tarifa | – |
+| Etiqueta do Inmetro (ENCE) da geladeira mostra o consumo mensal em kWh | Fonte secundária (jornal, 2026); o material de Goiás usa uma geladeira de 35,4 kWh/mês | [CB], [GO] |
+| Ar-condicionado: potência × horas é estimativa pelo alto | Confere: a tabela da Eletrobras conta metade (1.000 W, 8 h, 30 dias = 120 kWh) | [EB] |
+
+Validação (cada exemplo virou teste em `testes/index.html`; 24 testes de consumo, 134 no total, todos passando):
+
+| Exemplo usado | Resultado |
+|---|---|
+| Tabela da Eletrobras, 15 aparelhos (chuveiro 3.500 W 40 min = 70 kWh, ferro, micro-ondas, lâmpadas, TV, ventilador, torneira, computador, aquecedor, secador, boiler, fogão de 4 chapas, bomba d'água) [EB] | Iguais (diferença até 0,005 kWh, do arredondamento da tabela) |
+| Tabela da Eletrobras, ar-condicionado [EB] | A tabela dá metade da fórmula; o site explica e sugere lançar metade das horas |
+| Goiás: LED 9 W 8 h = 2,16 kWh = R$ 1,18; chuveiro 4.600 W 4 × 10 min = 92 kWh = R$ 50,32; geladeira 35,4 kWh = R$ 19,36; questão 4 = R$ 0,52 [GO] | Iguais. O total do material (R$ 78,86) tem erro de soma: o certo é R$ 70,87 |
+| Contas à mão (exemplo da página: 122,6 kWh, R$ 104,21) | Iguais |
+| Tentativas de quebrar: texto, vazio, negativo, horas acima de 24, dias acima de 31, quantidade quebrada, tarifa zero, infinita ou em centavos, potência de 1e308 W, "4.400" e "0,85" | Erro com o nome do aparelho, ou leitura certa do número |
+| Link alterado com código no nome do aparelho e na tarifa (o teste abre a página de verdade) | O código vira texto e não roda; campos errados ficam vermelhos. O teste precisa de servidor local |
 
 Rever os valores das bandeiras quando a ANEEL mudar (a página da ANEEL mostra a data da última modificação).
 

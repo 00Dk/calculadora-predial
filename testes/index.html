@@ -314,14 +314,68 @@
   teste('Consumo: tarifa negativa, zero, infinita, texto ou em centavos (85) dá erro; lista vazia dá erro',
     !!ce([chuv], -0.85).erro && !!ce([chuv], 0).erro && !!ce([chuv], Infinity).erro && !!ce([chuv], 'abc').erro && /centavos/.test(ce([chuv], 85).erro || '') && !!ce([], 0.85).erro && !!ce(null, 0.85).erro);
 
-  var falhas = resultados.filter(function (r) { return !r.ok; }).length;
-  document.getElementById('resumo').innerHTML = falhas === 0
-    ? '<span class="ok">Todos os ' + resultados.length + ' testes passaram.</span>'
-    : '<span class="falha">' + falhas + ' de ' + resultados.length + ' testes falharam.</span>';
-  document.getElementById('lista').innerHTML = resultados.map(function (r) {
-    return '<li class="' + (r.ok ? 'ok' : 'falha') + '">' + (r.ok ? '✔ ' : '✘ ') + r.nome + (r.ok || !r.detalhe ? '' : '<br><small>' + r.detalhe + '</small>') + '</li>';
-  }).join('');
-  window.RESULTADO_TESTES = { total: resultados.length, falhas: falhas, lista: resultados };
+  teste('Consumo: potência absurda (1e308 W ou infinita) dá erro em vez de "Infinity kWh"', !!ce([{ nome: 'a', potencia: 1e308, horas: 24, dias: 31, quantidade: 1000 }]).erro && !!ce([{ nome: 'a', potencia: Infinity, horas: 1, dias: 30 }]).erro);
+
+  // Tabela "Consumo de energia dos aparelhos elétricos" (fonte: Eletrobras; cópia da UNESP/IGCE, 2007):
+  // [aparelho, W, dias no mês, horas por dia, kWh/mês da tabela]
+  var eletrobras = [['Chuveiro elétrico', 3500, 30, 40 / 60, 70.0], ['Ferro elétrico automático', 1000, 12, 1, 12.0], ['Forno micro-ondas', 1200, 30, 20 / 60, 12.0],
+    ['Lâmpada fluorescente compacta 11 W', 11, 30, 5, 1.65], ['Lâmpada incandescente 60 W', 60, 30, 5, 9.0], ['Lavadora de roupas', 500, 12, 1, 6.0], ['TV 29"', 110, 30, 5, 16.5],
+    ['Ventilador de teto', 120, 30, 8, 28.8], ['Torneira elétrica', 3500, 30, 0.5, 52.5], ['Microcomputador', 120, 30, 3, 10.8], ['Aquecedor de ambiente', 1550, 15, 8, 186.0],
+    ['Secador de cabelo grande', 1400, 30, 10 / 60, 7.0], ['Boiler 100 L', 2030, 30, 6, 365.4], ['Fogão elétrico 4 chapas', 9120, 30, 4, 1094.4], ['Bomba d’água 1/4 CV', 335, 30, 0.5, 5.02]];
+  var difEb = eletrobras.filter(function (l) { return !perto(ce([{ nome: l[0], potencia: l[1], dias: l[2], horas: l[3] }]).kwh, l[4], 0.01); })
+    .map(function (l) { return l[0] + ': ' + ce([{ nome: l[0], potencia: l[1], dias: l[2], horas: l[3] }]).kwh.toFixed(3) + ' × ' + l[4]; });
+  teste('Consumo: igual à tabela da Eletrobras em 15 aparelhos (chuveiro, ferro, micro-ondas, lâmpadas, TV, boiler, fogão…)', difEb.length === 0, difEb.join('; '));
+  teste('Consumo: ar-condicionado na tabela da Eletrobras = metade de W × h × dias (1.000 W, 8 h, 30 dias: 240 kWh na fórmula, 120 na tabela), por isso a página avisa que a conta sai pelo alto',
+    perto(ce([{ nome: 'Ar 7.500 BTU', potencia: 1000, horas: 8, dias: 30 }]).kwh, 2 * 120, 1e-9) && perto(ce([{ nome: 'Ar 15.000 BTU', potencia: 2000, horas: 8, dias: 30 }]).kwh, 2 * 240, 1e-9));
+  // Secretaria de Educação de Goiás, Atividade 6 do 8º ano (2021): tarifa de exemplo R$ 0,547/kWh
+  var go = ce([{ nome: 'Lâmpada LED', potencia: 9, horas: 8, dias: 30 }, { nome: 'Chuveiro', potencia: 4600, horas: 40 / 60, dias: 30 }, { nome: 'Geladeira (35,4 kWh/mês)', potencia: 1000, horas: 35.4 / 30, dias: 30 }], 0.547);
+  teste('Consumo: Goiás, lâmpada LED 9 W, 8 h por dia = 2,16 kWh = R$ 1,18', perto(go.aparelhos[0].kwh, 2.16, 1e-9) && perto(go.aparelhos[0].custo, 1.18, 0.005));
+  teste('Consumo: Goiás, chuveiro 4.600 W, 4 banhos de 10 min por dia = 92 kWh = R$ 50,32', perto(go.aparelhos[1].kwh, 92, 1e-9) && perto(go.aparelhos[1].custo, 50.32, 0.005));
+  teste('Consumo: Goiás, geladeira de 35,4 kWh/mês (pela dica da etiqueta) = R$ 19,36', perto(go.aparelhos[2].kwh, 35.4, 1e-9) && perto(go.aparelhos[2].custo, 19.36, 0.005));
+  teste('Consumo: Goiás, total dos três = R$ 70,87 (o material escreve R$ 78,86: erro de soma no material)', perto(go.custo, 70.87, 0.005), go.custo);
+  teste('Consumo: Goiás, questão 4: LED de 7 W, 8 h por dia, tarifa R$ 0,312 = R$ 0,52 (alternativa a)', perto(ce([{ nome: 'LED', potencia: 7, horas: 8, dias: 30 }], 0.312).custo, 0.52, 0.005));
+
+  // Página de verdade, aberta por um link alterado (precisa de servidor local: em file:// o navegador bloqueia)
+  function abrirPagina(hash, conferir) {
+    return new Promise(function (ok) {
+      var f = document.createElement('iframe');
+      f.hidden = true;
+      var fim = setTimeout(function () { conferir(null); f.remove(); ok(); }, 8000);
+      f.onload = function () {
+        clearTimeout(fim);
+        var d = null;
+        try { d = f.contentDocument; d.getElementById('resultado'); } catch (x) { d = null; }
+        conferir(d); f.remove(); ok();
+      };
+      f.src = '../eletrica/consumo-de-energia.html#' + hash;
+      document.body.appendChild(f);
+    });
+  }
+  var codigo = '<img src=x onerror="parent.XSS_CONSUMO=1">';
+  var paginas = [
+    abrirPagina('tarifa=0%2C85&linhas=' + encodeURIComponent(JSON.stringify([[codigo, '2', '4.400', '1', '30']])), function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Consumo (página): link com 2 aparelhos de "4.400" W, 1 h, 30 dias e tarifa "0,85" abre preenchido: 264,0 kWh e R$ 224,40', /264,0\s*kWh/.test(t) && /R\$\s*224,40/.test(t), d ? t.slice(0, 200) : 'página não abriu (use um servidor local)');
+      teste('Consumo (página): nome com código no link vira texto (nenhuma imagem criada, código não roda)', !!r && t.indexOf(codigo) >= 0 && !d.querySelector('#resultado img, #linhas img') && !window.XSS_CONSUMO);
+    }),
+    abrirPagina('tarifa=' + encodeURIComponent('<svg onload="parent.XSS_CONSUMO=2">') + '&linhas=' + encodeURIComponent(JSON.stringify([['TV', '1', '-100', 'abc', '99']])), function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Consumo (página): link com tarifa em código, potência negativa, horas em texto e 99 dias mostra erro nos campos, sem rodar código',
+        !!r && /erro/.test(r.className) && /não é um número/.test(t) && /não pode ser negativo/.test(t) && /o máximo é 31/.test(t) && !d.querySelector('#resultado svg') && !window.XSS_CONSUMO, t.slice(0, 300));
+    })
+  ];
+
+  document.getElementById('resumo').textContent = 'Rodando…';
+  Promise.all(paginas).then(function () {
+    var falhas = resultados.filter(function (r) { return !r.ok; }).length;
+    document.getElementById('resumo').innerHTML = falhas === 0
+      ? '<span class="ok">Todos os ' + resultados.length + ' testes passaram.</span>'
+      : '<span class="falha">' + falhas + ' de ' + resultados.length + ' testes falharam.</span>';
+    document.getElementById('lista').innerHTML = resultados.map(function (r) {
+      return '<li class="' + (r.ok ? 'ok' : 'falha') + '">' + (r.ok ? '✔ ' : '✘ ') + UI.escapar(r.nome) + (r.ok || !r.detalhe ? '' : '<br><small>' + UI.escapar(r.detalhe) + '</small>') + '</li>';
+    }).join('');
+    window.RESULTADO_TESTES = { total: resultados.length, falhas: falhas, lista: resultados };
+  });
 })();
 </script>
 </body>
