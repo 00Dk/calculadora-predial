@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Corrente de Motor Elétrico (cv, kW, 220/380/440 V) | Calculadora Predial</title>
+<meta name="description" content="Calcule a corrente nominal e a corrente de partida de motor de indução trifásico ou monofásico em cv, kW ou hp, com rendimento e fator de potência do catálogo WEG W22.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/corrente-de-motor.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Calculadora de Corrente de Motor Elétrico (cv, kW, 220/380/440 V) | Calculadora Predial">
+<meta property="og:description" content="Calcule a corrente nominal e a corrente de partida de motor de indução trifásico ou monofásico em cv, kW ou hp, com rendimento e fator de potência do catálogo WEG W22.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/corrente-de-motor.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Corrente de motor elétrico</h1>
+<p class="intro">Informe a potência e a tensão do motor de indução. A calculadora mostra a corrente nominal e a de partida direta, com rendimento e fator de potência típicos do catálogo WEG ou os da placa do motor.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="potencia">Potência do motor</label>
+      <input type="text" autocomplete="off" id="potencia" value="5" min="0" step="any" inputmode="decimal">
+      <small>A potência no eixo, escrita na placa.</small>
+    </div>
+    <div class="campo">
+      <label for="unidade">Unidade</label>
+      <select id="unidade">
+        <option value="cv" selected>cv (1 cv = 735,5 W)</option>
+        <option value="kw">kW</option>
+        <option value="hp">hp (1 hp = 745,7 W)</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="sistema">Sistema</label>
+      <select id="sistema">
+        <option value="tri" selected>Trifásico</option>
+        <option value="mono">Monofásico</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="tensao">Tensão (V)</label>
+      <input type="text" autocomplete="off" id="tensao" value="380" min="1" max="1000" step="any" inputmode="decimal">
+      <small>No trifásico, a tensão entre fases (220, 380 ou 440 V).</small>
+    </div>
+    <div class="campo">
+      <label for="rendimento">Rendimento (%)</label>
+      <input type="text" autocomplete="off" id="rendimento" value="" placeholder="típico WEG" min="0" max="100" step="any" inputmode="decimal">
+      <small>Da placa (η ou "Rend."). Vazio: típico do catálogo (só trifásico).</small>
+    </div>
+    <div class="campo">
+      <label for="fp">Fator de potência</label>
+      <input type="text" autocomplete="off" id="fp" value="" placeholder="típico WEG" min="0.1" max="1" step="0.01" inputmode="decimal">
+      <small>Da placa (cos φ). Vazio: típico do catálogo (só trifásico).</small>
+    </div>
+    <div class="campo">
+      <label for="ipin">Ip/In</label>
+      <input type="text" autocomplete="off" id="ipin" value="" placeholder="típico WEG" min="1" max="20" step="any" inputmode="decimal">
+      <small>Corrente de partida ÷ nominal, na placa. Vazio: típico do catálogo.</small>
+    </div>
+    <div class="campo">
+      <label for="fs">Fator de serviço</label>
+      <input type="text" autocomplete="off" id="fs" value="" placeholder="típico WEG" min="1" max="2" step="any" inputmode="decimal">
+      <small>"FS" na placa (1,00, 1,15 ou 1,25). Usado para o ajuste do relé.</small>
+    </div>
+  </div>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como a corrente é calculada</h2>
+  <p>O motor entrega no eixo a potência da placa. Da rede, ele puxa um pouco mais, por causa das perdas (rendimento η) e da energia reativa (fator de potência):</p>
+  <p class="formula">Trifásico: I = P ÷ (√3 × V × η × fp) &nbsp;&nbsp;&nbsp; Monofásico: I = P ÷ (V × η × fp)</p>
+  <ul>
+    <li><strong>P</strong> em watts: kW × 1.000; cv × 735,5; hp × 745,7;</li>
+    <li><strong>V</strong> = tensão (no trifásico, entre fases); <strong>η</strong> = rendimento em fração (89,5 % = 0,895); <strong>fp</strong> = fator de potência;</li>
+    <li><strong>Corrente de partida (direta)</strong> = corrente nominal × Ip/In.</li>
+  </ul>
+  <p>Com os campos de rendimento, fator de potência, Ip/In e fator de serviço vazios, a calculadora usa os valores a plena carga do motor <strong>WEG W22 IR3 Premium de 4 polos</strong> com potência mais perto da digitada (catálogo técnico W22, mercado Brasil, cód. 50023622, rev. 43, novembro de 2026, página 34). Motor de 2, 6 ou 8 polos, de outra linha ou de outro fabricante tem valores diferentes: digite os da placa.</p>
+
+  <h3>Exemplo: motor de 5 cv em 380 V</h3>
+  <p>P = 5 × 735,5 = 3.677,5 W. No catálogo, o motor de 5 cv (3,7 kW) tem η = 89,5 % e fp = 0,77:</p>
+  <p>I = 3.677,5 ÷ (1,732 × 380 × 0,895 × 0,77) = <strong>8,11 A</strong>. O catálogo dá 7,04 A em 440 V; convertida para 380 V (× 1,158, fator do próprio catálogo), 8,15 A. Partida direta: 8,11 × 8,7 = <strong>70,5 A</strong>.</p>
+  <p>A diferença de 0,5 % vem da potência: o catálogo usa 3,7 kW, e 5 cv são 3,68 kW. Digitando 3,7 kW, a conta dá 8,16 A, praticamente o valor do catálogo.</p>
+
+  <h3>Conferência com o catálogo WEG</h3>
+  <p>Corrente nominal calculada pela fórmula (com a potência em kW, o rendimento e o fator de potência do catálogo) e a do catálogo W22 IR3 Premium, 4 polos. O catálogo traz cada motor em 220 V ou em 440 V; nas outras tensões, a corrente do catálogo foi convertida pelos fatores que ele mesmo indica.</p>
+  <div class="rolar">
+    <table>
+      <thead><tr><th>Motor</th><th class="num">Tensão</th><th class="num">Calculada</th><th class="num">Catálogo</th></tr></thead>
+      <tbody id="conferencia"></tbody>
+    </table>
+  </div>
+  <p><small>Nas 40 potências do catálogo (0,16 a 750 cv), a fórmula fica a até 0,5 % da corrente nominal publicada.</small></p>
+
+  <h3>Partida e proteção</h3>
+  <p>Na partida direta, o motor puxa várias vezes a corrente nominal por alguns segundos (Ip/In de 4,7 a 9,4 nos motores de 4 polos do catálogo). O dispositivo de proteção precisa suportar essa partida sem desarmar:</p>
+  <ul>
+    <li><strong>Disjuntor-motor:</strong> feito para isso. Na linha MPW da WEG, o disparo de curto-circuito é fixo em 13 vezes a corrente máxima do disjuntor, e a proteção térmica é ajustável. Pelo catálogo W22 (Tabela 11.1), o relé térmico é ajustado em até In × FS, com fator de serviço até 1,15, e em até In × FS − 5 % com fator de serviço de 1,15 ou mais;</li>
+    <li><strong>Minidisjuntor:</strong> o disparo instantâneo da curva C fica entre 5 e 10 vezes a corrente do disjuntor; o da curva D, entre 10 e 20 vezes. A curva D é a indicada para cargas com alta corrente de partida, como motores. Para não desarmar na partida, a corrente de partida precisa ficar abaixo do início da faixa (5 × In na curva C, 10 × In na curva D). A calculadora mostra o menor disjuntor de cada curva que atende, já contando a tolerância de +20 % da corrente de partida;</li>
+    <li><strong>Cabo:</strong> o disjuntor também não pode passar da capacidade do cabo. Calcule o cabo na <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a> (o botão no resultado já leva a potência, a tensão e o fator de potência do motor).</li>
+  </ul>
+
+  <h3>Perguntas frequentes</h3>
+  <details><summary>Por que a corrente em cv dá um pouco menos que o catálogo?</summary><p>Porque 1 cv é 735,5 W e o catálogo trata o motor de 1 cv como 0,75 kW (750 W). A diferença é de 2 %. A placa dos motores nacionais costuma trazer as duas potências: para bater com o catálogo, digite a em kW.</p></details>
+  <details><summary>A corrente da placa é diferente da calculada. Quem está certo?</summary><p>A placa, para aquele motor. A NBR 17094 (motores de indução) admite tolerâncias no rendimento, no fator de potência e na corrente de partida, que pode ficar até 20 % acima do valor do catálogo (catálogo WEG W22, item 13). Além disso, motor de outra linha, outro fabricante ou outro número de polos tem rendimento e fator de potência diferentes. Digite os valores da placa nos campos.</p></details>
+  <details><summary>E o motor monofásico?</summary><p>Os valores típicos desta calculadora são de motores trifásicos. Para motor monofásico, digite o rendimento e o fator de potência da placa ou do manual. Se a placa já trouxer a corrente, ela vale mais que a conta.</p></details>
+  <details><summary>Por que só motores IR3?</summary><p>Desde a Portaria Interministerial nº 1, de 29 de junho de 2017, os motores de indução trifásicos vendidos no Brasil precisam ter no mínimo o rendimento IR3 (Premium). Por isso o catálogo atual da linha W22 traz as versões IR3 Premium e Super Premium, e não mais IR2. Um motor IR2 antigo tem rendimento menor e corrente um pouco maior: use a placa dele.</p></details>
+  <details><summary>A corrente muda com a carga?</summary><p>Sim. Os valores do catálogo usados aqui são a plena carga (100 %). Com carga menor, o motor puxa menos corrente, mas o fator de potência cai: no motor de 5 cv do catálogo, ele vai de 0,77 a plena carga para 0,56 com metade da carga. O cabo e a proteção são escolhidos pela corrente nominal.</p></details>
+  <details><summary>E a partida estrela-triângulo ou com soft-starter?</summary><p>Reduzem a corrente de partida, mas quanto depende do método e da carga. A corrente de partida desta calculadora é a da partida direta, a maior delas.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: catálogo técnico WEG W22 Motor Elétrico Trifásico, mercado Brasil (cód. 50023622, rev. 43, 11/2026: dados elétricos na p. 34, tolerâncias da NBR 17094 na p. 21 e ajuste do relé na p. 18); catálogo WEG Disjuntores-motores MPW (cód. 50009822, p. 13); catálogo WEG Soluções integradas para instalações elétricas (curvas B, C e D, p. 6); catálogo Siemens de minidisjuntores (curva D de 10 a 20 × In).</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/awg-para-mm2.html">Conversor AWG ↔ mm²</a></li>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Os valores típicos são de um modelo de catálogo (WEG W22 IR3 Premium, 4 polos, 60 Hz, plena carga): o motor instalado pode ser diferente, e a placa dele vale mais que esta conta. A calculadora não dimensiona a partida estrela-triângulo, o soft-starter nem o inversor. Ferramenta de apoio para estudo e conferência: não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  // Tabela de conferência com o catálogo: [kW, tensão]
+  var conf = [[0.75, 220], [2.2, 220], [2.2, 380], [3.7, 380], [3.7, 440], [7.5, 220], [7.5, 440], [15, 380], [37, 440], [75, 380], [75, 440]];
+  document.getElementById('conferencia').innerHTML = conf.map(function (c) {
+    var r = Calc.correnteMotor({ potencia: c[0], unidade: 'kw', sistema: 'tri', tensao: c[1] });
+    return '<tr><td>' + Number(r.catalogo.cv).toLocaleString('pt-BR') + ' cv (' + Number(c[0]).toLocaleString('pt-BR') + ' kW)</td><td class="num">' + c[1] + ' V</td><td class="num">' +
+      UI.fmt(r.corrente, 2) + ' A</td><td class="num">' + UI.fmt(r.catalogo.corrente, 2) + ' A</td></tr>';
+  }).join('');
+
+  function n(v) { return Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }); }
+  function a(v) { return UI.fmt(v, v >= 100 ? 0 : v >= 10 ? 1 : 2) + ' A'; }
+  var nomeOrigem = { catalogo: 'catálogo WEG', digitado: 'digitado' };
+
+  function calcular() {
+    var r = Calc.correnteMotor({
+      potencia: UI.num('potencia'), unidade: UI.val('unidade'), sistema: UI.val('sistema'), tensao: UI.num('tensao'),
+      rendimento: UI.num('rendimento'), fp: UI.num('fp'), ipIn: UI.num('ipin'), fs: UI.num('fs')
+    });
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+    var V = UI.num('tensao');
+    var t = r.tipico;
+    var linkCabo = 'cabo-e-disjuntor.html#potencia=' + Math.round(r.absorvidaKw * 1000) + '&sistema=' + (r.trifasico ? 'tri' : 'mono') + '&tensao=' + encodeURIComponent(V) + '&fp=' + encodeURIComponent(r.fp);
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Corrente nominal', a(r.corrente), true) +
+      UI.numero('Corrente de partida', r.partida != null ? a(r.partida) + '<br><small>' + UI.fmt(r.ipIn, 1) + ' × In, partida direta</small>' : 'Digite o Ip/In', true) +
+      UI.numero('Potência puxada da rede', UI.fmt(r.absorvidaKw, 2) + ' kW<br><small>' + UI.fmt(r.absorvidaKva, 2) + ' kVA</small>') +
+      (r.rele != null ? UI.numero('Ajuste do relé térmico', 'até ' + a(r.rele) + '<br><small>FS ' + UI.fmt(r.fs, 2) + '</small>') : '') +
+      '</div>' +
+      (r.catalogo ? '<p>Catálogo WEG W22 IR3 Premium de ' + n(r.catalogo.cv) + ' cv (' + n(r.catalogo.kw) + ' kW, carcaça ' + UI.escapar(r.catalogo.carcaca) + ') em ' + V + ' V: <strong>' + a(r.catalogo.corrente) + '</strong>.' +
+        (Math.abs(r.corrente / r.catalogo.corrente - 1) > 0.01 ? ' A diferença vem da potência ou dos valores digitados (o catálogo usa ' + n(r.catalogo.kw) + ' kW).' : '') + '</p>' : '') +
+      '<p><strong>Conta:</strong></p><ul class="passos">' +
+      '<li>Potência: ' + n(UI.num('potencia')) + ' ' + { kw: 'kW × 1.000', cv: 'cv × 735,5', hp: 'hp × 745,7' }[UI.val('unidade')] + ' = ' + UI.fmt(r.potenciaW, 0) + ' W</li>' +
+      '<li>Rendimento ' + UI.fmt(r.rendimento, 1) + ' % e fator de potência ' + UI.fmt(r.fp, 2) + ' (' + nomeOrigem[r.origem.rendimento] + (r.origem.fp !== r.origem.rendimento ? ' / ' + nomeOrigem[r.origem.fp] : '') + ')' +
+        (t && (r.origem.rendimento === 'catalogo' || r.origem.fp === 'catalogo' || r.origem.ipIn === 'catalogo') ? ': motor W22 IR3 Premium, 4 polos, de ' + n(t.kw) + ' kW, a plena carga' : '') + '</li>' +
+      '<li>I = ' + UI.fmt(r.potenciaW, 0) + ' ÷ (' + (r.trifasico ? '1,732 × ' : '') + UI.fmt(V, 0) + ' × ' + UI.fmt(r.rendimento / 100, 3) + ' × ' + UI.fmt(r.fp, 2) + ') = ' + UI.fmt(r.corrente, 2) + ' A</li>' +
+      (r.partida != null ? '<li>Partida direta: ' + UI.fmt(r.corrente, 2) + ' × ' + UI.fmt(r.ipIn, 1) + ' = ' + UI.fmt(r.partida, 1) + ' A; com a tolerância de +20 % da NBR 17094, até ' + UI.fmt(r.partidaMaxima, 1) + ' A</li>' : '') +
+      '</ul>';
+    if (r.partida != null) {
+      html += '<p><strong>Para a partida não desarmar o disjuntor:</strong></p><ul class="passos">' +
+        '<li>Curva C (dispara de 5 a 10 × In): disjuntor de pelo menos ' + UI.fmt(r.minimoC, 1) + ' A' + (r.disjuntorC ? ' → <strong>' + r.disjuntorC + ' A</strong>' : ' (acima de 125 A: use disjuntor-motor ou disjuntor de caixa moldada)') + '</li>' +
+        '<li>Curva D (dispara de 10 a 20 × In): pelo menos ' + UI.fmt(r.minimoD, 1) + ' A' + (r.disjuntorD ? ' → <strong>' + r.disjuntorD + ' A</strong>' : ' (acima de 125 A: use disjuntor-motor ou disjuntor de caixa moldada)') + '</li>' +
+        '<li>Ou disjuntor-motor, com a proteção térmica regulada pela corrente nominal do motor</li>' +
+        '</ul><p><small>O disjuntor também precisa ficar abaixo da capacidade do cabo. Se o da curva C ficar muito acima da corrente nominal, prefira a curva D ou o disjuntor-motor.</small></p>';
+    }
+    html += '<p><a href="' + linkCabo + '">Calcular o cabo e o disjuntor deste motor →</a></p>';
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular);
+})();
+</script>
+</body>
+</html>

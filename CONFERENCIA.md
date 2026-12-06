@@ -171,6 +171,52 @@ Validação (cada exemplo virou teste em `testes/index.html`; 24 testes de consu
 
 Rever os valores das bandeiras quando a ANEEL mudar (a página da ANEEL mostra a data da última modificação).
 
+## Conversor AWG ↔ mm² e corrente de motor – 06/12/2026
+
+Fontes desta seção (consultadas em 06/12/2026):
+
+- [AS] ASTM B258-02, *Standard Nominal Diameters and Cross-Sectional Areas of AWG Sizes of Solid Round Wires*: Tabela 1, itens 4 a 6 e Nota Explicativa 1 (cópia publicada pela Altana): https://www.altanatubes.com.br/Blog/AWG/ASTM-B258.pdf. A edição atual é a B258-18 (reafirmada em 2026); a lei do AWG e a tabela não mudaram.
+- [LT] Lapp Tannehill (fabricante), *Solid Conductor AWG Dimensions Chart*: https://www.lapptannehill.com/resources/technical-information/solid-conductor-awg-dimensions-chart
+- [P] Guia Prysmian Rev9, Tabela 18 (seções da NBR NM 280), p. 23; seção mínima da NBR 5410 (Tabela 47), p. 5.
+- [W22] WEG, *W22 – Motor Elétrico Trifásico*, catálogo técnico mercado Brasil, cód. 50023622, rev. 43, 11/2026: https://static.weg.net/medias/downloadcenter/he2/h18/WEG-WMO-W22-50023622-pt.pdf
+- [MPW] WEG, *Disjuntores-motores MPW*, cód. 50009822/41 (12/2023): https://static.weg.net/medias/downloadcenter/h1b/h43/WEG-disjuntores-motores-linha-mpw-50009822-catalogo-portugues-br-dc.pdf
+- [W] e [Si]: catálogos de minidisjuntores já listados no início.
+
+| Item | Resultado | Fonte |
+|---|---|---|
+| Lei do AWG: 36 AWG = 5 mils e 4/0 = 460 mils, 39 passos; d = 0,127 × 92^((36 − n)/39) mm | Confere | [AS] Nota 1 |
+| Diâmetro arredondado a 0,1 mil; área em cmil = d²; mm² = d² × 5,067 × 10⁻⁴ | Confere. O site arredonda igual à norma: as 28 bitolas de 4/0 a 24 batem exatamente em mils, cmil e mm² | [AS] itens 4 a 6 e Tabela 1 |
+| Diâmetro em mm da Tabela 1 | A até 0,01 mm. No 19 AWG, a cópia traz 0,904 mm, mas 35,9 mils = 0,912 mm (provável erro de digitação; o site usa a conta) | [AS] |
+| Tabela do fabricante (mils e cmil) | Iguais à ASTM nas 28 bitolas. A página do fabricante escreve "1/10" no lugar de 1/0 | [LT] |
+| Diâmetro só vale para fio sólido | Confere: o fabricante avisa que não se aplica a cabo encordoado | [LT] |
+| 1 kcmil = 0,5067 mm² | Confere (mm² = cmil × 5,067 × 10⁻⁴) | [AS] |
+| Seção métrica mais próxima | Série de 1,5 a 630 mm² da NBR NM 280. Abaixo de 1,5 mm² (16 a 24 AWG) o site diz que não há seção de circuito da NBR 5410. A "mais próxima" pode ser menor que o AWG (1 AWG → 35 mm², 1/0 → 50, 4/0 → 95): o site mostra também a "igual ou maior" e o aviso de que não são equivalentes | [P] p. 5 e 23 |
+| Cabo importado: usar a seção real e, nas tabelas da NBR 5410, a seção métrica igual ou menor | Não é norma: regra a favor da segurança, escrita como tal na página | – |
+| Rendimento, fp, Ip/In e In do W22 IR3 Premium, IV polos, 60 Hz, 40 potências (0,16 a 750 cv) | Copiados da tabela de dados elétricos. A linha repetida de 1,5 kW (carcaça L90S/L) ficou de fora | [W22] p. 34 |
+| I = P ÷ (√3 × V × η × fp) | Confere com o catálogo a até 0,5 % nas 40 potências (o catálogo arredonda a corrente para 2 a 3 algarismos) | [W22] p. 34 |
+| In em outras tensões: 440→380 × 1,158; 440→220 × 2; 220→380 × 0,579; 220→440 × 0,5 | Confere: a fórmula fica a até 0,6 % nos 120 casos (40 motores × 3 tensões) | [W22] p. 34 |
+| IR2 | Não há mais tabela IR2: a Portaria Interministerial nº 1, de 29/06/2017, exige rendimento mínimo IR3. A página explica e manda usar a placa de motor antigo | [W22] p. 2–3 |
+| NBR 17094: tolerâncias (corrente de partida até +20 %, sem limite inferior; rendimento e fp com tolerância) | Citado só o que o catálogo reproduz; o site soma os 20 % na partida para escolher a curva do disjuntor | [W22] p. 21 |
+| Ajuste do relé térmico: FS até 1,15 → In × FS; FS ≥ 1,15 → (In × FS) − 5 % | Confere. Na sobreposição (FS = 1,15) o site usa o valor menor | [W22] p. 18, Tabela 11.1 |
+| Disjuntor-motor: disparo de curto-circuito fixo em 13 × a corrente máxima | Confere | [MPW] p. 13 |
+| Curvas: B 3–5 × In, C 5–10 × In, D 10–20 × In; curva D para motores | Confere | [W] p. 6, [Si] |
+| Monofásico | O catálogo W22 é só trifásico: para monofásico o site pede rendimento e fp da placa e não inventa valor típico | – |
+
+Validação (cada exemplo virou teste em `testes/index.html`; 48 testes novos, 182 no total, todos passando):
+
+| Exemplo usado | Resultado |
+|---|---|
+| Tabela 1 da ASTM B258, 28 bitolas | Iguais em mils, cmil e mm²; diâmetro em mm a até 0,01 mm |
+| Tabela Lapp Tannehill, 11 bitolas | Iguais |
+| Contas à mão: 12 AWG = 2,053 mm e 3,31 mm²; a cada 3 AWG a área cai à metade (razão 2,005) | Iguais |
+| Catálogo WEG W22 IR3, 40 motores na tensão do catálogo e 120 casos em 220/380/440 V | Até 0,5 % e 0,6 % |
+| 12 motores um a um (1 cv a 250 cv, em 220, 380 e 440 V) | Iguais ao catálogo a até 0,6 % |
+| Contas à mão: 5 cv em 380 V = 8,11 A e partida 70,5 A; monofásico 1 cv, 220 V, η 70 %, fp 0,75 = 6,37 A | Iguais |
+| Em cv, a corrente sai 2 % abaixo do catálogo (1 cv = 0,7355 kW; o catálogo usa 0,75 kW) | A página explica e manda digitar em kW para bater |
+| Tentativas de quebrar: AWG inexistente (5/0, 25, 0, 2/1, texto, código), mm² zero, negativo ou infinito, "2,5" e "1.000", potência, tensão, rendimento, fp, Ip/In e FS absurdos, unidade inexistente, potência de 1e308 | Erro com o campo certo, ou leitura certa do número |
+| Links alterados com código nas duas páginas (o teste abre as páginas de verdade) | O código não roda; campo errado fica vermelho; seleção inválida volta ao padrão |
+| Link "calcular o cabo" leva a potência puxada da rede (P ÷ η): a calculadora de cabo dá a mesma corrente | Igual (conferido também no navegador: 20 cv em 220 V → 51,2 A nas duas) |
+
 ## O que ainda depende do texto oficial
 
 - Comparar com o texto oficial das normas (empresas e bibliotecas de universidades costumam ter a coleção ABNT): itens marcados como "fonte secundária".
