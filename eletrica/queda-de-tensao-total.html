@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queda de Tensão Total: Alimentador + Circuito Terminal (NBR 5410) | Calculadora Predial</title>
+<meta name="description" content="Some a queda de tensão de cada trecho, do medidor até a carga, e confira os limites de 4 %, 5 % e 7 % da NBR 5410. Mostra o trecho que mais pesa e onde aumentar o cabo.">
+<link rel="canonical" href="https://00dk.github.io/calculadora-predial/eletrica/queda-de-tensao-total.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<meta name="theme-color" content="#c2410c">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Calculadora Predial">
+<meta property="og:title" content="Queda de Tensão Total: Alimentador + Circuito Terminal (NBR 5410) | Calculadora Predial">
+<meta property="og:description" content="Some a queda de tensão de cada trecho, do medidor até a carga, e confira os limites de 4 %, 5 % e 7 % da NBR 5410. Mostra o trecho que mais pesa e onde aumentar o cabo.">
+<meta property="og:url" content="https://00dk.github.io/calculadora-predial/eletrica/queda-de-tensao-total.html">
+<meta property="og:image" content="https://00dk.github.io/calculadora-predial/img/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="topo"><div class="faixa">
+  <a class="marca" href="../index.html"><img src="../img/icone.svg" alt="" width="28" height="28">Calculadora Predial</a>
+  <nav><a href="../index.html#eletrica">Elétrica</a><a href="../index.html#climatizacao">Climatização</a><a href="../index.html#hidraulica">Hidráulica</a></nav>
+</div></header>
+
+<main class="faixa">
+<nav class="trilha"><a href="../index.html">Início</a> › Elétrica</nav>
+<h1>Queda de tensão total: alimentador + circuito terminal</h1>
+<p class="intro">Lance os trechos em série, da origem até a carga (medidor → quadro geral → quadro de distribuição → carga). A calculadora soma a queda de cada trecho, confere os limites da NBR 5410 e mostra onde vale aumentar o cabo.</p>
+
+<form class="calculadora" id="form">
+  <div class="campos">
+    <div class="campo">
+      <label for="rede">Tensão da rede</label>
+      <select id="rede">
+        <option value="127/220">127/220 V</option>
+        <option value="220/380">220/380 V</option>
+        <option value="120/240">120/240 V (monofásica a 3 fios)</option>
+        <option value="115/230">115/230 V (monofásica a 3 fios)</option>
+      </select>
+      <small>Monofásico usa a tensão fase-neutro; bifásico e trifásico, a tensão entre fases.</small>
+    </div>
+    <div class="campo">
+      <label for="origem">A queda é contada a partir de</label>
+      <select id="origem">
+        <option value="entrega">Ponto de entrega em baixa tensão (casas e a maioria dos prédios): 5 %</option>
+        <option value="trafo">Transformador próprio, transformador da distribuidora com o ponto de entrega nele, ou gerador próprio: 7 %</option>
+      </select>
+    </div>
+  </div>
+  <h2>Trechos, da origem até a carga</h2>
+  <table>
+    <tbody id="linhas"></tbody>
+  </table>
+  <p><button type="button" id="adicionar">+ Adicionar trecho</button></p>
+  <p><small>Comprimento só de ida. Corrente de projeto de cada trecho (no alimentador, a corrente de todos os circuitos que ele leva). FP vazio = 1.</small></p>
+</form>
+
+<section class="resultado" id="resultado" aria-live="polite"></section>
+
+<article class="explicacao">
+  <h2>Como a queda total é calculada</h2>
+  <p>A tensão vai caindo em cada trecho de cabo entre a origem da instalação e a carga. A queda que chega na carga é a soma das quedas de todos os trechos do caminho: do medidor ao quadro geral, do quadro geral ao quadro de distribuição e do quadro até o último ponto do circuito terminal.</p>
+  <p>Cada trecho é calculado pelo método completo, o mesmo da <a href="queda-de-tensao.html">calculadora de queda de tensão</a>, com a corrente, o comprimento e o cabo daquele trecho:</p>
+  <p class="formula">ΔV% do trecho = k × I × L × (R × cos φ + X × sen φ) ÷ V × 100<br>Queda total = soma dos ΔV% dos trechos<br>Circuito terminal = soma dos ΔV% dos trechos do circuito terminal</p>
+  <ul>
+    <li><strong>k</strong> = 2 no monofásico e bifásico e √3 no trifásico;</li>
+    <li><strong>R</strong> = resistência do condutor a 70 °C (NBR NM 280), em Ω/km; <strong>X</strong> = reatância, cerca de 0,09 a 0,12 Ω/km;</li>
+    <li><strong>V</strong> = tensão do trecho: fase-neutro no monofásico, entre fases no bifásico e no trifásico.</li>
+  </ul>
+  <p>Os percentuais de trechos com sistemas diferentes podem ser somados. Numa rede 127/220 V, a queda do alimentador trifásico sobre 220 V e a do circuito monofásico sobre 127 V são as duas a queda na fase em relação à tensão da fase (com o alimentador equilibrado).</p>
+  <p>Para cada trecho, a calculadora também procura a menor seção que resolve tudo mexendo só nele, e sugere aumentar o trecho que mais pesa.</p>
+
+  <h3>Exemplo</h3>
+  <p>Sobrado em 127/220 V, ponto de entrega em baixa tensão (limite de 5 %), cabos flexíveis:</p>
+  <ul>
+    <li>Medidor → quadro geral: trifásico, 50 A, 20 m, 16 mm², FP 0,92: √3 × (1,448 × 0,92 + 0,11 × 0,392) = 2,38 V/A·km → 2,38 V = <strong>1,08 %</strong>;</li>
+    <li>Quadro geral → quadro do pavimento: trifásico, 32 A, 35 m, 10 mm², FP 0,92: 3,72 V/A·km → 4,16 V = <strong>1,89 %</strong>;</li>
+    <li>Quadro → chuveiro (circuito terminal): fase-fase 220 V, 25 A, 18 m, 4 mm², FP 1: 2 × 5,923 = 11,85 V/A·km → 5,33 V = <strong>2,42 %</strong>.</li>
+  </ul>
+  <p>Total: 1,08 + 1,89 + 2,42 = <strong>5,40 %</strong>. O circuito terminal atende aos 4 %, mas o total passa dos 5 %. O chuveiro pesa mais (45 % da queda): com 6 mm² nele, o total cai para 4,59 %. Outra saída é o trecho do meio com 16 mm² (total de 4,72 %). Este exemplo é o que abre na calculadora.</p>
+
+  <h3>Conferência com exemplo publicado (Manual Prysmian)</h3>
+  <p>O Manual Prysmian de Instalações Elétricas (2010, capítulo VI) divide os 5 % de uma instalação alimentada em baixa tensão em 3 % para o circuito de distribuição e 2 % para o circuito terminal:</p>
+  <ul>
+    <li><strong>Distribuição:</strong> trifásico 220 V, 85 A, 100 m, FP 0,8. O manual acha 5,1 % com 25 mm², 3,78 % com 35 mm² e 2,94 % com 50 mm² (escolhe 50 mm²). A calculadora dá 5,40 %, 3,95 % e 2,83 % com cabo flexível (5,06 %, 3,76 % e 2,84 % com cabo rígido) e chega à mesma seção;</li>
+    <li><strong>Terminal de tomadas:</strong> 127 V, FP 0,95, cargas ao longo do circuito: 2,5 m com 14,95 A, 3 m com 10,23 A, 3,5 m com 5,51 A e 7 m com 0,79 A. É só lançar cada pedaço como um trecho. Com cabo rígido, 1,5 mm² dá 2,02 % (não atende 2 %) e 2,5 mm² dá 1,24 %, como no manual;</li>
+    <li><strong>Somados:</strong> 2,83 % + 1,24 % = 4,07 % (no manual, 2,94 % + 1,24 % = 4,18 %): atende aos 5 %.</li>
+  </ul>
+
+  <h3>Limites da NBR 5410:2004 (item 6.2.7)</h3>
+  <p>Em qualquer ponto de utilização da instalação, a queda de tensão não pode passar de:</p>
+  <ul>
+    <li><strong>7 %</strong> a partir dos terminais secundários do transformador MT/BT, quando o transformador é da própria unidade consumidora;</li>
+    <li><strong>7 %</strong> a partir dos terminais secundários do transformador da distribuidora, quando o ponto de entrega fica nele;</li>
+    <li><strong>5 %</strong> a partir do ponto de entrega, nos demais casos de fornecimento em tensão secundária de distribuição (casas e a maioria dos prédios);</li>
+    <li><strong>7 %</strong> a partir dos terminais de saída do gerador, no caso de grupo gerador próprio.</li>
+  </ul>
+  <p>Em nenhum caso a queda nos circuitos terminais pode passar de <strong>4 %</strong>. Os percentuais são sobre a tensão nominal da instalação.</p>
+  <p>Nos casos de 7 %, quando as linhas principais da instalação têm mais de 100 m, a norma admite somar 0,005 % por metro acima de 100 m, até no máximo 0,5 % a mais. A calculadora aplica essa folga sozinha, contando como linha principal a soma dos trechos que não são circuito terminal, e mostra a conta.</p>
+  <h3>Divisão prática entre os trechos</h3>
+  <p>A norma limita o total e o circuito terminal, sem fixar quanto cabe a cada trecho. Apostilas e manuais costumam dividir assim (exemplos da apostila da UDESC): ramal aéreo, 1 % até o quadro geral + 2 % até o quadro de distribuição + 2 % no circuito terminal = 5 %; com transformador e ramal subterrâneo, 2 % + 3 % + 2 % = 7 %. É uma escolha de projeto: o que vale é a soma ficar dentro do limite.</p>
+
+  <h3>Perguntas frequentes</h3>
+  <details><summary>O que é alimentador e o que é circuito terminal?</summary><p>Circuito terminal é o que sai do quadro e liga direto as tomadas, a iluminação ou um equipamento. Alimentador (ou circuito de distribuição) é o que leva energia de um quadro a outro: do medidor ao quadro geral, do quadro geral ao quadro de cada pavimento. Os trechos do circuito terminal ficam sempre no fim da lista.</p></details>
+  <details><summary>Que corrente uso no alimentador?</summary><p>A corrente de projeto do alimentador: a demanda de todos os circuitos que ele leva, calculada pela norma da distribuidora ou pelo projeto. Não é a soma das correntes de todos os aparelhos ligados ao mesmo tempo. Veja também a calculadora de <a href="quadro-de-cargas.html">quadro de cargas</a>.</p></details>
+  <details><summary>E se o circuito terminal tem várias tomadas ao longo do caminho?</summary><p>Lance cada pedaço do circuito como um trecho do tipo "circuito terminal", com a corrente que passa nele: no primeiro pedaço, a de todas as tomadas; no último, só a da última. Foi assim que a calculadora conferiu o exemplo do Manual Prysmian.</p></details>
+  <details><summary>Minha entrada tem 2 fases e neutro (127/220 V). Que sistema escolho?</summary><p>"Bifásico" aqui é o circuito fase-fase, sem neutro (chuveiro de 220 V, por exemplo). Para um alimentador de 2 fases e neutro que leva circuitos de 127 V, escolha "Monofásico" com a corrente da fase mais carregada: a conta fica do lado seguro. O trifásico supõe fases equilibradas; se as fases forem muito desiguais, use o mesmo recurso.</p></details>
+  <details><summary>O total passou do limite. Onde aumento o cabo?</summary><p>Comece pelo trecho que mais pesa, que a calculadora indica. A coluna "Resolve com" mostra, para cada trecho, a menor seção que resolve tudo mexendo só nele. Muitas vezes o mais barato é aumentar um trecho curto e grosso ou dividir a carga em dois circuitos. Se o terminal passou de 4 %, só os trechos do circuito terminal resolvem isso.</p></details>
+  <details><summary>A calculadora confere a capacidade do cabo?</summary><p>Não. Ela confere só a queda de tensão. Se a corrente de um trecho passar da capacidade do cabo até na instalação mais favorável da NBR 5410, aparece um aviso. Para escolher o cabo e o disjuntor de cada circuito, use a calculadora de <a href="cabo-e-disjuntor.html">cabo e disjuntor</a>.</p></details>
+  <details><summary>E a partida de motores e a variação da rede?</summary><p>A conta usa a corrente de projeto, em funcionamento normal. Na partida, a corrente do motor é bem maior e a queda também: ela tem verificação própria. A tensão que chega da distribuidora também varia (faixas da ANEEL no PRODIST, Módulo 8), e essa variação não entra nos limites da NBR 5410.</p></details>
+  <details><summary>Posso usar cabo de alumínio?</summary><p>Só fora de residências e a partir de 16 mm². A NBR 5410 (6.2.3.8) proíbe alumínio em residências e em locais BD4; no comércio, só a partir de 50 mm² em locais BD1; na indústria, a partir de 16 mm² com subestação ou fonte própria. Sempre com instalação e manutenção por pessoas qualificadas.</p></details>
+</article>
+
+<p class="atualizado">Conferida em dezembro de 2026 com: NBR 5410:2004 (item 6.2.7, reproduzido no Guia de Dimensionamento Prysmian e na apostila da UDESC), NBR NM 280 e Manual Prysmian de Instalações Elétricas (exemplos de circuito de distribuição e terminal).</p>
+
+<nav class="relacionadas" aria-label="Outras calculadoras">
+  <h2>Outras calculadoras</h2>
+  <ul>
+    <li><a href="../eletrica/queda-de-tensao.html">Queda de tensão de um circuito</a></li>
+    <li><a href="../eletrica/cabo-e-disjuntor.html">Bitola de cabo e disjuntor</a></li>
+    <li><a href="../eletrica/previsao-de-cargas.html">Previsão de cargas</a></li>
+    <li><a href="../eletrica/quadro-de-cargas.html">Quadro de cargas</a></li>
+    <li><a href="../eletrica/consumo-de-energia.html">Consumo de energia e conta de luz</a></li>
+    <li><a href="../climatizacao/btu-ar-condicionado.html">BTU de ar-condicionado</a></li>
+    <li><a href="../hidraulica/reservatorio.html">Caixa d'água e reservatório</a></li>
+    <li><a href="../hidraulica/diametro-agua-fria.html">Diâmetro de água fria</a></li>
+  </ul>
+</nav>
+
+<aside class="aviso">Ferramenta de apoio para estudo e conferência. Não substitui o projeto elétrico feito por profissional habilitado, com ART ou RRT. Veja o <a href="../aviso-legal.html">aviso legal</a>.</aside>
+</main>
+
+<footer><div class="faixa">
+  <a href="../sobre.html">Sobre</a><a href="../aviso-legal.html">Aviso legal</a><a href="../privacidade.html">Privacidade</a>
+  <p>Calculadora Predial – ferramentas grátis para instalações prediais.</p>
+</div></footer>
+
+<script src="../js/calculos.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+(function () {
+  var corpo = document.getElementById('linhas');
+  var SECOES = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240];
+  function mm(s) { return UI.fmt(s, s % 1 ? 1 : 0) + ' mm²'; }
+  function opcoes(lista, atual, padrao) {
+    var tem = lista.some(function (o) { return o[0] === String(atual); });
+    var v = tem ? String(atual) : padrao;
+    return lista.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+  }
+  var TIPOS = [['alimentador', 'Alimentador'], ['terminal', 'Circuito terminal']];
+  var SISTEMAS = [['mono', 'Monofásico (fase + neutro)'], ['bi', 'Bifásico (fase + fase)'], ['tri', 'Trifásico (3 fases)']];
+  var LISTA_SECOES = SECOES.map(function (s) { return [String(s), mm(s)]; });
+  var MATERIAIS = [['cobre', 'Cobre'], ['aluminio', 'Alumínio']];
+  var CLASSES = [['5', 'Flexível (classe 5)'], ['2', 'Rígido (fio ou cabo classe 2)']];
+
+  var contador = 0;
+  function campo(rotulo, id, controle) { return '<div class="campo"><label for="' + id + '">' + rotulo + '</label>' + controle + '</div>'; }
+  function adicionar(nome, tipo, sistema, corrente, comprimento, secao, material, classe, fp) {
+    var n = ++contador, id = function (k) { return 't' + n + '_' + k; };
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><div class="campos">' +
+      campo('Trecho', id('nome'), '<input type="text" class="nome" id="' + id('nome') + '" value="' + UI.escapar(nome) + '">') +
+      campo('Tipo', id('tipo'), '<select class="tipo" id="' + id('tipo') + '">' + opcoes(TIPOS, tipo, 'alimentador') + '</select>') +
+      campo('Sistema', id('sistema'), '<select class="sistema" id="' + id('sistema') + '">' + opcoes(SISTEMAS, sistema, 'mono') + '</select>') +
+      campo('Corrente (A)', id('corrente'), '<input type="text" autocomplete="off" class="corrente" id="' + id('corrente') + '" value="' + UI.escapar(corrente) + '" min="0" step="any" inputmode="decimal">') +
+      campo('Comprimento (m)', id('comprimento'), '<input type="text" autocomplete="off" class="comprimento" id="' + id('comprimento') + '" value="' + UI.escapar(comprimento) + '" min="0" step="any" inputmode="decimal">') +
+      campo('Seção do cabo', id('secao'), '<select class="secao" id="' + id('secao') + '">' + opcoes(LISTA_SECOES, secao, '2.5') + '</select>') +
+      campo('Material', id('material'), '<select class="material" id="' + id('material') + '">' + opcoes(MATERIAIS, material, 'cobre') + '</select>') +
+      campo('Tipo de cabo', id('classe'), '<select class="classe" id="' + id('classe') + '">' + opcoes(CLASSES, classe, '5') + '</select>') +
+      campo('Fator de potência', id('fp'), '<input type="text" autocomplete="off" class="fp" id="' + id('fp') + '" value="' + UI.escapar(fp) + '" min="0.1" max="1" step="0.01" inputmode="decimal">') +
+      '</div><p><button type="button" class="remover">✕ Remover este trecho</button></p></td>';
+    corpo.appendChild(tr);
+  }
+  corpo.addEventListener('click', function (e) {
+    if (e.target.classList.contains('remover')) { e.target.closest('tr').remove(); calcular(); }
+  });
+  document.getElementById('adicionar').addEventListener('click', function () {
+    var n = corpo.rows.length + 1;
+    adicionar('Trecho ' + n, 'terminal', 'mono', '10', '15', '2.5', 'cobre', '5', '1'); calcular();
+  });
+
+  [['Medidor → quadro geral', 'alimentador', 'tri', '50', '20', '16', 'cobre', '5', '0,92'],
+    ['Quadro geral → QD do pavimento', 'alimentador', 'tri', '32', '35', '10', 'cobre', '5', '0,92'],
+    ['QD → chuveiro', 'terminal', 'bi', '25', '18', '4', 'cobre', '5', '1']].forEach(function (a) { adicionar.apply(null, a); });
+
+  function pct(v) { return UI.fmt(v) + ' %'; }
+
+  function calcular() {
+    var rede = UI.val('rede').split('/').map(Number);
+    var trifasica = rede[1] > rede[0] * 1.5 && rede[1] < rede[0] * 1.9; // 127/220 e 220/380 (√3); 120/240 e 115/230 são monofásicas a 3 fios
+    var semTri = null;
+    var trechos = Array.prototype.map.call(corpo.rows, function (tr, i) {
+      var sis = tr.querySelector('.sistema').value, nome = tr.querySelector('.nome').value;
+      if (sis === 'tri' && !trifasica && semTri == null) semTri = nome || String(i + 1);
+      return {
+        nome: nome, terminal: tr.querySelector('.tipo').value === 'terminal', sistema: sis,
+        tensao: sis === 'mono' ? rede[0] : rede[1],
+        corrente: UI.num(tr.querySelector('.corrente')), comprimento: UI.num(tr.querySelector('.comprimento')),
+        secao: Number(tr.querySelector('.secao').value), material: tr.querySelector('.material').value,
+        classe: Number(tr.querySelector('.classe').value), fp: UI.num(tr.querySelector('.fp'))
+      };
+    });
+    if (semTri != null) { UI.mostrar('<p>A rede ' + UI.escapar(UI.val('rede')) + ' V é monofásica a 3 fios e não tem trifásico. Confira o sistema do trecho "' + UI.escapar(semTri) + '".</p>', true); return; }
+    var r = Calc.quedaTensaoTotal(trechos, { origem: UI.val('origem') });
+    if (r.erro) { UI.mostrar('<p>' + UI.escapar(r.erro) + '</p>', true); return; }
+    if (r.impossivel) {
+      UI.mostrar('<p>Num dos trechos a queda calculada passa da própria tensão. Esse cabo não serve: confira a corrente, o comprimento e a seção digitados.</p>', true);
+      return;
+    }
+    var lim = UI.fmt(r.limiteTotal, r.limiteTotal % 1 ? 2 : 0);
+    var ultimo = r.trechos[r.trechos.length - 1];
+    var linhas = r.trechos.map(function (l, k) {
+      return '<tr><td>' + UI.escapar(l.nome || ('Trecho ' + (k + 1))) + (k === r.maisPesado && r.trechos.length > 1 ? ' <strong>(mais pesado)</strong>' : '') + '</td>' +
+        '<td>' + (l.terminal ? 'Terminal' : 'Alimentador') + '</td>' +
+        '<td class="num">' + UI.fmt(l.volts) + ' V</td><td class="num">' + pct(l.percentual) + '</td><td class="num">' + pct(l.acumulado) + '</td>' +
+        '<td class="num">' + UI.fmt(l.parcela, 0) + ' %</td>' +
+        '<td class="num">' + (r.atende ? '–' : (l.secaoQueResolve ? mm(l.secaoQueResolve) : 'sozinho, não')) + '</td></tr>';
+    }).join('');
+    var p = r.trechos[r.maisPesado];
+    var sug = '';
+    if (r.sugestao) {
+      var a = r.trechos[r.sugestao.indice], nomeA = UI.escapar(a.nome || ('Trecho ' + (r.sugestao.indice + 1)));
+      sug = r.sugestao.para
+        ? '<p><strong>Onde aumentar:</strong> no trecho "' + nomeA + '", de ' + mm(r.sugestao.de) + ' para <strong>' + mm(r.sugestao.para) + '</strong>. O total cai para ' + pct(r.sugestao.total) +
+          (r.sugestao.terminal != null ? ' e o circuito terminal fica com ' + pct(r.sugestao.terminal) : '') + '.' +
+          (r.atendeTerminal === false ? ' Como o terminal passou de 4 %, a troca tem de ser num trecho do circuito terminal.' : '') + '</p>'
+        : '<p><strong>Onde aumentar:</strong> só aumentar o trecho "' + nomeA + '" não basta, nem com 240 mm². Aumente mais de um trecho, encurte o caminho ou divida a carga em mais circuitos.</p>';
+    }
+    var html = '<h2>Resultado</h2><div class="numeros">' +
+      UI.numero('Queda total', pct(r.total), true) +
+      UI.numero('Circuito terminal', r.terminal != null ? pct(r.terminal) : 'sem trecho terminal', true) +
+      UI.numero('Alimentadores', pct(r.alimentadores)) +
+      UI.numero('Tensão no fim', UI.fmt(ultimo.p.tensao * (1 - r.total / 100), 1) + ' V') +
+      '</div><p>' +
+      (r.atendeTotal ? UI.selo('ok', 'Total atende ao limite de ' + lim + ' %') : UI.selo('erro', 'Total passa do limite de ' + lim + ' %')) + ' ' +
+      (r.atendeTerminal == null ? UI.selo('alerta', 'Limite de 4 % do terminal não conferido') : r.atendeTerminal ? UI.selo('ok', 'Terminal atende aos 4 %') : UI.selo('erro', 'Terminal passa de 4 %')) + '</p>' +
+      (r.atendeTerminal == null ? '<p>Nenhum trecho está marcado como circuito terminal. Marque o último trecho (do quadro até a carga) para conferir os 4 %.</p>' : '') +
+      '<div class="rolar"><table><thead><tr><th>Trecho</th><th>Tipo</th><th class="num">Queda</th><th class="num">Queda %</th><th class="num">Acumulada</th><th class="num">Parte do total</th><th class="num">Resolve com</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+      (r.trechos.length > 1 ? '<p>O trecho que mais pesa é "' + UI.escapar(p.nome || ('Trecho ' + (r.maisPesado + 1))) + '": ' + pct(p.percentual) + ', ' + UI.fmt(p.parcela, 0) + ' % da queda total.</p>' : '') +
+      sug +
+      r.trechos.filter(function (l) { return l.aquece; }).map(function (l) {
+        return '<p>' + UI.selo('erro', 'Cabo fino demais') + ' No trecho "' + UI.escapar(l.nome) + '", ' + UI.fmt(l.p.corrente, 1) + ' A passa da capacidade do cabo de ' + mm(l.p.secao) + ' até na instalação mais favorável da NBR 5410 (' + UI.fmt(l.capacidadeMaxima, 1) + ' A): o cabo esquenta. Dimensione na <a href="cabo-e-disjuntor.html">calculadora de cabo e disjuntor</a>.</p>';
+      }).join('') +
+      (r.trechos.some(function (l) { return l.p.material === 'aluminio'; }) ? '<p>' + UI.selo('alerta', 'Alumínio tem restrições') + ' A NBR 5410 (6.2.3.8) não permite alumínio em residências; no comércio, só a partir de 50 mm² em locais BD1; na indústria, a partir de 16 mm² com subestação ou fonte própria, sempre com pessoas qualificadas.</p>' : '') +
+      '<p><strong>Como chegamos nesse valor:</strong></p><ul class="passos">' +
+      r.trechos.map(function (l, k) {
+        var sen = Math.sqrt(1 - l.p.fp * l.p.fp);
+        return '<li>' + UI.escapar(l.nome || ('Trecho ' + (k + 1))) + ': ' + (l.p.sistema === 'tri' ? '√3' : '2') + ' × (' + UI.fmt(l.queda.r, 3) + ' × ' + UI.fmt(l.p.fp, 2) + ' + ' + UI.fmt(l.queda.x, 2) + ' × ' + UI.fmt(sen, 3) + ') = ' +
+          UI.fmt(l.queda.unitaria, 3) + ' V/A·km; ' + UI.fmt(l.queda.unitaria, 3) + ' × ' + UI.fmt(l.p.corrente, 1) + ' A × ' + UI.fmt(l.p.comprimento / 1000, 3) + ' km = ' + UI.fmt(l.volts) + ' V = ' + pct(l.percentual) + ' de ' + UI.fmt(l.p.tensao, 0) + ' V</li>';
+      }).join('') +
+      '<li>Total = ' + r.trechos.map(function (l) { return UI.fmt(l.percentual); }).join(' + ') + ' = ' + pct(r.total) + (r.terminal != null ? '; circuito terminal = ' + pct(r.terminal) : '') + '</li>' +
+      '<li>Limite total: ' + UI.fmt(r.limiteBase, 0) + ' %' + (r.suplemento > 0 ? ' + 0,005 % × (' + UI.fmt(r.linhaPrincipal, 0) + ' m − 100 m) de linha principal = ' + lim + ' % (no máximo +0,5 %)' : '') + '; circuito terminal: 4 %</li></ul>';
+    UI.mostrar(html);
+  }
+  UI.aoMudar('form', calcular, { linhas: { corpo: corpo, adicionar: adicionar } });
+})();
+</script>
+</body>
+</html>

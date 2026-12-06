@@ -757,6 +757,156 @@
     })
   );
 
+  // ---- Queda de tensão total (trechos em série, NBR 5410, 6.2.7) ----
+  var qtt = function (lista, origem) { return C.quedaTensaoTotal(lista, { origem: origem || 'entrega' }); };
+  var tr = function (o) { var b = { nome: 'T', sistema: 'mono', tensao: 127, corrente: 10, comprimento: 20, secao: 2.5, material: 'cobre', classe: 5, fp: 1 }; for (var k in o) b[k] = o[k]; return b; };
+  // Conta à mão (exemplo da página), cabo flexível, R a 70 °C = R20 × 1,1965:
+  // T1 tri 220 V, 50 A, 20 m, 16 mm², fp 0,92: √3 × (1,4478 × 0,92 + 0,11 × 0,3919) = 2,3817 V/A·km → 2,3817 V = 1,0826 %
+  // T2 tri 220 V, 32 A, 35 m, 10 mm², fp 0,92: √3 × (2,2853 × 0,92 + 0,11 × 0,3919) = 3,7163 V/A·km → 4,1622 V = 1,8919 %
+  // T3 (terminal) fase-fase 220 V, 25 A, 18 m, 4 mm², fp 1: 2 × 5,9227 = 11,8453 V/A·km → 5,3304 V = 2,4229 %
+  var qtEx = [tr({ nome: 'Medidor → quadro geral', sistema: 'tri', tensao: 220, corrente: 50, comprimento: 20, secao: 16, fp: 0.92 }),
+    tr({ nome: 'Quadro geral → QD', sistema: 'tri', tensao: 220, corrente: 32, comprimento: 35, secao: 10, fp: 0.92 }),
+    tr({ nome: 'QD → chuveiro', terminal: true, sistema: 'bi', tensao: 220, corrente: 25, comprimento: 18, secao: 4, fp: 1 })];
+  var qe = qtt(qtEx);
+  teste('Queda total, conta à mão: trechos com 1,0826 %, 1,8919 % e 2,4229 % (2,38 V, 4,16 V e 5,33 V)',
+    perto(qe.trechos[0].percentual, 1.0826, 0.0001) && perto(qe.trechos[1].percentual, 1.8919, 0.0001) && perto(qe.trechos[2].percentual, 2.4229, 0.0001) &&
+    perto(qe.trechos[0].volts, 2.3817, 0.0001) && perto(qe.trechos[1].volts, 4.1622, 0.0001) && perto(qe.trechos[2].volts, 5.3304, 0.0001), JSON.stringify(qe.trechos.map(function (l) { return l.percentual; })));
+  teste('Queda total, conta à mão: total 5,40 % passa dos 5 % do ponto de entrega; terminal 2,42 % atende aos 4 %',
+    perto(qe.total, 5.3974, 0.0001) && perto(qe.terminal, 2.4229, 0.0001) && perto(qe.alimentadores, 2.9745, 0.0001) && qe.atendeTotal === false && qe.atendeTerminal === true && qe.atende === false);
+  teste('Queda total: o chuveiro pesa mais (44,9 % da queda) e a sugestão é passar de 4 para 6 mm², com total de 4,59 %',
+    qe.maisPesado === 2 && perto(qe.trechos[2].parcela, 44.89, 0.01) && qe.sugestao.indice === 2 && qe.sugestao.de === 4 && qe.sugestao.para === 6 && perto(qe.sugestao.total, 4.5898, 0.0001), JSON.stringify(qe.sugestao));
+  teste('Queda total: seção que resolve mexendo só em cada trecho: 35 mm² no 1º, 16 mm² no 2º, 6 mm² no 3º',
+    qe.trechos[0].secaoQueResolve === 35 && qe.trechos[1].secaoQueResolve === 16 && qe.trechos[2].secaoQueResolve === 6, JSON.stringify(qe.trechos.map(function (l) { return l.secaoQueResolve; })));
+  teste('Queda total: com origem em transformador próprio (7 %) o mesmo caso atende, sem sugestão', (function () { var r = qtt(qtEx, 'trafo'); return r.atende && r.limiteTotal === 7 && r.sugestao === null; })());
+  teste('Queda total: cada trecho é igual à calculadora de queda de tensão simples e a acumulada do último é o total',
+    qe.trechos.every(function (l, i) { var t = qtEx[i]; return perto(l.percentual, C.quedaTensao({ sistema: t.sistema, tensao: t.tensao, corrente: t.corrente, comprimento: t.comprimento, secao: t.secao, classe: 5, fp: t.fp }).percentual, 1e-12); }) &&
+    perto(qe.trechos[2].acumulado, qe.total, 1e-12) && perto(qe.trechos.reduce(function (s, l) { return s + l.parcela; }, 0), 100, 1e-9));
+  // Manual Prysmian de Instalações Elétricas (2010), cap. VI, p. 60:
+  // exemplo I: circuito de distribuição trifásico, 220 V, 85 A, 100 m, fp 0,8, queda prevista 3 %:
+  // 25 mm² dá 5,1 %, 35 mm² dá 3,78 % e 50 mm² dá 2,94 % (fica 50 mm²).
+  // Exemplo III: circuito terminal de tomadas, 127 V, fp 0,95, queda prevista 2 %, cargas ao longo do circuito:
+  // trechos de 2,5 m (14,95 A), 3 m (10,23 A), 3,5 m (5,51 A) e 7 m (0,79 A): pede 2,5 mm² (16,9 V/A·km).
+  // Os dois somados formam a queda total de 3 % + 2 % = 5 % que o manual prevê para a instalação alimentada em BT.
+  var prysDist = function (s, cl) { return tr({ nome: 'Distribuição', sistema: 'tri', tensao: 220, corrente: 85, comprimento: 100, secao: s, fp: 0.8, classe: cl }); };
+  var prysTerm = function (s, cl) { return [[14.95, 2.5], [10.23, 3], [5.51, 3.5], [0.79, 7]].map(function (x, i) { return tr({ nome: 'Tomadas ' + 'ABCD'[i], terminal: true, sistema: 'mono', tensao: 127, corrente: x[0], comprimento: x[1], secao: s, fp: 0.95, classe: cl }); }); };
+  var pd = [25, 35, 50].map(function (s) { return [qtt([prysDist(s, 5)]).total, qtt([prysDist(s, 2)]).total]; });
+  teste('Prysmian 2010, ex. I: 25 mm² (5,1 %) e 35 mm² (3,78 %) passam de 3 %; 50 mm² (2,94 %) atende; diferença até 6 % do manual (o manual usa a tabela do cabo rígido)',
+    pd[0][0] > 3 && pd[0][1] > 3 && pd[1][0] > 3 && pd[1][1] > 3 && pd[2][0] <= 3 && pd[2][1] <= 3 &&
+    [5.1, 3.78, 2.94].every(function (v, i) { return Math.abs(pd[i][0] / v - 1) <= 0.06 && Math.abs(pd[i][1] / v - 1) <= 0.04; }), JSON.stringify(pd));
+  var pt15 = qtt(prysTerm(1.5, 2)), pt25 = qtt(prysTerm(2.5, 2));
+  teste('Prysmian 2010, ex. III (4 trechos com cargas ao longo do circuito): 1,5 mm² passa de 2 % (2,02 %); 2,5 mm² dá 1,24 % (manual: 16,9 V/A·km × 0,0929 A·km = 2,54 V… 1,57 V = 1,24 %)',
+    pt15.terminal > 2 && perto(pt25.terminal, 16.9 * 0.0929 / 127 * 100, 0.01) && perto(pt25.terminal, pt25.total, 1e-12), pt15.terminal + ' / ' + pt25.terminal);
+  var pTot = qtt([prysDist(50, 5)].concat(prysTerm(2.5, 2)));
+  teste('Prysmian 2010, I + III em série: 2,83 % + 1,24 % = 4,07 % (manual: 2,94 % + 1,24 % = 4,18 %), atende aos 5 % e aos 4 % do terminal',
+    perto(pTot.total, 4.07, 0.01) && perto(pTot.alimentadores, 2.83, 0.01) && pTot.atende && pTot.atendeTerminal && Math.abs(pTot.total - 4.18) < 0.15, pTot.total);
+  var pRuim = qtt([prysDist(35, 5)].concat(prysTerm(2.5, 5)));
+  teste('Prysmian 2010 com o alimentador de 35 mm²: total 5,28 % passa de 5 %; o alimentador pesa mais e a sugestão é 50 mm² (total 4,17 %)',
+    perto(pRuim.total, 5.28, 0.01) && !pRuim.atendeTotal && pRuim.atendeTerminal && pRuim.maisPesado === 0 && pRuim.sugestao.indice === 0 && pRuim.sugestao.para === 50 && perto(pRuim.sugestao.total, 4.17, 0.01), JSON.stringify(pRuim.sugestao));
+  // UDESC (Fergütz), Projeto Residencial módulo III: divisão sugerida por trecho, ramal aéreo 1 % + 2 % + 2 % = 5 %
+  // e ramal subterrâneo 2 % + 3 % + 2 % = 7 %. A soma por trecho tem de bater com os limites.
+  var divisao = function (pcts, origem) {
+    // trechos de 1 km com 1 A em 1 V... monta um trecho com a queda pedida: I = pct% × V / (unitária × L)
+    return qtt(pcts.map(function (pc, i) { var u = C.quedaTensao({ sistema: 'mono', tensao: 220, corrente: 1, comprimento: 1000, secao: 10, classe: 5 }).unitaria; return tr({ nome: 'T' + i, terminal: i === pcts.length - 1, tensao: 220, secao: 10, comprimento: 100, corrente: pc / 100 * 220 / (u * 0.1) }); }), origem);
+  };
+  var ua = divisao([1, 2, 2], 'entrega'), us = divisao([2, 3, 2], 'trafo'), ua2 = divisao([1, 2, 2.1], 'entrega');
+  teste('UDESC: divisão 1 % + 2 % + 2 % fecha 5 % e atende; 2 % + 3 % + 2 % fecha 7 % e atende com transformador; 2,1 % no fim já passa de 5 %',
+    perto(ua.total, 5, 1e-9) && ua.atende && perto(us.total, 7, 1e-9) && us.atende && !ua2.atende && !ua2.atendeTotal);
+  // Limites e nota da norma (Guia Prysmian Rev9, p. 20)
+  teste('Limites: 5 % no ponto de entrega, 7 % com transformador ou gerador, 4 % no terminal', C.limiteTotal('entrega', 0).limite === 5 && C.limiteTotal('trafo', 0).limite === 7 && C.LIMITE_TERMINAL === 4);
+  teste('Nota da norma: linhas principais acima de 100 m somam 0,005 %/m ao limite de 7 % (150 m → 7,25 %; 300 m → 7,5 %, no máximo +0,5 %); no ponto de entrega não muda',
+    perto(C.limiteTotal('trafo', 150).limite, 7.25, 1e-9) && perto(C.limiteTotal('trafo', 300).limite, 7.5, 1e-9) && perto(C.limiteTotal('trafo', 1000).limite, 7.5, 1e-9) && C.limiteTotal('trafo', 100).limite === 7 && C.limiteTotal('entrega', 300).limite === 5);
+  var sup = qtt([tr({ nome: 'A1', comprimento: 120 }), tr({ nome: 'A2', comprimento: 80 }), tr({ nome: 'C', terminal: true, comprimento: 500 })], 'trafo');
+  teste('Nota da norma: só os alimentadores contam como linha principal (120 + 80 m = 200 m → 7,5 %; o terminal de 500 m não entra)', sup.linhaPrincipal === 200 && perto(sup.limiteTotal, 7.5, 1e-9) && perto(sup.suplemento, 0.5, 1e-9));
+  var tAlto = qtt([tr({ nome: 'Alim', corrente: 5, comprimento: 10 }), tr({ nome: 'Term 1', terminal: true, corrente: 10, comprimento: 25 }), tr({ nome: 'Term 2', terminal: true, corrente: 5, comprimento: 15 })], 'trafo');
+  teste('Terminal acima de 4 % com total dentro de 7 %: reprova e a sugestão fica num trecho do circuito terminal',
+    tAlto.terminal > 4 && tAlto.total <= 7 && tAlto.atendeTerminal === false && tAlto.atendeTotal === true && !tAlto.atende && tAlto.trechos[tAlto.sugestao.indice].terminal && tAlto.sugestao.para > 2.5, JSON.stringify({ term: tAlto.terminal, tot: tAlto.total, s: tAlto.sugestao }));
+  var semTerm = qtt([tr({ nome: 'A', comprimento: 10 }), tr({ nome: 'B', comprimento: 10 })]);
+  teste('Sem trecho terminal: confere só o total e avisa que o terminal não foi conferido (terminal vazio)', semTerm.terminal === null && semTerm.atendeTerminal === null && semTerm.atende === true);
+  var umSo = qtt([tr({ nome: 'Só terminal', terminal: true, corrente: 20, comprimento: 30, secao: 4, tensao: 220 })]);
+  teste('Um trecho só, terminal: igual à calculadora simples (20 A, 30 m, 4 mm², 220 V = 3,23 %)', perto(umSo.total, 3.231, 0.001) && perto(umSo.terminal, umSo.total, 1e-12) && umSo.atende);
+  var semSaida = qtt([tr({ nome: 'A', corrente: 100, comprimento: 300, secao: 1.5 }), tr({ nome: 'B', terminal: true, corrente: 100, comprimento: 300, secao: 1.5 })]);
+  teste('Nenhuma seção até 240 mm² resolve mexendo só num trecho: sugestão sem seção (null)', !semSaida.atende && semSaida.sugestao && semSaida.sugestao.para === null);
+  // Tentativas de quebrar
+  var errQ = function (o, n) { var r = qtt([tr({ nome: 'Alimentador' }), tr(Object.assign({ nome: n || 'Tomadas', terminal: true }, o))]); return r.erro || ''; };
+  teste('Queda total: corrente negativa, zero, vazia ou infinita dá erro com o nome do trecho',
+    /Tomadas/.test(errQ({ corrente: -10 })) && !!errQ({ corrente: 0 }) && !!errQ({ corrente: NaN }) && !!errQ({ corrente: Infinity }) && !!errQ({ corrente: '10' }) && /corrente/.test(errQ({ corrente: -1 })));
+  teste('Queda total: comprimento negativo, zero ou vazio dá erro com o nome do trecho', /Tomadas/.test(errQ({ comprimento: -5 })) && !!errQ({ comprimento: 0 }) && !!errQ({ comprimento: NaN }));
+  teste('Queda total: tensão zero ou acima de 1.000 V, sistema que não existe e fator de potência fora de 0,1 a 1 dão erro',
+    !!errQ({ tensao: 0 }) && !!errQ({ tensao: 13800 }) && !!errQ({ sistema: 'xyz' }) && !!errQ({ fp: 1.5 }) && !!errQ({ fp: 0 }) && !!errQ({ fp: -0.8 }) && !errQ({ fp: NaN }) && !errQ({ fp: 0.1 }));
+  teste('Queda total: seção fora da tabela e alumínio abaixo de 16 mm² dão erro', /tabela/.test(errQ({ secao: 3 })) && /16 mm/.test(errQ({ material: 'aluminio', secao: 10 })) && !errQ({ material: 'aluminio', secao: 16 }));
+  teste('Queda total: lista vazia, sem lista ou sem origem escolhida dá erro', !!qtt([]).erro && !!qtt(null).erro && !!C.quedaTensaoTotal([tr({})], { origem: 'xyz' }).erro && !!C.quedaTensaoTotal([tr({})]).erro);
+  teste('Queda total: alimentador depois de circuito terminal dá erro pedindo a ordem certa',
+    /ordem/.test(qtt([tr({ nome: 'Term', terminal: true }), tr({ nome: 'Alim' })]).erro || ''));
+  var abs = qtt([tr({ nome: 'A', corrente: 100, comprimento: 1000, secao: 1.5 })]);
+  teste('Queda total: queda maior que a própria tensão (100 A, 1 km, 1,5 mm²) fica marcada como impossível e não atende', abs.impossivel && !abs.atende);
+  var absurdo = qtt([tr({ nome: 'A', corrente: 1e300, comprimento: 1e10 })]);
+  teste('Queda total: corrente e comprimento absurdos (1e300 A) dão erro em vez de "Infinity %"', !!absurdo.erro, JSON.stringify(absurdo).slice(0, 120));
+  teste('Queda total: cabo fino demais para a corrente fica marcado (40 A em 2,5 mm²: até 29 A)', qtt([tr({ corrente: 40, comprimento: 5 })]).trechos[0].aquece === true && qtt([tr({ corrente: 20 })]).trechos[0].aquece === false);
+  teste('Queda total: lê "1.250" A e "2,5" m do jeito brasileiro (trecho de 1.250 A não existe em 2,5 mm²: impossível ou erro, nunca 1,25 A)',
+    (function () { var r = qtt([tr({ corrente: UI.lerNumero('1.250'), comprimento: UI.lerNumero('2,5') })]); return !r.erro && r.trechos[0].p.corrente === 1250 && r.trechos[0].p.comprimento === 2.5 && r.trechos[0].aquece; })());
+  // Sorteio de 2.000 cadeias de trechos: a soma, a acumulada e a seção que resolve conferem sempre
+  var sQT = 777;
+  function sortQT(lista) { sQT = (sQT * 1103515245 + 12345) % 2147483648; return lista[sQT % lista.length]; }
+  var violQT = [], rodQT = 0;
+  for (var zq = 0; zq < 2000; zq++) {
+    var nT = sortQT([1, 2, 3, 4]), nTerm = sortQT([0, 1, 2]), cadeia = [];
+    for (var iq = 0; iq < nT; iq++) {
+      var sis = sortQT(['mono', 'bi', 'tri']);
+      cadeia.push(tr({ nome: 'T' + iq, terminal: iq >= nT - nTerm, sistema: sis, tensao: sis === 'mono' ? sortQT([127, 220]) : sortQT([220, 380]), corrente: sortQT([2, 10, 25, 63, 150]),
+        comprimento: sortQT([3, 15, 40, 120]), secao: sortQT([1.5, 2.5, 4, 10, 25, 70, 150]), classe: sortQT([2, 5]), fp: sortQT([1, 0.92, 0.8]) }));
+    }
+    var rq = qtt(cadeia, sortQT(['entrega', 'trafo']));
+    if (rq.erro) { violQT.push('erro: ' + rq.erro); continue; }
+    rodQT++;
+    var somaQ = cadeia.reduce(function (s, t) { return s + C.quedaTensao(t).percentual; }, 0), fal = [];
+    if (!perto(rq.total, somaQ, 1e-9) || !perto(rq.trechos[rq.trechos.length - 1].acumulado, rq.total, 1e-9)) fal.push('soma');
+    var atendeCom = function (k, s) { var c2 = cadeia.map(function (t, m) { return m === k ? Object.assign({}, t, { secao: s }) : t; }); var r2 = qtt(c2, rq.limiteBase === 7 ? 'trafo' : 'entrega'); return r2.atendeTotal && r2.atendeTerminal !== false; };
+    if (rq.atende !== ((rq.atendeTotal && rq.atendeTerminal !== false) && !rq.impossivel)) fal.push('atende');
+    if (!rq.atende && !rq.impossivel) rq.trechos.forEach(function (l, k) {
+      var s = l.secaoQueResolve, iS = C.SECOES_QUEDA.indexOf(s);
+      if (s != null && !atendeCom(k, s)) fal.push('seção ' + s + ' não resolve o trecho ' + k);
+      if (s != null && iS > 0 && C.SECOES_QUEDA[iS - 1] > l.p.secao && atendeCom(k, C.SECOES_QUEDA[iS - 1])) fal.push('seção menor resolveria no trecho ' + k);
+      if (s == null && atendeCom(k, 240)) fal.push('240 mm² resolveria o trecho ' + k);
+    });
+    if (fal.length) violQT.push(JSON.stringify(cadeia.map(function (t) { return [t.sistema, t.corrente, t.comprimento, t.secao, t.terminal]; })) + ': ' + fal.join(', '));
+  }
+  teste('Sorteio de 2.000 cadeias de trechos: total = soma dos trechos, e a seção indicada é sempre a menor que resolve (' + rodQT + ' com resultado)', violQT.length === 0 && rodQT === 2000, violQT.slice(0, 3).join(' | '));
+
+  // Página de verdade, aberta por um link alterado (precisa de servidor local)
+  function abrirQT(hash, conferir) {
+    return new Promise(function (ok) {
+      var f = document.createElement('iframe');
+      f.hidden = true;
+      var fim = setTimeout(function () { conferir(null); f.remove(); ok(); }, 8000);
+      f.onload = function () {
+        clearTimeout(fim);
+        var d = null;
+        try { d = f.contentDocument; d.getElementById('resultado'); } catch (x) { d = null; }
+        conferir(d); f.remove(); ok();
+      };
+      f.src = '../eletrica/queda-de-tensao-total.html' + (hash ? '#' + hash : '');
+      document.body.appendChild(f);
+    });
+  }
+  var codigoQT = '<img src=x onerror="parent.XSS_QT=1">';
+  paginas.push(
+    abrirQT('', function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Queda total (página): o exemplo que abre na página dá 5,40 % no total, 2,42 % no terminal e sugere 6 mm² no chuveiro', /5,40\s*%/.test(t) && /2,42\s*%/.test(t) && /6 mm²/.test(t), d ? t.slice(0, 300) : 'página não abriu (use um servidor local)');
+    }),
+    abrirQT('rede=127%2F220&origem=entrega&linhas=' + encodeURIComponent(JSON.stringify([[codigoQT, 'alimentador', 'tri', '1.250', '2,5', '240', 'cobre', '5', '0,9'], ['Tomadas', 'terminal', 'xyz', '10', '20', '2.5', 'ouro', '9', '1']])), function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      var sis = d && d.querySelectorAll('#linhas select.sistema')[1], mat = d && d.querySelectorAll('#linhas select.material')[1];
+      teste('Queda total (página): nome com código no link vira texto; "1.250" A e "2,5" m lidos do jeito brasileiro; opção que não existe no link fica a padrão',
+        !!r && t.indexOf(codigoQT) >= 0 && !d.querySelector('#resultado img, #linhas img') && !window.XSS_QT && sis.value === 'mono' && mat.value === 'cobre' && /1\.250|1,250|1250/.test(d.querySelector('#linhas input.corrente').value) && !/erro/.test(r.className), d ? t.slice(0, 300) : 'página não abriu');
+    }),
+    abrirQT('rede=' + encodeURIComponent('<svg onload="parent.XSS_QT=2">') + '&origem=entrega&linhas=' + encodeURIComponent(JSON.stringify([['A', 'alimentador', 'mono', '-10', 'abc', '4', 'cobre', '5', '7']])), function (d) {
+      var r = d && d.getElementById('resultado'), t = r ? r.textContent : '';
+      teste('Queda total (página): corrente negativa, comprimento em texto e fp 7 no link mostram erro nos campos, sem rodar código',
+        !!r && /erro/.test(r.className) && /não pode ser negativo/.test(t) && /não é um número/.test(t) && /o máximo é 1/.test(t) && !d.querySelector('#resultado svg') && !window.XSS_QT, t.slice(0, 300));
+    })
+  );
+
   document.getElementById('resumo').textContent = 'Rodando…';
   Promise.all(paginas).then(function () {
     var falhas = resultados.filter(function (r) { return !r.ok; }).length;

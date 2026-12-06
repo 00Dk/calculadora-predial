@@ -917,6 +917,115 @@
     return r;
   }
 
+  // ---------------------------------------------------------------
+  // Elétrica: queda de tensão total (trechos em série, NBR 5410, 6.2.7)
+  // ---------------------------------------------------------------
+  // trechos: [{ nome, terminal (true = circuito terminal), sistema, tensao, corrente,
+  //             comprimento, secao, material, classe, fp }], na ordem da origem até a carga.
+  // opcoes.origem: 'entrega' (ponto de entrega em BT: 5 %) ou 'trafo' (transformador
+  // próprio, transformador da distribuidora com o ponto de entrega nele, ou gerador
+  // próprio: 7 %). Em nenhum caso o circuito terminal passa de 4 % (6.2.7).
+  // Nota da norma (casos com 7 %): linhas principais com mais de 100 m podem ter
+  // +0,005 % por metro acima de 100 m, até +0,5 %. Aqui, "linhas principais" =
+  // soma dos comprimentos dos trechos que não são circuito terminal.
+  var LIMITE_TERMINAL = 4;
+  var LIMITE_ORIGEM = { entrega: 5, trafo: 7 };
+
+  function limiteTotal(origem, linhaPrincipal) {
+    var base = LIMITE_ORIGEM[origem];
+    if (base == null) return null;
+    var extra = origem === 'trafo' && linhaPrincipal > 100 ? Math.min(0.5, 0.005 * (linhaPrincipal - 100)) : 0;
+    return { base: base, suplemento: extra, limite: base + extra };
+  }
+
+  function somarTrechos(lista) {
+    var total = 0, terminal = 0, temTerminal = false;
+    lista.forEach(function (t) { total += t.percentual; if (t.terminal) { terminal += t.percentual; temTerminal = true; } });
+    return { total: total, terminal: temTerminal ? terminal : null };
+  }
+
+  function quedaTensaoTotal(trechos, opcoes) {
+    opcoes = opcoes || {};
+    if (!trechos || !trechos.length) return { erro: 'Adicione pelo menos um trecho.' };
+    if (LIMITE_ORIGEM[opcoes.origem] == null) return { erro: 'Escolha de onde a queda é contada (ponto de entrega ou transformador/gerador).' };
+    var linhas = [], viuTerminal = false, linhaPrincipal = 0;
+    for (var i = 0; i < trechos.length; i++) {
+      var t = trechos[i], nome = '"' + (t.nome || (i + 1)) + '"';
+      if (t.sistema !== 'mono' && t.sistema !== 'bi' && t.sistema !== 'tri') return { erro: 'Escolha o sistema do trecho ' + nome + '.' };
+      if (!vazio(t.fp) && !(typeof t.fp === 'number' && t.fp >= 0.1 && t.fp <= 1)) return { erro: 'Confira o fator de potência do trecho ' + nome + ': fica entre 0,1 e 1.' };
+      if (!positivo(t.corrente)) return { erro: 'Confira a corrente do trecho ' + nome + ': precisa ser maior que zero, em ampères.' };
+      if (!positivo(t.comprimento)) return { erro: 'Confira o comprimento do trecho ' + nome + ': precisa ser maior que zero, em metros.' };
+      if (!positivo(t.tensao) || t.tensao > TENSAO_MAX) return { erro: 'Confira a tensão do trecho ' + nome + ': de 1 a 1.000 V (baixa tensão).' };
+      if (t.terminal) viuTerminal = true;
+      else if (viuTerminal) return { erro: 'O trecho ' + nome + ' é alimentador, mas vem depois de um circuito terminal. Ponha os trechos na ordem: da origem até a carga, com o circuito terminal no fim.' };
+      var p = { sistema: t.sistema, tensao: t.tensao, corrente: t.corrente, comprimento: t.comprimento, secao: t.secao, material: t.material || 'cobre', classe: t.classe || 5, fp: vazio(t.fp) ? 1 : t.fp, temperatura: 70 };
+      var q = quedaTensao(p);
+      if (q.erro) return { erro: 'Trecho ' + nome + ': ' + q.erro };
+      if (!isFinite(q.volts)) return { erro: 'Confira os valores do trecho ' + nome + ': a queda deu um número grande demais.' };
+      var cap = p.material === 'cobre' ? capacidadeMaxima(p.secao) : null;
+      if (!t.terminal) linhaPrincipal += t.comprimento;
+      linhas.push({ nome: t.nome, terminal: !!t.terminal, p: p, queda: q, volts: q.volts, percentual: q.percentual, impossivel: q.impossivel, aquece: cap != null && t.corrente > cap, capacidadeMaxima: cap });
+    }
+    var lim = limiteTotal(opcoes.origem, linhaPrincipal);
+    var soma = somarTrechos(linhas);
+    var acumulado = 0, pesado = 0;
+    linhas.forEach(function (l, k) {
+      acumulado += l.percentual;
+      l.acumulado = acumulado;
+      l.parcela = soma.total > 0 ? l.percentual / soma.total * 100 : 0;
+      if (l.percentual > linhas[pesado].percentual) pesado = k;
+    });
+    function atende(s) {
+      return s.total <= lim.limite + 1e-9 && (s.terminal == null || s.terminal <= LIMITE_TERMINAL + 1e-9);
+    }
+    var okTotal = soma.total <= lim.limite + 1e-9;
+    var okTerminal = soma.terminal == null ? null : soma.terminal <= LIMITE_TERMINAL + 1e-9;
+    var impossivel = linhas.some(function (l) { return l.impossivel; }) || soma.total >= 100;
+
+    // Para cada trecho: menor seção que resolve tudo mexendo só nele
+    // (null = só esse trecho não resolve, mesmo com 240 mm²)
+    linhas.forEach(function (l, k) {
+      l.secaoQueResolve = null;
+      if (atende(soma)) { l.secaoQueResolve = l.p.secao; return; }
+      for (var j = 0; j < SECOES_QUEDA.length; j++) {
+        var s = SECOES_QUEDA[j];
+        if (s <= l.p.secao) continue;
+        var q2 = quedaTensao({ sistema: l.p.sistema, tensao: l.p.tensao, corrente: l.p.corrente, comprimento: l.p.comprimento, secao: s, material: l.p.material, classe: l.p.classe, fp: l.p.fp, temperatura: 70 });
+        if (q2.erro) continue;
+        var nova = somarTrechos(linhas.map(function (x, m) { return m === k ? { terminal: x.terminal, percentual: q2.percentual } : x; }));
+        if (atende(nova)) { l.secaoQueResolve = s; l.totalComSecao = nova.total; l.terminalComSecao = nova.terminal; break; }
+      }
+    });
+
+    // Sugestão: o trecho que mais pesa entre os que podem resolver o problema
+    // (se o terminal passou de 4 %, só os trechos do circuito terminal ajudam nisso)
+    var sugestao = null;
+    if (!atende(soma)) {
+      var candidatos = linhas.map(function (l, k) { return k; }).filter(function (k) { return okTerminal === false ? linhas[k].terminal : true; });
+      var alvo = candidatos.reduce(function (m, k) { return linhas[k].percentual > linhas[m].percentual ? k : m; }, candidatos[0]);
+      var l = linhas[alvo];
+      sugestao = { indice: alvo, de: l.p.secao, para: l.secaoQueResolve, total: l.totalComSecao, terminal: l.terminalComSecao };
+    }
+
+    return {
+      trechos: linhas,
+      total: soma.total,
+      terminal: soma.terminal,
+      alimentadores: soma.total - (soma.terminal || 0),
+      limiteTotal: lim.limite,
+      limiteBase: lim.base,
+      suplemento: lim.suplemento,
+      linhaPrincipal: linhaPrincipal,
+      limiteTerminal: LIMITE_TERMINAL,
+      atendeTotal: okTotal,
+      atendeTerminal: okTerminal,
+      atende: atende(soma) && !impossivel,
+      impossivel: impossivel,
+      maisPesado: pesado,
+      sugestao: sugestao
+    };
+  }
+
   var api = {
     AWG: AWG, SECOES_METRICAS: SECOES_METRICAS, MM2_POR_KCMIL: MM2_POR_KCMIL, awgNumero: awgNumero, awgParaMm2: awgParaMm2,
     mm2ParaAwg: mm2ParaAwg, secaoMetrica: secaoMetrica,
@@ -932,7 +1041,8 @@
     quadroCargas: quadroCargas, btu: btu, reservatorio: reservatorio, velocidade: velocidade,
     limiteVelocidade: limiteVelocidade, aguaFria: aguaFria, consumoEnergia: consumoEnergia, TARIFA_MAX: TARIFA_MAX,
     taxaOcupacaoMaxima: taxaOcupacaoMaxima, areaCirculo: areaCirculo, CABOS_ELETRODUTO: CABOS_ELETRODUTO,
-    SECOES_ELETRODUTO: SECOES_ELETRODUTO, ELETRODUTOS: ELETRODUTOS, TRECHO_MAX: TRECHO_MAX, CURVAS_MAX: CURVAS_MAX, eletroduto: eletroduto
+    SECOES_ELETRODUTO: SECOES_ELETRODUTO, ELETRODUTOS: ELETRODUTOS, TRECHO_MAX: TRECHO_MAX, CURVAS_MAX: CURVAS_MAX, eletroduto: eletroduto,
+    quedaTensaoTotal: quedaTensaoTotal, limiteTotal: limiteTotal, LIMITE_TERMINAL: LIMITE_TERMINAL
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

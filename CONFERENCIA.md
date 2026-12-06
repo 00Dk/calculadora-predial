@@ -294,6 +294,40 @@ Validação (cada exemplo virou teste em `testes/index.html`; 36 testes de eletr
 
 Limites que a página avisa: diâmetros mudam de uma marca para outra (o 0,6/1 kV de 4 mm² tem 6,5 mm na Prysmian, com PVC, e 5,7 mm na Cobrecom, com HEPR), por isso há a coluna para digitar o diâmetro; não confere eletroduto metálico, PEAD, eletrocalha nem perfilado.
 
+## Queda de tensão total (alimentador + circuito terminal) – 06/12/2026
+
+Página `eletrica/queda-de-tensao-total.html`, função `quedaTensaoTotal` em `js/calculos.js`. Cada trecho usa a mesma `quedaTensao` (método completo, já conferido com a Tabela 19 do Guia Prysmian) e as quedas percentuais são somadas.
+
+Fontes desta seção (consultadas em 06/12/2026):
+
+- [P] Guia Prysmian Rev9, p. 20 (já listado em "Fontes"): reproduz o item 6.2.7 da NBR 5410:2004 com os casos A a D e as notas 1 e 2.
+- [UD2] UDESC, Fergütz, *Instalações Elétricas – Projeto Residencial, Módulo III* (versão v8_26), p. 11: cópia do slide do curso Target sobre o item 6.2.7, com o texto das alíneas a) a d) e a frase "Em nenhum caso a queda de tensão nos circuitos terminais pode ser superior a 4 %" (6.2.7.2); p. 13: divisão sugerida por trecho: https://www.udesc.br/arquivos/udesc/id_cpmenu/9731/projeto_residencial_3_v8_26_SPR1_17854414825896_9731.pdf
+- [PM] Prysmian, *Manual Prysmian de Instalações Elétricas* (2010), cap. VI, p. 60 (critério da queda de tensão, exemplos I e III): https://br.prysmian.com/sites/default/files/atoms/files/Manual_Instalacoes_Eletricas.pdf
+- [EN] AES Eletropaulo (Enel SP), *Fascículo Condições Gerais – empreendimentos particulares*, item 9.5 e Tabela B.5: queda na barra = queda na barra anterior + queda no trecho: https://www.enel.com.br/content/dam/enel-br/one-hub-brasil---2018/sp/fasciculo-rede-distribuicao-aerea-e-subterranea/Fasc%C3%ADculo%20Condi%C3%A7%C3%B5es%20Gerais%20-%20rev.00.pdf
+
+| Item | Resultado | Fonte |
+|---|---|---|
+| 6.2.7.1: em qualquer ponto de utilização, até 7 % a partir do transformador MT/BT próprio; 7 % a partir do transformador da distribuidora quando o ponto de entrega é nele; 5 % a partir do ponto de entrega nos demais casos de fornecimento em tensão secundária; 7 % a partir do gerador próprio | Confere (duas fontes com o mesmo texto). A página mostra os quatro casos; o campo junta os três casos de 7 % numa opção só | [P] p. 20, [UD2] p. 11 |
+| Em nenhum caso a queda nos circuitos terminais passa de 4 % | Confere; a calculadora soma só os trechos marcados como circuito terminal | [P] p. 20, [UD2] p. 11 |
+| Nota: nos casos de 7 %, linhas principais acima de 100 m podem ter +0,005 % por metro acima de 100 m, até +0,5 % | **Acrescentado**: a calculadora aplica sozinha, contando como linha principal a soma dos alimentadores, e mostra a conta. A fonte não define "linhas principais": essa leitura é do site e está explicada na página | [P] p. 20 |
+| Queda total = soma das quedas dos trechos da origem até o último ponto do circuito terminal | Confere com o método por trecho da distribuidora e com o manual | [EN] item 9.5, [PM] p. 60 |
+| Percentuais de trechos com sistemas diferentes (alimentador trifásico sobre 220 V e terminal monofásico sobre 127 V) somados direto | Confere com o manual (3 % + 2 % numa instalação 220/127 V). Vale com o alimentador equilibrado; a página avisa e manda lançar o alimentador de 2 fases + neutro como monofásico, do lado seguro | [PM] p. 60 |
+| Divisão por trecho (1 % + 2 % + 2 % ou 2 % + 3 % + 2 %) | Não é norma: sugestão de apostila; a página diz que é escolha de projeto | [UD2] p. 13 |
+| Partida de motores | Não conferida: a página avisa que a conta é em funcionamento normal | – |
+
+Validação (cada exemplo virou teste em `testes/index.html`; 32 testes da queda total, 166 no total, todos passando):
+
+| Exemplo usado | Resultado |
+|---|---|
+| Conta à mão (exemplo da página: 3 trechos, 1,0826 % + 1,8919 % + 2,4229 % = 5,40 %) | Iguais até a 4ª casa; sugere 6 mm² no chuveiro (total 4,59 %) |
+| [PM] exemplo I: distribuição trifásica 220 V, 85 A, 100 m, FP 0,8, queda prevista 3 % (25 mm² = 5,1 %, 35 mm² = 3,78 %, 50 mm² = 2,94 %) | Mesma seção (50 mm²). Diferença até 6 % com cabo flexível e até 4 % com rígido: o manual usa a tabela do cabo rígido |
+| [PM] exemplo III: terminal de tomadas 127 V, FP 0,95, queda prevista 2 %, cargas ao longo do circuito (4 trechos) | Iguais: 1,5 mm² passa de 2 % (2,02 %), 2,5 mm² dá 1,24 % (16,9 V/A·km do manual) |
+| [PM] I + III em série | 4,07 % (manual: 2,94 + 1,24 = 4,18 %), atende aos 5 %; com o alimentador de 35 mm² passa (5,28 %) e a sugestão é 50 mm² |
+| [UD2] divisões 1 + 2 + 2 % e 2 + 3 + 2 % | Fecham 5 % e 7 % e atendem; 2,1 % no fim já reprova |
+| Tentativas de quebrar: corrente/comprimento negativos, zero, vazios, texto ou infinitos; tensão acima de 1.000 V; sistema inexistente; FP fora de 0,1–1; seção fora da tabela; alumínio abaixo de 16 mm²; alimentador depois do terminal; queda maior que a tensão; 1e300 A; "1.250" A e "2,5" m | Erro com o nome do trecho, aviso de "impossível" ou leitura certa do número |
+| Sorteio de 2.000 cadeias (1 a 4 trechos, mono/bi/tri, 2 a 150 A, 3 a 120 m, 1,5 a 150 mm²) | Total = soma dos trechos e a seção indicada em "Resolve com" é sempre a menor que resolve |
+| Link alterado (a página abre de verdade): código no nome, opção que não existe, corrente negativa, comprimento em texto, FP 7 | O código vira texto e não roda; opção inválida volta à padrão; campos errados ficam vermelhos |
+
 ## O que ainda depende do texto oficial
 
 - Comparar com o texto oficial das normas (empresas e bibliotecas de universidades costumam ter a coleção ABNT): itens marcados como "fonte secundária".
