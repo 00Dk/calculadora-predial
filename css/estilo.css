@@ -10,6 +10,7 @@
   --eletrica: #ea580c;
   --clima: #0284c7;
   --hidra: #0d9488;
+  --incendio: #dc2626;
   --sombra: 0 1px 2px rgba(15, 39, 66, .06), 0 4px 14px rgba(15, 39, 66, .06);
   --ok: #1a7f37;
   --ok-claro: #e8f5ec;
@@ -155,18 +156,20 @@ details[open] summary::after { content: "\2212"; }
 details > :not(summary) { margin: 0 .95rem .8rem; }
 
 /* Página inicial */
-#eletrica, #climatizacao, #hidraulica { display: flex; align-items: center; gap: .55rem; }
-#eletrica::before, #climatizacao::before, #hidraulica::before {
+#eletrica, #climatizacao, #hidraulica, #incendio { display: flex; align-items: center; gap: .55rem; }
+#eletrica::before, #climatizacao::before, #hidraulica::before, #incendio::before {
   content: ""; width: 2rem; height: 2rem; border-radius: 9px; flex: none;
   background: var(--cor) var(--icone) center / 1.2rem no-repeat;
 }
 #eletrica { --cor: var(--eletrica); --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E"); }
 #climatizacao { --cor: var(--clima); --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2'/%3E%3C/svg%3E"); }
 #hidraulica { --cor: var(--hidra); --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2.5s-7 7.6-7 12.5a7 7 0 0 0 14 0c0-4.9-7-12.5-7-12.5z'/%3E%3C/svg%3E"); }
+#incendio { --cor: var(--incendio); --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2c.6 3.2-1.2 5-2.9 6.9C7.4 10.8 6 12.7 6 15.3A6 6 0 0 0 18 15.3c0-2.6-1.2-4.6-2.6-6.1-.3 1.5-1.1 2.6-2.3 3.1.5-3.6-.1-7.2-1.1-10.3z'/%3E%3C/svg%3E"); }
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .75rem; }
 #eletrica + .grade { --cor: var(--eletrica); }
 #climatizacao + .grade { --cor: var(--clima); }
 #hidraulica + .grade { --cor: var(--hidra); }
+#incendio + .grade { --cor: var(--incendio); }
 .ferramenta { position: relative; display: block; background: var(--cartao); border: 1px solid var(--borda); border-left: 4px solid var(--cor, var(--destaque)); border-radius: var(--raio); padding: 1rem 2.6rem 1rem 1.1rem; color: var(--texto); text-decoration: none; box-shadow: var(--sombra); transition: transform .12s; }
 .ferramenta::after { content: "\203A"; position: absolute; right: 1rem; top: 50%; transform: translateY(-52%); font-size: 1.7rem; line-height: 1; color: var(--cor, var(--destaque)); }
 .ferramenta:hover { transform: translateY(-2px); }

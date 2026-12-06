@@ -117,16 +117,18 @@ Meta: chegar a 15 páginas úteis e às primeiras visitas vindas do Google.
 
 1. Uma ou duas calculadoras novas por mês, as mais buscadas primeiro:
    1. ~~Consumo de energia e custo na conta de luz (kWh × tarifa): buscas em alta [9].~~ Feita em 06/12/2026: `eletrica/consumo-de-energia.html`, sem tarifa embutida (quem usa digita a da conta).
-   2. Cabo e disjuntor para chuveiro: tabela pronta de 4.500 a 7.500 W em 127 e 220 V, feita com a calculadora que já existe.
-   3. Eletroduto: taxa de ocupação (NBR 5410, 6.2.11.1.6: 53 % com um cabo, 31 % com dois, 40 % com três ou mais).
-   4. Conversor AWG ↔ mm² e corrente de motor (tabela WEG).
-   5. Queda de tensão total (alimentador + circuito terminal).
-   6. Energia solar: estimativa de placas pelo consumo e queda de tensão em corrente contínua.
-   7. Extintores pela IT 21 do Corpo de Bombeiros de SP.
-   8. Perda de carga em água fria (Fair-Whipple-Hsiao).
-2. Páginas de tabela, muito buscadas: "tabela de bitola de fio por corrente" e "tabela de disjuntor por potência".
+   2. ~~Cabo e disjuntor para chuveiro~~ Feita em 06/12/2026: `eletrica/chuveiro-cabo-e-disjuntor.html` (4.500 a 7.800 W, conferida com 30 linhas de manuais Lorenzetti e Fame).
+   3. ~~Eletroduto pela taxa de ocupação~~ Feita em 06/12/2026: `eletrica/eletroduto.html`.
+   4. ~~Conversor AWG ↔ mm² e corrente de motor~~ Feitas em 06/12/2026: `eletrica/awg-para-mm2.html` (ASTM B258) e `eletrica/corrente-de-motor.html` (catálogo WEG W22 IR3).
+   5. ~~Queda de tensão total~~ Feita em 06/12/2026: `eletrica/queda-de-tensao-total.html`.
+   6. ~~Energia solar~~ Feita em 06/12/2026: `eletrica/energia-solar.html` (kWp, placas, geração e área). Ainda falta a queda de tensão em corrente contínua.
+   7. ~~Extintores pela IT 21~~ Feita em 06/12/2026: `incendio/extintores.html` (IT 21/2025, área nova Incêndio).
+   8. ~~Perda de carga em água fria~~ Feita em 06/12/2026: `hidraulica/perda-de-carga.html`.
+2. ~~Páginas de tabela~~ Feitas em 06/12/2026: `eletrica/tabela-bitola-de-fio.html` e `eletrica/tabela-disjuntor-por-potencia.html`, geradas pelas funções testadas.
 3. Divulgação sem aparecer: mandar o link do cálculo ("Copiar link deste cálculo") em grupos de obra quando ele resolver a dúvida de alguém.
 4. Toda página nova entra com teste, fonte da norma, `sitemap.xml` e link na página inicial.
+
+Situação em 06/12/2026: 18 calculadoras e tabelas, 379 testes passando. A meta de 15 páginas úteis foi atingida; falta o Google começar a mostrar o site (acompanhar no Search Console).
 
 ### Fase 2 – Anúncios (AdSense)
 
